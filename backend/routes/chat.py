@@ -7,9 +7,11 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
+from ..community.typeset import unwrapped
 from ..core.agent_loader import agent_id_from_name
 from ..core.storage import STATE_DIR, DebouncedSaver, load_json_strict
 from ..core.wire import opinion_to_wire
+from ..simulation.persuasion import lot
 from ..simulation.prompts import (
     CANNOT_VOTE,
     NOT_A_SCRIPT,
@@ -444,7 +446,7 @@ async def chat_with_agent(
             },
         )
 
-    response_text = result.get("text") or "..."
+    response_text = unwrapped(result.get("text") or "...")
 
     # Update relationship (best-effort classify call)
     await _classify_and_update_trust(
@@ -550,7 +552,9 @@ async def auto_chat(
             },
         )
 
-    user_message = user_result.get("text") or f"What do you think about {scenario.title}?"
+    user_message = unwrapped(
+        user_result.get("text") or f"What do you think about {scenario.title}?"
+    )
 
     # ── Step 2: Generate agent's response ────────────────────
     agent_system = _build_chat_system_prompt(agent_state, scenario, trust=rel["trust"])
@@ -583,7 +587,7 @@ async def auto_chat(
             },
         )
 
-    agent_response = agent_result.get("text") or "..."
+    agent_response = unwrapped(agent_result.get("text") or "...")
 
     # Update relationship (best-effort classify call)
     await _classify_and_update_trust(
@@ -714,6 +718,11 @@ async def _classify_and_update_trust(
         logger.warning("ClassifyInteraction failed for %s: %s", agent_id, e)
 
 
+def _what_is_known(scenario, reader: str) -> str:
+    """The choices in an order of this reader's own, so none is first for all."""
+    return scenario.what_is_known(sorted(scenario.option_ids, key=lambda o: lot(reader, o)))
+
+
 def _build_user_persona_prompt(profile: dict, scenario) -> str:
     """Build a system prompt for the user's AI persona."""
     name = profile.get("name", "A local resident")
@@ -729,7 +738,7 @@ def _build_user_persona_prompt(profile: dict, scenario) -> str:
         f"Leaning: {leaning}\n"
         f"Top concerns: {concerns}\n"
         f"About you: {personality}\n\n"
-        f"{scenario.context_short()}\n\n"
+        f"{scenario.context_short()}\nWhat is known:\n{_what_is_known(scenario, name)}\n\n"
         f"You're having a casual conversation with a neighbor about {scenario.title}. "
         f"Talk the way you would over a fence: a sentence or two, something from your own "
         f"life, and one question at most. Never make up a fact about anyone on the ballot."
@@ -750,6 +759,7 @@ def _build_chat_system_prompt(agent_state, scenario, trust: int = 0) -> str:
         "\n\n--- CONTEXT ---\n"
         + scenario.context_short()
         + f"\nThe options on the table: {options_line}."
+        "\n\n--- WHAT IS KNOWN ---\n" + _what_is_known(scenario, definition.name)
     )
     if not definition.can_vote:
         parts.append("\n" + CANNOT_VOTE)

@@ -142,7 +142,9 @@ class Context:
         goal = threads.stage_goal(
             agent.definition, self.spec.round if self.spec else 0, self.plan_rounds
         )
-        return prompts.system_prompt(agent, self.scenario, self.names, goal)
+        return prompts.system_prompt(
+            agent, self.scenario, self.names, goal, self.option_order(agent)
+        )
 
     def _option_orders(self) -> dict[str, list[str]]:
         """Each voice reads the options in an order of its own, and every order

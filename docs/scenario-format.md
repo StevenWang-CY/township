@@ -363,7 +363,7 @@ older packages carry, is accepted and ignored.
 
 ## Option JSON (`options/<option-id>.json`)
 
-What residents are told about an option, and what they argue with. Every key is optional. The first six go into the seed briefing (`Scenario.build_full_context()`); the engine works with the other three:
+What residents are told about an option, and what they argue with. Every key is optional. The first six go into the seed briefing (`Scenario.build_full_context()`); the engine works with the other three. `summary` (or else `background`), `positions` and `fraud_conviction` also go, cut down to a paragraph, into every prompt after that (`Scenario.what_is_known()`). Keep them short, and complete about real people: what a model does not find there, it makes up.
 
 | Key | Used as |
 |---|---|

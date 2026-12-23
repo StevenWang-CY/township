@@ -37,9 +37,11 @@ CANNOT_VOTE = (
 
 #: A resident is written by us; whoever is on the ballot may be a real person.
 ONLY_WHAT_YOU_ARE_TOLD = (
-    "About what is on the ballot, and anyone whose name is on it, go only by what you are told "
-    "here. Say what you think of it, by all means, but never make up a vote, a quote, a promise "
-    "or an event."
+    "About what is on the ballot, and anyone whose name is on it, all you know is written here. "
+    "Say what you think of it, by all means, but never make up a vote, a bill, a quote, a promise "
+    "or an event. Somebody who is for a thing has not voted for it, signed it or written it. "
+    "Nobody running has written, called or talked to you. And where nothing is written you have "
+    "not heard: never say that they dodge it, keep quiet about it or have no answer."
 )
 
 #: The lines a resident is shown are their voice, not their script.
@@ -148,11 +150,17 @@ def system_prompt(
     scenario: Scenario,
     names: dict[str, str],
     goal: str | None = None,
+    order: list[str] | None = None,
 ) -> str:
-    """The persona, where they live, who they know, what has happened to them
-    lately and where they stand."""
+    """The persona, what is being decided, where they live, who they know, what
+    has happened to them lately and where they stand. ``order`` is the one this
+    resident meets the options in."""
     definition = agent.definition
-    parts = [definition.system_prompt, "\n\n--- CONTEXT ---\n" + scenario.context_block()]
+    parts = [
+        definition.system_prompt,
+        "\n\n--- CONTEXT ---\n" + scenario.context_block(),
+        "\n\n--- WHAT IS KNOWN ---\n" + scenario.what_is_known(order),
+    ]
     if not definition.can_vote:
         parts.append("\n" + CANNOT_VOTE)
     parts.append("\n\n--- YOUR TOWN ---\n" + _town_lines(agent, scenario))
@@ -349,7 +357,7 @@ def turn_message(
         other=other or "Someone",
         who=known_as(names.get(turn.credit or "", "someone you know")),
         place=away or "the next town",
-        claim=f"“{argument.claim}”" if argument else "",
+        claim=argument.claim if argument else "",
         goal=goal,
     )
     lines = [f"{moment}. You are {place_phrase(place)}.", "", "With you:", *present, "", why]
@@ -359,6 +367,7 @@ def turn_message(
         "",
         f"What you do now: {now}",
         "",
+        *(["That is the point, not the wording. Put it your own way.", ""] if argument else []),
         "One or two sentences, the way you would say it to their face, under 45 words. "
         + ("No greeting, and no repeating what was just said back to them. " if so_far else "")
         + "At most one number, and only one you know by heart. Use the Discuss tool.",

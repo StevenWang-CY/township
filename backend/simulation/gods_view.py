@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from backend.community.typeset import typeset
+from backend.community.typeset import typeset, unwrapped
 from backend.core.types import (
     AgentState,
     CivicAgentState,
@@ -126,7 +126,7 @@ class GodsView:
         return {
             "emotional_response": said.get("emotional_response", derived["emotional_response"]),
             "impact_on_vote": said.get("impact_on_vote", derived["impact_on_vote"]),
-            "reasoning": typeset(said.get("reasoning") or line or ""),
+            "reasoning": typeset(unwrapped(said.get("reasoning") or line or "")),
         }
 
     async def _reconsider(

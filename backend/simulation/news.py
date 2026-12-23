@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import re
 
-from backend.community.typeset import typeset
+from backend.community.typeset import typeset, unwrapped
 from backend.core.types import (
     AgentSpeechEvent,
     AgentState,
@@ -215,7 +215,7 @@ class News:
         return (
             said.get("emotional_response", reaction["emotional_response"]),
             said.get("impact_on_vote", reaction["impact_on_vote"]),
-            typeset(said.get("reasoning") or line or ""),
+            typeset(unwrapped(said.get("reasoning") or line or "")),
         )
 
     async def _publish_reaction(
