@@ -34,6 +34,16 @@ test("a first visit opens on the town's title page, and the story begins when it
   await expect(title).toHaveCount(0);
 });
 
+test("the whole of a title page is in the window: a small phone, a phone on its side, a low laptop", async ({ page }) => {
+  await page.goto("/#/town/dover");
+  const title = page.getByRole("region", { name: "Dover: how this begins" });
+  await expect(title.getByRole("button", { name: "Begin", exact: true })).toBeEnabled({ timeout: BOOT_MS });
+  for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [1024, 600], [1366, 650]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => title.evaluate((el) => el.scrollHeight - el.clientHeight), { message: `out of sight at ${width} by ${height}` }).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const [device, viewport] of [["computer", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]] as const) {
   test(`on a slow line the title page is set once, and nothing on it moves (${device})`, async ({ page }) => {
     await page.setViewportSize(viewport);
