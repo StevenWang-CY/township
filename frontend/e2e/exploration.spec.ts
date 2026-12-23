@@ -1,15 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openTown, townIsStanding, watchErrors, type Hooks } from "./helpers";
+import { openTown, pause, townIsStanding, watchErrors, type Hooks } from "./helpers";
 
 /** Finding people, reading about them, and getting around with a keyboard. */
 
 const openDover = (page: Page, query = "?capture=1") => openTown(page, "dover", query);
 
 test("while a town plays the map is brought in, before anybody turns to it", async ({ page }) => {
-  const painting = page.waitForRequest(/\/overworld@2x\.png$/);
-  const itsPage = page.waitForRequest(/\/DistrictMap-[^/]*\.js$/);
+  const sentFor: string[] = [];
+  page.on("request", (request) => { sentFor.push(request.url()); });
   await openDover(page);
-  await Promise.all([painting, itsPage]);
+  await expect.poll(() => sentFor.some((url) => /\/overworld@2x\.png$/.test(url)), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => sentFor.some((url) => /\/DistrictMap-[^/]*\.js$/.test(url))).toBe(true);
   await expect(page).toHaveURL(/#\/town\/dover$/);
 });
 
@@ -48,7 +49,10 @@ test("a resident's page opens beside the town, can be followed, and closes back 
 
 test("someone in the street answers a tap, but never one meant for what lies over them", async ({ page }) => {
   await openDover(page);
-  // It is before six: people are still coming out of their doors.
+  // Stopped at midday, when people are out. Played, it would send somebody home
+  // between one tap and the next.
+  await pause(page);
+  await page.evaluate(() => (window as unknown as Hooks).__demoPlayer.seekTo(300));
   const found = await page.waitForFunction(() => {
     const { __townshipScene: scene } = window as unknown as Hooks;
     const stage = document.querySelector(".stage")!.getBoundingClientRect();

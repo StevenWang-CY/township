@@ -52,6 +52,14 @@ export async function pause(page: Page): Promise<void> {
 /** Events that have happened, as the slider tells it. */
 export const position = (page: Page) => page.getByRole("slider", { name: "Place in the recording" }).getAttribute("aria-valuenow").then(Number);
 
+/** Stop the recording where it begins. It plays while a test looks around, and
+ *  on a slow machine whoever the test is about has gone to work by then. */
+export async function backToStart(page: Page): Promise<void> {
+  await pause(page);
+  await page.getByRole("slider", { name: "Place in the recording" }).press("Home");
+  await expect.poll(() => position(page)).toBe(0);
+}
+
 export async function toEnd(page: Page): Promise<number> {
   const slider = page.getByRole("slider", { name: "Place in the recording" });
   const duration = Number(await slider.getAttribute("aria-valuemax"));
