@@ -289,18 +289,21 @@ test("closing a recording stops microphone tracks, including pending permission"
     } });
   });
   await openFixture(page);
-  await page.getByRole("button", { name: "Open Ada", exact: true }).click();
-  let mic = page.getByRole("button", { name: "Hold to speak" });
-  await mic.focus();
+  // The box takes the keyboard a moment after a conversation opens. Whoever goes
+  // to the microphone goes there after that.
+  const toMic = async () => {
+    await page.getByRole("button", { name: "Open Ada", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "Say something to Ada" })).toBeFocused();
+    await page.getByRole("button", { name: "Hold to speak" }).focus();
+  };
+  await toMic();
   await page.keyboard.down("Space");
   await expect.poll(() => page.evaluate(() => window.__media.starts)).toBe(1);
   await page.keyboard.press("Escape");
   await page.keyboard.up("Space");
   await expect.poll(() => page.evaluate(() => window.__media.stops)).toBe(1);
   await page.evaluate(() => { window.__media.pending = true; });
-  await page.getByRole("button", { name: "Open Ada", exact: true }).click();
-  mic = page.getByRole("button", { name: "Hold to speak" });
-  await mic.focus();
+  await toMic();
   await page.keyboard.down("Space");
   await page.keyboard.up("Space");
   // The browser is asked a moment after the key: there is nothing to grant before.
