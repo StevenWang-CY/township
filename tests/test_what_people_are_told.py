@@ -26,6 +26,8 @@ def test_the_sheet_has_every_choice_and_where_it_stands(scenario):
         for position in data["positions"]:
             assert position["issue"] in sheet
             assert position["stance"].rstrip(".") in sheet
+        for fact in data.get("facts", []):
+            assert fact in sheet
 
 
 def test_the_sheet_is_read_in_the_order_it_is_asked_for(scenario):

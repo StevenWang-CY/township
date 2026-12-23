@@ -334,6 +334,7 @@ def turn_message(
     people: list[AgentState],
     *,
     moment: str,
+    to_go: str,
     place: str,
     why: str,
     so_far: list[str],
@@ -360,7 +361,8 @@ def turn_message(
         claim=argument.claim if argument else "",
         goal=goal,
     )
-    lines = [f"{moment}. You are {place_phrase(place)}.", "", "With you:", *present, "", why]
+    here = " ".join(filter(None, [f"{moment}.", to_go, f"You are {place_phrase(place)}."]))
+    lines = [here, "", "With you:", *present, "", why]
     if so_far:
         lines += ["", "So far:", *so_far]
     lines += [

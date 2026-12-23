@@ -46,6 +46,14 @@
       "stance": "Would oppose Trump third term"
     }
   ],
+  "facts": [
+    "Has praised the bill for raising the cap on the state and local tax (SALT) deduction.",
+    "Has broken with Trump over the Gateway tunnel, and disagrees with Trump on tariffs and on ending the ACA subsidies.",
+    "Would expand the Child Tax Credit, and make hospitals and insurers publish their prices. Is against government-run healthcare.",
+    "Is for continuing to spend on border security.",
+    "Argues that housing targets set by the state can overwhelm a town.",
+    "No position of Hathaway's on abortion turned up in the coverage this was written from. That does not mean there is none."
+  ],
   "endorsements": [],
   "primary_result": {
     "outcome": "Ran unopposed in Republican primary"
@@ -59,10 +67,11 @@
     ]
   },
   "sources": [
-    "joehathawayforcongress.com/platform",
-    "Morristown Green (March 30, 2026)",
+    "joehathawayforcongress.com/platform (as archived on March 24, 2026)",
     "The Setonian (April 3, 2026)",
-    "New Jersey Globe (newjerseyglobe.com/congress/randolph-mayor-will-run-to-flip-sherrills-house-seat-red)"
+    "New Jersey Globe (newjerseyglobe.com/congress/randolph-mayor-will-run-to-flip-sherrills-house-seat-red)",
+    "Morristown Green (morristowngreen.com/2026/03/30/more-mayors-in-congress-randolphs-joe-hathaway-makes-his-case-in-nj-11)",
+    "New Jersey Globe (newjerseyglobe.com/debate/mejia-hathaway-spar-over-trump-israel-in-nj-11-debate)"
   ],
   "alignment": {
     "taxes": 1.0,
