@@ -6,8 +6,9 @@
  * drift toward the town's leader, the notice board pins each headline as
  * it lands, the polling place opens for the decide phase (VOTE sign,
  * ballot box, a roped lane, a warm light after dusk), and results hang
- * bunting in the winner's colour, post a tally at the kiosk, and light the
- * park brazier in the evening.
+ * bunting in the winner's colour and light the park brazier in the evening.
+ * Words and numbers belong to the interface, in real type; the world only
+ * ever shows things.
  *
  * Everything is derived from one `CivicEnv` value through a single
  * idempotent `apply(env, residents, { animate })`: a replay seek passes
@@ -18,15 +19,17 @@
  */
 import Phaser from "phaser";
 import { ensureSingleTexture, ensureStampTexture, propDepth, type MapAnchor } from "./SceneAmbience";
-import {
-  PIXEL_FONT,
-  drawPixelPlate,
-  ensureDitheredDiscTexture,
-  pixelText,
-  reducedMotion,
-} from "./pixelTextures";
+import { reducedMotion } from "../lib/motion";
 import type { PartOfDay } from "./WorldClock";
+import type { Direction } from "./AgentSprite";
 import type { Pt } from "./NavGrid";
+import type { TownLight } from "./town/TownLight";
+import type { Light } from "./town/LightMap";
+
+/** The ballot box, from the foot of the polling place's door. */
+const BOX = { x: 16, y: 8 };
+/** From its middle to a voter's: an arm's length, short of the elbow. */
+const REACH = 11;
 
 export type ElectionPhase = "seed" | "converse" | "news" | "opinion" | "decide" | "results";
 
@@ -36,6 +39,8 @@ export interface CivicEnv {
   totalRounds: number;
   /** Opinions are public: signs and banners may take colour. */
   opinionRevealed: boolean;
+  /** There is a box to put a ballot in. */
+  pollsOpen: boolean;
   /** Every headline so far, oldest first. */
   headlines: string[];
   /** This town's stance counts by option id (no undecided). */
@@ -62,6 +67,10 @@ export interface CivicHost {
   optionColor(id: string): string;
   landmarkEntrance(name: string): Pt | undefined;
   nearestWalkable(p: Pt): Pt;
+  /** Something in the way of walkers from now on, until it is taken away. */
+  putDown(rect: { x: number; y: number; w: number; h: number }): () => void;
+  /** Everything here stands in the town's own light. */
+  light: TownLight;
 }
 
 export interface CivicSnapshot {
@@ -77,13 +86,8 @@ export interface CivicSnapshot {
 }
 
 const CREAM = 0xf3e9d3;
-const INK = 0x3a3226;
-/** Above every y-sorted sprite, below the roof layer and the sky tint. */
-const BOARD_DEPTH = 4995;
-const GLOW_DEPTH = 6001;
-const GLOW_PARTS: ReadonlySet<PartOfDay> = new Set<PartOfDay>(["dusk", "night", "dawn"]);
+const DARK_PARTS: ReadonlySet<PartOfDay> = new Set<PartOfDay>(["dusk", "night", "dawn"]);
 const MAX_SHEETS = 3;
-const CAPTION_MS = 8000;
 
 function hexToInt(color: string): number {
   return Phaser.Display.Color.HexStringToColor(color).color;
@@ -114,23 +118,6 @@ function ensureSheetTexture(scene: Phaser.Scene): string {
   return key;
 }
 
-function ensurePollGlowTexture(scene: Phaser.Scene): string {
-  return ensureDitheredDiscTexture(scene, "px-poll-glow", 72, [255, 196, 110], (t) => (1 - t) ** 1.5 * 0.8, 2);
-}
-
-function ensureFireGlowTexture(scene: Phaser.Scene): string {
-  return ensureDitheredDiscTexture(scene, "px-fire-glow", 56, [255, 170, 80], (t) => (1 - t) ** 1.4 * 0.9, 2);
-}
-
-/** Fit a headline to the pixel font: uppercase, ≤ `max` chars on a word edge. */
-function fitCaption(text: string, max = 30): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max - 1);
-  const edge = cut.lastIndexOf(" ");
-  return `${(edge > max * 0.5 ? cut.slice(0, edge) : cut).trim()}-`;
-}
-
 interface Sign {
   anchor: MapAnchor;
   post: Phaser.GameObjects.Image;
@@ -149,20 +136,22 @@ export class CivicLayer {
   private readonly scene: Phaser.Scene;
   private signs: Sign[] = [];
   private banners: Banner[] = [];
-  private board?: { anchor: MapAnchor; sheets: Phaser.GameObjects.Image[]; caption?: Phaser.GameObjects.Container; captionTimer?: Phaser.Time.TimerEvent };
+  private board?: { anchor: MapAnchor; sheets: Phaser.GameObjects.Image[] };
   private headlines: string[] = [];
   private pollAnchor?: MapAnchor;
   private pollObjects: Phaser.GameObjects.GameObject[] = [];
-  private pollGlow?: Phaser.GameObjects.Image;
+  /** Gives the ground under the ballot box back to whoever walks there. */
+  private clearBox?: () => void;
+  private pollLight?: Light;
   private pollingOpen = false;
   private buntingAnchor?: MapAnchor;
   private bunting: Phaser.GameObjects.Image[] = [];
   private buntingColor: number | null = null;
-  private tally?: Phaser.GameObjects.Container;
-  private tallyKey = "";
+  private tallyRows = 0;
   private brazierAnchor?: MapAnchor;
+  private ropeAnchor?: MapAnchor;
   private fire?: Phaser.GameObjects.Sprite;
-  private fireGlow?: Phaser.GameObjects.Image;
+  private fireLight?: Light;
   private brazierLit = false;
   private part: PartOfDay = "morning";
   private env: CivicEnv | null = null;
@@ -185,13 +174,17 @@ export class CivicLayer {
           if (!postKey || !boardKey) break;
           const post = this.scene.add.image(a.x, a.y, postKey).setOrigin(0.5, 1).setDepth(propDepth(a.y));
           const board = this.scene.add.image(a.x, a.y - 16, boardKey).setOrigin(0.5, 1).setDepth(propDepth(a.y) + 0.5);
+          this.host.light.stand(post, a.x, a.y);
+          this.host.light.stand(board, a.x, a.y, false);
           this.signs.push({ anchor: a, post, board, color: null });
           break;
         }
         case "banner": {
           const key = ensureStampTexture(this.scene, "banner_plain");
           if (!key) break;
-          const img = this.scene.add.image(a.x, a.y, key).setOrigin(0.5, 1).setDepth(propDepth(a.y)).setTint(CREAM);
+          const img = this.scene.add.image(a.x, a.y, key).setOrigin(0.5, 1).setDepth(propDepth(a.y));
+          this.host.light.stand(img, a.x, a.y, false);
+          this.host.light.paint(img, CREAM);
           this.banners.push({ img, color: CREAM });
           break;
         }
@@ -203,6 +196,9 @@ export class CivicLayer {
           break;
         case "bunting":
           this.buntingAnchor = this.buntingAnchor ?? a;
+          break;
+        case "pollrope":
+          this.ropeAnchor = a;
           break;
         case "brazier":
           this.brazierAnchor = this.brazierAnchor ?? a;
@@ -220,7 +216,6 @@ export class CivicLayer {
 
   apply(env: CivicEnv, residents: CivicResident[], opts: { animate: boolean }) {
     const animate = opts.animate && !reducedMotion();
-    const prev = this.env;
     this.env = env;
 
     // Yard signs: one seat per resident, a resident's colour once public.
@@ -236,16 +231,12 @@ export class CivicLayer {
     for (const b of this.banners) this.setBannerColor(b, bannerColor, animate);
 
     // Notice board: the last three headlines, newest on the right.
-    const lastPrev = prev?.headlines[prev.headlines.length - 1];
-    const lastNext = env.headlines[env.headlines.length - 1];
     this.setHeadlines(env.headlines.slice(-MAX_SHEETS), animate);
-    if (animate && lastNext && lastNext !== lastPrev) this.showCaption(lastNext);
-    else if (!animate) this.clearCaption();
 
-    // Polling place opens for the decide phase and stays dressed for results.
-    this.setPollingOpen(env.phase === "decide" || env.phase === "results", animate);
+    // The polling place stays dressed for the results.
+    this.setPollingOpen(env.pollsOpen, animate);
 
-    // Results: bunting, tally, brazier.
+    // Results: bunting and the brazier.
     this.setResults(env.phase === "results" ? env : null, animate);
   }
 
@@ -263,11 +254,18 @@ export class CivicLayer {
     return a ? { name: a.name ?? "", x: a.x, y: a.y } : null;
   }
 
-  /** Where a voter stands to cast: just in front of the ballot box. */
-  getBallotBoxPoint(): Pt | null {
+  /** Where a voter stands to cast, and which way they face: beside the box, a
+   *  shade behind it, so that the paper is seen to go in. From in front their
+   *  own head would hide it. */
+  getVotingPlace(): (Pt & { facing: Direction }) | null {
     const a = this.pollAnchor;
     if (!a) return null;
-    return this.host.nearestWalkable({ x: a.x + 16, y: a.y + 20 });
+    for (const [side, facing] of [[1, "left"], [-1, "right"]] as const) {
+      const p = { x: a.x + BOX.x + side * REACH, y: a.y + BOX.y - 2 };
+      const at = this.host.nearestWalkable(p);
+      if (Math.hypot(at.x - p.x, at.y - p.y) < 3) return { ...at, facing };
+    }
+    return { ...this.host.nearestWalkable({ x: a.x + BOX.x, y: a.y + BOX.y + 14 }), facing: "up" };
   }
 
   /** Queue slots south of the rope lane, nearest the box first. */
@@ -298,7 +296,7 @@ export class CivicLayer {
       headlines: this.headlines.length,
       pollingOpen: this.pollingOpen,
       bunting: this.buntingColor === null ? null : intToHex(this.buntingColor),
-      tallyRows: this.tally ? this.tally.getData("rows") as number : 0,
+      tallyRows: this.tallyRows,
       brazierLit: this.brazierLit,
     };
   }
@@ -310,8 +308,6 @@ export class CivicLayer {
     this.banners = [];
     if (this.board) {
       for (const sheet of this.board.sheets) sheet.destroy();
-      this.board.captionTimer?.remove(false);
-      this.board.caption?.destroy();
       this.board.sheets = [];
     }
     this.clearPoll();
@@ -375,10 +371,7 @@ export class CivicLayer {
     sign.flipping?.stop();
     sign.flipping = undefined;
     sign.color = color;
-    const paint = () => {
-      if (color === null) sign.board.clearTint();
-      else sign.board.setTint(color);
-    };
+    const paint = () => this.host.light.paint(sign.board, color);
     if (!animate) {
       sign.board.setScale(1, 1);
       paint();
@@ -415,7 +408,7 @@ export class CivicLayer {
     const to = Phaser.Display.Color.ValueToColor(color);
     b.color = color;
     if (!animate) {
-      b.img.setTint(color);
+      this.host.light.paint(b.img, color);
       return;
     }
     // Four stepped shades between the old and the new colour.
@@ -428,9 +421,9 @@ export class CivicLayer {
       onUpdate: (tw) => {
         const t = tw.getValue() ?? 0;
         const c = Phaser.Display.Color.Interpolate.ColorWithColor(from, to, 100, Math.round(t * 100));
-        b.img.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b));
+        this.host.light.paint(b.img, Phaser.Display.Color.GetColor(c.r, c.g, c.b));
       },
-      onComplete: () => { b.img.setTint(color); b.lerp = undefined; },
+      onComplete: () => { this.host.light.paint(b.img, color); b.lerp = undefined; },
     });
   }
 
@@ -457,7 +450,7 @@ export class CivicLayer {
     b.sheets = [];
     headlines.forEach((_, i) => {
       const p = this.sheetSlot(i);
-      const sheet = this.scene.add.image(p.x, p.y, key).setOrigin(0.5, 0).setDepth(BOARD_DEPTH);
+      const sheet = this.scene.add.image(p.x, p.y, key).setOrigin(0.5, 0).setDepth(propDepth(b.anchor.y) + 0.5);
       b.sheets.push(sheet);
       if (appended && i === headlines.length - 1) {
         sheet.setY(p.y - 18).setAlpha(0.6);
@@ -474,40 +467,6 @@ export class CivicLayer {
     this.headlines = headlines;
   }
 
-  private clearCaption() {
-    if (!this.board) return;
-    this.board.captionTimer?.remove(false);
-    this.board.captionTimer = undefined;
-    this.board.caption?.destroy();
-    this.board.caption = undefined;
-  }
-
-  private showCaption(text: string) {
-    if (!this.board) return;
-    const b = this.board;
-    this.clearCaption();
-    const label = pixelText(fitCaption(text));
-    const w = 12 + label.length * 6;
-    const h = 16;
-    const g = this.scene.add.graphics();
-    drawPixelPlate(g, -w / 2, 0, w, h, { shadow: 0.12, ink: 0x7a6a50, fill: CREAM });
-    const txt = this.scene.cache.bitmapFont.has(PIXEL_FONT)
-      ? this.scene.add.bitmapText(-w / 2 + 6, 4, PIXEL_FONT, label).setTint(INK)
-      : this.scene.add.text(-w / 2 + 6, 3, label, { fontFamily: "Inter, sans-serif", fontSize: "9px", color: "#3a3226" });
-    const group = this.scene.add.container(b.anchor.x, b.anchor.y - 52, [g, txt]).setDepth(BOARD_DEPTH + 1);
-    b.caption = group;
-    group.setAlpha(0);
-    this.scene.tweens.add({ targets: group, alpha: 1, y: b.anchor.y - 56, duration: 200, ease: "Stepped", easeParams: [3] });
-    b.captionTimer = this.scene.time.delayedCall(CAPTION_MS, () => {
-      this.scene.tweens.add({
-        targets: group,
-        alpha: 0,
-        duration: 260,
-        onComplete: () => { if (b.caption === group) b.caption = undefined; group.destroy(); },
-      });
-    });
-  }
-
   /* ── Polling place ──────────────────────────────────────────────────── */
 
   private setPollingOpen(open: boolean, animate: boolean) {
@@ -520,28 +479,27 @@ export class CivicLayer {
     const place = (key: string | null, x: number, y: number, d = depth): Phaser.GameObjects.Image | null => {
       if (!key) return null;
       const img = this.scene.add.image(x, y, key).setOrigin(0.5, 1).setDepth(d);
+      this.host.light.stand(img, x, y);
       this.pollObjects.push(img);
       return img;
     };
     const items: Array<Phaser.GameObjects.Image | null> = [];
-    // The ballot box just right of the door on the apron; the VOTE sign on
-    // whichever side of the door the map left clear of lamp posts.
-    items.push(place(ensureSingleTexture(this.scene, "ballot_box"), a.x + 16, a.y + 4, propDepth(a.y + 4)));
+    // The ballot box out on the apron, just right of the door; the VOTE sign
+    // on whichever side of the door the map left clear of lamp posts.
+    const box = { x: a.x + BOX.x, y: a.y + BOX.y };
+    items.push(place(ensureSingleTexture(this.scene, "ballot_box"), box.x, box.y, propDepth(box.y)));
     items.push(place(ensureStampTexture(this.scene, "vote_sign"), a.x + this.signSide(a), a.y + 4, propDepth(a.y + 4)));
-    // A short roped lane below the apron: post, rope, post. Voters queue
-    // south of it and step up to the box one at a time.
-    const stanchion = ensureSingleTexture(this.scene, "stanchion");
-    const rope = ensureSingleTexture(this.scene, "rope_h");
-    items.push(place(stanchion, a.x - 40, a.y + 30, propDepth(a.y + 30)));
-    items.push(place(rope, a.x - 24, a.y + 30, propDepth(a.y + 30)));
-    items.push(place(stanchion, a.x - 8, a.y + 30, propDepth(a.y + 30)));
-    // Warm light over the door after dusk (lit from syncLights).
-    this.pollGlow = this.scene.add.image(a.x, a.y - 14, ensurePollGlowTexture(this.scene))
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(GLOW_DEPTH)
-      .setAlpha(0);
-    this.pollObjects.push(this.pollGlow);
-    this.syncLights();
+    this.clearBox = this.host.putDown({ x: box.x - 6, y: box.y - 5, w: 12, h: 6 });
+    // A post, a rope and a post by the queue, where the map found room.
+    const lane = this.ropeAnchor;
+    if (lane) {
+      const stanchion = ensureSingleTexture(this.scene, "stanchion");
+      items.push(place(stanchion, lane.x - 10, lane.y, propDepth(lane.y)));
+      items.push(place(ensureSingleTexture(this.scene, "rope_h"), lane.x, lane.y, propDepth(lane.y)));
+      items.push(place(stanchion, lane.x + 10, lane.y, propDepth(lane.y)));
+    }
+    // The door stands open: the last voters arrive in its light.
+    this.pollLight = this.host.light.map.add({ x: a.x, y: a.y + 14, rx: 88, ry: 52, color: 0xffd49a, power: 0.85 });
     if (!animate) return;
     items.forEach((img, i) => {
       if (!img) return;
@@ -560,7 +518,10 @@ export class CivicLayer {
   private clearPoll() {
     for (const o of this.pollObjects) o.destroy();
     this.pollObjects = [];
-    this.pollGlow = undefined;
+    this.clearBox?.();
+    this.clearBox = undefined;
+    if (this.pollLight) this.host.light.map.remove(this.pollLight);
+    this.pollLight = undefined;
   }
 
   /* ── Results ────────────────────────────────────────────────────────── */
@@ -578,7 +539,9 @@ export class CivicLayer {
       if (this.bunting.length === 0 && key) {
         const x0 = a.x - (span * 16) / 2 + 8;
         for (let i = 0; i < span; i++) {
-          const flag = this.scene.add.image(x0 + i * 16, a.y, key).setOrigin(0.5, 1).setDepth(propDepth(a.y)).setTint(color);
+          const flag = this.scene.add.image(x0 + i * 16, a.y, key).setOrigin(0.5, 1).setDepth(propDepth(a.y));
+          this.host.light.stand(flag, x0 + i * 16, a.y, false);
+          this.host.light.paint(flag, color);
           this.bunting.push(flag);
           if (animate) {
             flag.setAlpha(0).setY(a.y - 6);
@@ -586,72 +549,23 @@ export class CivicLayer {
           }
         }
       } else {
-        for (const flag of this.bunting) flag.setTint(color);
+        for (const flag of this.bunting) this.host.light.paint(flag, color);
       }
       this.buntingColor = color;
     }
 
-    // Tally posted at the kiosk.
-    const rows = Object.entries(env.result?.tally ?? env.tally)
-      .filter(([, n]) => n > 0)
-      .sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0]))
-      .slice(0, 4);
-    const key = rows.map(([id, n]) => `${id}:${n}`).join(",");
-    if (this.board && key !== this.tallyKey) {
-      this.tally?.destroy();
-      this.tally = rows.length ? this.buildTally(rows, env.labels) : undefined;
-      this.tallyKey = key;
-      if (this.tally && animate) {
-        const y = this.tally.y;
-        this.tally.setAlpha(0).setY(y + 6);
-        this.scene.tweens.add({ targets: this.tally, alpha: 1, y, duration: 220, ease: "Stepped", easeParams: [3] });
-      }
-    }
+    this.tallyRows = Object.values(env.result?.tally ?? env.tally).filter((n) => n > 0).length;
 
     // Brazier: lit in the evening once results are in.
     this.brazierLit = Boolean(this.brazierAnchor);
     this.syncLights();
   }
 
-  /**
-   * A small results sheet leaning against the kiosk base: one row per
-   * option — colour swatch, count, label — y-sorted with the residents so
-   * the crowd reading it stands in front of it.
-   */
-  private buildTally(rows: Array<[string, number]>, labels: Record<string, string>): Phaser.GameObjects.Container {
-    const a = this.board!.anchor;
-    const rowH = 9;
-    const labelLen = Math.max(...rows.map(([id]) => Math.min(9, (labels[id] ?? id).length)));
-    const w = 6 + 6 + 4 + 12 + 4 + labelLen * 6 + 6;
-    const h = 5 + rows.length * rowH + 3;
-    const g = this.scene.add.graphics();
-    drawPixelPlate(g, -w / 2, 0, w, h, { shadow: 0.12, ink: 0x7a6a50, fill: CREAM });
-    const children: Phaser.GameObjects.GameObject[] = [g];
-    const hasFont = this.scene.cache.bitmapFont.has(PIXEL_FONT);
-    rows.forEach(([id, n], i) => {
-      const y = 5 + i * rowH;
-      const color = hexToInt(this.host.optionColor(id));
-      g.fillStyle(color, 1);
-      g.fillRect(-w / 2 + 6, y, 6, 6);
-      const count = pixelText(String(n).padStart(2, " "));
-      const label = pixelText((labels[id] ?? id).slice(0, 9));
-      if (hasFont) {
-        children.push(this.scene.add.bitmapText(-w / 2 + 16, y, PIXEL_FONT, count).setTint(INK));
-        children.push(this.scene.add.bitmapText(-w / 2 + 32, y, PIXEL_FONT, label).setTint(INK));
-      }
-    });
-    const c = this.scene.add.container(a.x, a.y - 2, children).setDepth(propDepth(a.y + h));
-    c.setData("rows", rows.length);
-    return c;
-  }
-
   private clearResults() {
     for (const flag of this.bunting) flag.destroy();
     this.bunting = [];
     this.buntingColor = null;
-    this.tally?.destroy();
-    this.tally = undefined;
-    this.tallyKey = "";
+    this.tallyRows = 0;
     this.brazierLit = false;
     this.syncLights();
   }
@@ -659,33 +573,27 @@ export class CivicLayer {
   /* ── Lights ─────────────────────────────────────────────────────────── */
 
   private syncLights() {
-    const dark = GLOW_PARTS.has(this.part);
-    if (this.pollGlow) this.pollGlow.setAlpha(this.pollingOpen && dark ? 0.32 : 0);
-    const wantFire = this.brazierLit && dark && Boolean(this.brazierAnchor);
+    const wantFire = this.brazierLit && DARK_PARTS.has(this.part) && Boolean(this.brazierAnchor);
     if (wantFire && !this.fire) {
       const a = this.brazierAnchor!;
-      if (this.scene.textures.exists("campfire")) {
-        const total = this.scene.textures.get("campfire").frameTotal - 1;
-        if (!this.scene.anims.exists("campfire-burn") && total > 1) {
-          this.scene.anims.create({
-            key: "campfire-burn",
-            frames: this.scene.anims.generateFrameNumbers("campfire", { start: 0, end: total - 1 }),
-            frameRate: 8,
-            repeat: -1,
-          });
-        }
-        this.fire = this.scene.add.sprite(a.x, a.y - 8, "campfire").setOrigin(0.5, 1).setScale(0.6).setDepth(propDepth(a.y) + 0.5);
-        if (this.scene.anims.exists("campfire-burn") && !reducedMotion()) this.fire.play("campfire-burn");
-        this.fireGlow = this.scene.add.image(a.x, a.y - 12, ensureFireGlowTexture(this.scene))
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(GLOW_DEPTH)
-          .setAlpha(0.3);
+      if (!this.scene.textures.exists("campfire")) return;
+      const total = this.scene.textures.get("campfire").frameTotal - 1;
+      if (!this.scene.anims.exists("campfire-burn") && total > 1) {
+        this.scene.anims.create({
+          key: "campfire-burn",
+          frames: this.scene.anims.generateFrameNumbers("campfire", { start: 0, end: total - 1 }),
+          frameRate: 8,
+          repeat: -1,
+        });
       }
+      this.fire = this.scene.add.sprite(a.x, a.y - 8, "campfire").setOrigin(0.5, 1).setScale(0.6).setDepth(propDepth(a.y) + 0.5);
+      if (this.scene.anims.exists("campfire-burn") && !reducedMotion()) this.fire.play("campfire-burn");
+      this.fireLight = this.host.light.map.add({ x: a.x, y: a.y - 4, rx: 104, ry: 66, color: 0xff9d4e, power: 1, flicker: 0.24 });
     } else if (!wantFire && this.fire) {
       this.fire.destroy();
-      this.fireGlow?.destroy();
       this.fire = undefined;
-      this.fireGlow = undefined;
+      if (this.fireLight) this.host.light.map.remove(this.fireLight);
+      this.fireLight = undefined;
     }
   }
 }

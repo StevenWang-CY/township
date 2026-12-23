@@ -15,7 +15,7 @@ const entry = (time: string, location: string, activity: string) => ({ time, loc
 describe("deriveActivity (Dover routines, verbatim)", () => {
   it("reads jobs written in the personas' own words", () => {
     expect(deriveActivity(entry("07:30", "Factory", "Drywall on a warehouse renovation, no questions asked"), FACTORY, "morning", 7.5)).toBe("working");
-    expect(deriveActivity(entry("07:00", "Factory", "Reports to Morris Hills Care Center — bed baths, vitals, charting"), FACTORY, "morning", 7)).toBe("working");
+    expect(deriveActivity(entry("07:00", "Factory", "Reports to the nursing home — bed baths, vitals, charting"), FACTORY, "morning", 7)).toBe("working");
     expect(deriveActivity(entry("14:00", "Public Library", "Reads Listin Diario, helps a neighbor write a letter to the landlord"), LIBRARY, "midday", 14)).toBe("working");
   });
 
@@ -82,7 +82,7 @@ describe("weekdays", () => {
   const landmarks = [FACTORY, CHURCH, PARK, LA_FINCA, PLAZA];
   const faithful = [
     entry("08:30", "St. Mary's Church", "Daily mass — front row, left side"),
-    entry("10:00", "Factory", "Reports to Morris Hills Care Center — bed baths, vitals, charting"),
+    entry("10:00", "Factory", "Reports to the nursing home — bed baths, vitals, charting"),
   ];
   const secular = [entry("07:30", "Factory", "Drywall on a warehouse renovation, no questions asked")];
 

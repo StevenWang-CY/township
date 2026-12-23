@@ -2,83 +2,71 @@ import Phaser from "phaser";
 import type { TownId } from "../types/messages";
 
 /**
- * Device pixels per CSS pixel the renderer draws at, capped at 2 (a 3x
- * phone gains nothing visible over 2x and pays triple the fill).
+ * Canvas pixels per CSS pixel. A live binding: it follows the display.
  *
- * Phaser's `Scale.RESIZE` sizes the canvas backing store in CSS pixels and
- * ignores `zoom`, so on a 2x display every 16-px tile was drawn at 1x and
- * upscaled by the browser — blurry, shimmering pixel art. Instead the game
- * runs in `Scale.NONE`: `installDprScale` keeps the backing store at the
- * parent's CSS size × RENDER_DPR and the scale manager's `zoom` shrinks the
- * canvas's CSS box back down to the parent (ScaleManager.resize applies
- * zoom to the style size only). Consequences for the scenes: `scale.width`
- * and `scale.height` are backing-store pixels, pointer coordinates are too,
- * and every camera zoom is a DEVICE-space value — CSS zoom × RENDER_DPR.
+ * Pixel art has no detail finer than a texel, so there is nothing to gain
+ * from drawing it at a phone's full 3x and a great deal to lose in fill. The
+ * canvas is drawn at a whole-number fraction of the physical pixels and the
+ * browser enlarges it by exactly that number, so every texel covers the same
+ * count of physical pixels and nothing shimmers. Type is never drawn in the
+ * canvas; the DOM sets it at full resolution on top.
+ *
+ * Phaser runs in `Scale.NONE`: `installDprScale` keeps the backing store at
+ * the parent's CSS size x RENDER_DPR and the scale manager's `zoom` shrinks
+ * the canvas's CSS box back down. `scale.width`, pointer coordinates and
+ * every camera zoom are therefore in canvas pixels.
  */
-export const RENDER_DPR: number = typeof window !== "undefined"
-  ? Math.min(2, window.devicePixelRatio || 1)
-  : 1;
+export let RENDER_DPR: number = 1;
+
+/** Canvas budget in megapixels by quality tier. */
+export const FILL_BUDGET = { full: 2.4, balanced: 1.3, light: 0.75 } as const;
+export type QualityTier = keyof typeof FILL_BUDGET;
+let budget: number = FILL_BUDGET.full;
+export function setFillBudget(tier: QualityTier): void { budget = FILL_BUDGET[tier]; }
+
+/** Pick the fraction for a parent of this CSS size and make it current. */
+export function chooseRenderRatio(cssWidth: number, cssHeight: number, dpr = window.devicePixelRatio || 1): number {
+  const megapixels = (cssWidth * dpr * cssHeight * dpr) / 1e6;
+  const most = Math.max(1, Math.round(dpr) + (budget < FILL_BUDGET.full ? 1 : 0));
+  let d = 1;
+  while (d < most && megapixels / (d * d) > budget) d++;
+  RENDER_DPR = dpr / d;
+  return RENDER_DPR;
+}
 
 export const GAME_CONFIG: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   width: 1200,
   height: 800,
-  backgroundColor: "#e8dcc8",
+  backgroundColor: "#f0e8d8",
   pixelArt: true,
   antialias: false,
-  roundPixels: true,
-  physics: {
-    default: "arcade",
-    arcade: { gravity: { x: 0, y: 0 } },
-  },
+  roundPixels: false,
+  // Phaser reserves hundreds of megabytes for effects this game never uses,
+  // and an audio context the soundscape does not share.
+  disablePreFX: true,
+  disablePostFX: true,
+  audio: { noAudio: true },
+  loader: { maxParallelDownloads: 32 },
+  // Phaser's smoothing counts every frame as a sixtieth of a second while the
+  // window is not focused, and for two seconds after it is: at thirty frames
+  // everybody would walk at half speed, and the story would leave them behind.
+  fps: { smoothStep: false },
+  banner: false,
   scale: {
     // `width`/`height` above stay the 1200x800 WORLD size the scenes read
     // from `game.config`; the canvas itself is sized by installDprScale.
     mode: Phaser.Scale.NONE,
-    zoom: 1 / RENDER_DPR,
-    autoRound: true,
+    zoom: 1,
+    autoRound: false,
   },
 };
-
-/* ── Landmark Definitions ──────────────────────────────────── */
-
-// Landmark data has moved to `useTownData()` (which fetches the active
-// scenario package and uses a neutral village only while it resolves). This
-// interface remains here for any legacy import sites.
-export interface Landmark {
-  name: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  color: string;
-  type: string;
-}
 
 /* ── Per-town tilemap keys ─────────────────────────────────── */
 
 /** Tilemap cache key for a town — works for any scenario's town ids. */
 export function townMapKey(townId: TownId): string {
   return `${townId}-map`;
-}
-
-/* ── Optional TTS voice palette ────────────────────────────── */
-
-// Stable variety without inferring a voice from a resident's name,
-// background, age, gender, or scenario. Deployments may still override voice
-// behavior server-side through their TTS provider configuration.
-const CONVERSATION_VOICES = [
-  "21m00Tcm4TlvDq8ikWAM",
-  "29vD33N1CtxCmqQRPOHJ",
-  "EXAVITQu4vr4xnSDxMaL",
-  "MF3mGyEYCl7XYWbV9V6O",
-  "TxGEqnHWrfWFTfGW9XjX",
-  "pNInz6obpgDQGcFmaJgB",
-] as const;
-
-/** Pick a consistent, scenario-neutral voice for a resident id. */
-export function voiceIdForAgent(agentId: string): string {
-  return CONVERSATION_VOICES[stableHash(agentId) % CONVERSATION_VOICES.length];
 }
 
 /* ── Town Background / Accent Colors ───────────────────────── */
@@ -96,11 +84,6 @@ const GENERIC_ACCENTS = [
   "#A8687E", // rosewood
 ];
 
-/** Matching soft ground washes (same order as GENERIC_ACCENTS). */
-const GENERIC_BGS = [
-  "#EDE6D6", "#E4EBE0", "#EDE2D2", "#E4E6EE", "#E2ECDF", "#ECE3E2",
-];
-
 function stableHash(value: string): number {
   let h = 2166136261;
   for (let i = 0; i < value.length; i++) {
@@ -115,7 +98,3 @@ export function townAccent(townId: TownId): string {
   return GENERIC_ACCENTS[stableHash(townId) % GENERIC_ACCENTS.length];
 }
 
-/** Canvas background wash for a town. */
-export function townBgColor(townId: TownId): string {
-  return GENERIC_BGS[stableHash(townId) % GENERIC_BGS.length];
-}

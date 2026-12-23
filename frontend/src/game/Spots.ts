@@ -114,6 +114,8 @@ export interface ReserveOptions {
 
 const DEFAULT_CLEAR = 34;
 const APRON_BOX = 96;
+/** However full a doorstep is, nobody stands closer to a stranger than this. */
+const ELBOW_ROOM = 22;
 /** Two standing residents keep at least this apart (a facing chat pair is
  *  32 px): an authored spot this close to an occupied one waits its turn. */
 const SPOT_CLEAR = 26;
@@ -191,6 +193,18 @@ export class SpotRegistry {
       }
     }
     return true;
+  }
+
+  /** Has anybody but these a place this close, for one of these reasons? */
+  taken(at: Pt, within: number, except: readonly string[] = [], kinds?: readonly PlacementKind[]): boolean {
+    for (const [id, placed] of this.placements) {
+      if (except.includes(id)) continue;
+      for (const p of placed.values()) {
+        if (kinds && !kinds.includes(p.kind)) continue;
+        if (Math.hypot(p.x - at.x, p.y - at.y) < within) return true;
+      }
+    }
+    return false;
   }
 
   /** Every occupied point (all kinds) except the agent's own. */
@@ -420,20 +434,24 @@ export class SpotRegistry {
         // Prefer samples that keep their distance AND stay close to the centre.
         const score = Math.min(nearest, minDist * 2) - Math.hypot(x - centre.x, y - centre.y) * 0.15;
         if (nearest >= minDist && score > bestScore) { bestScore = score; best = { x, y }; }
-        if (score > fallbackScore) { fallbackScore = score; fallback = { x, y }; }
+        if (nearest >= ELBOW_ROOM && score > fallbackScore) { fallbackScore = score; fallback = { x, y }; }
       }
       if (best) return best;
       if (widen === 2 && fallback) return fallback;
       box = Math.round(box * 1.5);
     }
     // Nothing sampled was free (a road landmark's apron is the asphalt
-    // itself): ring-search for the nearest free ground before giving up.
-    for (let radius = 16; radius <= 160; radius += 8) {
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const x = Math.round(centre.x + Math.cos(a) * radius);
-        const y = Math.round(centre.y + Math.sin(a) * radius);
-        if (this.isFree(x, y) && (!reachFrom || reachFrom(centre, { x, y }))) return { x, y };
+    // itself, and a doorstep can be full): look ring by ring for the nearest
+    // free ground with elbow room, and only then for any at all.
+    for (const room of [ELBOW_ROOM, 0]) {
+      for (let radius = 16; radius <= 160; radius += 8) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const x = Math.round(centre.x + Math.cos(a) * radius);
+          const y = Math.round(centre.y + Math.sin(a) * radius);
+          if (occupied.some((o) => Math.hypot(o.x - x, o.y - y) < room)) continue;
+          if (this.isFree(x, y) && (!reachFrom || reachFrom(centre, { x, y }))) return { x, y };
+        }
       }
     }
     return { x: centre.x, y: centre.y };
