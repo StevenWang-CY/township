@@ -1,28 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   beatLabel,
-  calendarHeadline,
-  chapterTitle,
   chaptersByDay,
+  clockTime,
   dayOrdinal,
   daysBetween,
   electionCountdown,
-  electionRelative,
   formatDate,
   formatDay,
-  isElectionDay,
+  inSentence,
   parseISODate,
   pausedNotice,
-  phasesForRound,
-  planEntryForRound,
-  progressOf,
   stoppedReasonText,
+  theEvent,
   totalDaysOf,
   weekdayForDate,
-  weekdayInitial,
   type CalendarState,
 } from "./calendar";
-import type { RunPlanEntry, ScenarioRoundPlanEntry, SimulationEvent } from "../types/messages";
+import type { RunPlanEntry, SimulationEvent } from "../types/messages";
 
 const cal = (over: Partial<CalendarState> = {}): CalendarState => ({
   day: 12,
@@ -34,6 +29,19 @@ const cal = (over: Partial<CalendarState> = {}): CalendarState => ({
   totalDays: 21,
   preset: "campaign",
   ...over,
+});
+
+describe("labels inside a sentence", () => {
+  it("lowers a capital, and leaves a weekday's, an abbreviation's and a name's", () => {
+    expect(inSentence("Debate night in Montclair")).toBe("debate night in Montclair");
+    for (const s of ["Friday market", "NJ Transit strike", "I-80 closure", "Main Street and economic development"]) expect(inSentence(s)).toBe(s);
+  });
+
+  it("speaks of an event as the one everybody knows", () => {
+    expect(theEvent("Town hall at the village hall")).toBe("the town hall at the village hall");
+    expect(theEvent("Saturday market in Dover")).toBe("the Saturday market in Dover");
+    expect(theEvent("The flood")).toBe("the flood");
+  });
 });
 
 describe("dates without Intl", () => {
@@ -48,9 +56,6 @@ describe("dates without Intl", () => {
     expect(weekdayForDate("2026-04-08")).toBe("wednesday");
     expect(weekdayForDate("2026-04-16")).toBe("thursday");
     expect(weekdayForDate("2026-03-28")).toBe("saturday");
-    expect(weekdayInitial("wednesday")).toBe("W");
-    expect(weekdayInitial("sun")).toBe("S");
-    expect(weekdayInitial(null)).toBe("");
   });
 
   it("formats 'Wed, Apr 8' and its HUD spelling", () => {
@@ -60,6 +65,17 @@ describe("dates without Intl", () => {
     expect(formatDate("2026-04-08", { weekday: "long", month: "long" })).toBe("Wednesday, April 8");
     expect(formatDate("nope", { weekday: true })).toBeNull();
     expect(daysBetween("2026-04-08", "2026-04-16")).toBe(8);
+  });
+});
+
+describe("the clock in a plan", () => {
+  it("reads an hour of the day, and nothing else", () => {
+    expect(clockTime("07:30")).toEqual({ hour: 7, minute: 30 });
+    expect(clockTime(" 9:05 ")).toEqual({ hour: 9, minute: 5 });
+    expect(clockTime("24:00")).toBeNull();
+    expect(clockTime("12:61")).toBeNull();
+    expect(clockTime("noon")).toBeNull();
+    expect(clockTime(null)).toBeNull();
   });
 });
 
@@ -86,66 +102,41 @@ describe("day, beat and progress", () => {
     expect(beatLabel("morning")).toBe("Morning");
     expect(beatLabel("midday")).toBe("Midday");
     expect(beatLabel("evening")).toBe("Evening");
-    expect(beatLabel("early")).toBe("Early voting");
+    expect(beatLabel("early")).toBe("Early morning");
     expect(beatLabel("night")).toBe("Night");
     expect(beatLabel("night", { electionDay: true })).toBe("Election night");
     expect(beatLabel("late-shift")).toBe("Late shift");
     expect(beatLabel(null)).toBe("");
   });
-
-  it("measures progress by day", () => {
-    expect(progressOf(cal({ day: 7, dayIndex: 7, totalDays: 21 }))).toBeCloseTo(1 / 3);
-    expect(progressOf(cal({ day: 20, dayIndex: 2, totalDays: 4 }))).toBeCloseTo(0.5);
-    expect(progressOf(cal({ totalDays: null }))).toBeNull();
-  });
 });
 
 describe("the election on the calendar", () => {
   it("counts down to election day and past it", () => {
-    expect(isElectionDay(cal({ date: "2026-04-16" }), "2026-04-16")).toBe(true);
-    expect(isElectionDay(cal(), "2026-04-16")).toBe(false);
-    expect(electionCountdown(cal({ date: "2026-04-12" }), "2026-04-16")).toBe("Election day in 4 days");
+    expect(electionCountdown(cal({ date: "2026-04-12" }), "2026-04-16")).toBe("Election day in four days");
     expect(electionCountdown(cal({ date: "2026-04-15" }), "2026-04-16")).toBe("Election day tomorrow");
     expect(electionCountdown(cal({ date: "2026-04-16" }), "2026-04-16")).toBe("Election day");
     expect(electionCountdown(cal({ date: "2026-04-17" }), "2026-04-16")).toBe("The morning after");
-    expect(electionCountdown(cal({ date: "2026-04-19" }), "2026-04-16")).toBe("3 days after the election");
+    expect(electionCountdown(cal({ date: "2026-04-19" }), "2026-04-16")).toBe("Three days after the election");
     expect(electionCountdown(cal({ date: null }), "2026-04-16")).toBeNull();
-    expect(electionCountdown(cal({ date: "2026-04-14" }), "2026-04-16", { label: "Decision day", after: "vote" }))
-      .toBe("Decision day in 2 days");
-    expect(electionCountdown(cal({ date: "2026-04-19" }), "2026-04-16", { label: "Decision day", after: "vote" }))
-      .toBe("3 days after the vote");
-    expect(electionRelative(cal({ date: "2026-04-12" }), "2026-04-16")).toBe("in 4 days");
-    expect(electionRelative(cal({ date: "2026-04-16" }), "2026-04-16")).toBe("today");
+    const vote = { label: "The vote is", on: "The day of the vote", after: "vote" };
+    expect(electionCountdown(cal({ date: "2026-04-14" }), "2026-04-16", vote)).toBe("The vote is in two days");
+    expect(electionCountdown(cal({ date: "2026-04-15" }), "2026-04-16", vote)).toBe("The vote is tomorrow");
+    expect(electionCountdown(cal({ date: "2026-04-16" }), "2026-04-16", vote)).toBe("The day of the vote");
+    expect(electionCountdown(cal({ date: "2026-04-19" }), "2026-04-16", vote)).toBe("Three days after the vote");
   });
 
-  it("writes the HUD line", () => {
-    expect(calendarHeadline(cal())).toBe("Day 12 of 21 · Wed Apr 8 · Morning");
-    expect(calendarHeadline(cal({ day: 9, dayIndex: 9, date: "2026-04-04", beat: "evening", label: "Debate night in Montclair" })))
-      .toBe("Day 9 of 21 · Sat Apr 4 · Evening · Debate night in Montclair");
-    expect(calendarHeadline(cal({ day: 21, dayIndex: 21, date: "2026-04-16", beat: "night", label: "Election day" }), "2026-04-16"))
-      .toBe("Day 21 of 21 · Thu Apr 16 · Election night");
-    expect(calendarHeadline(cal({ day: 21, dayIndex: 21, date: "2026-04-16", beat: "early", label: "Election day" }), "2026-04-16"))
-      .toBe("Day 21 of 21 · Thu Apr 16 · Early voting · Election day");
-    // A run trimmed to its last days: authored day 21 is its third.
-    expect(calendarHeadline(cal({ day: 21, dayIndex: 3, totalDays: 4, date: "2026-04-16", beat: "midday", label: "Election day" }), "2026-04-16"))
-      .toBe("Day 3 of 4 · Thu Apr 16 · Midday · Election day");
-    expect(calendarHeadline(null)).toBe("");
-  });
-
-  it("phrases stops and provider pauses", () => {
-    expect(stoppedReasonText("budget", 12)).toBe("Stopped at the budget after day 12");
-    expect(stoppedReasonText("budget", null)).toBe("Stopped at the budget");
+  it("phrases stops, and waiting for the model", () => {
+    expect(stoppedReasonText("budget", 12)).toBe("It stopped at the spending limit, on day 12.");
+    expect(stoppedReasonText("budget", null)).toBe("It stopped at the spending limit.");
+    expect(stoppedReasonText("stopped", 1)).toBe("It was stopped early, on day one.");
+    expect(stoppedReasonText("error", 3)).toBe("Something went wrong on day three, and it stopped there.");
+    expect(stoppedReasonText("signed_out", 2)).toBe("It stopped on day two, because nobody is signed in to Claude on the server.");
     expect(stoppedReasonText(null, 3)).toBeNull();
     expect(pausedNotice("paused")).toBeNull();
-    expect(pausedNotice("usage limit reached")).toBe("Paused by the provider: usage limit reached");
+    expect(pausedNotice("usage limit reached")).toBe("Waiting for the model: usage limit reached");
   });
 });
 
-const quickPlan: ScenarioRoundPlanEntry[] = [
-  { round: 0, phases: ["seed"], clock: "08:00" },
-  { round: 1, phases: ["converse", "news"], clock: "10:00" },
-  { round: 2, phases: ["converse", "opinion"], clock: "13:00" },
-];
 const runPlan: RunPlanEntry[] = [
   { round: 0, phases: ["seed", "converse"], clock: "07:30", day: 1, date: "2026-04-14", weekday: "tuesday", beat: "morning" },
   { round: 1, phases: ["news", "converse"], clock: "12:30", day: 1, date: "2026-04-14", weekday: "tuesday", beat: "midday" },
@@ -153,14 +144,9 @@ const runPlan: RunPlanEntry[] = [
 ];
 
 describe("plans", () => {
-  it("prefers the run's plan and falls back to the scenario's", () => {
-    expect(phasesForRound(runPlan, quickPlan, 1)).toEqual(["news", "converse"]);
-    expect(phasesForRound([], quickPlan, 1)).toEqual(["converse", "news"]);
-    expect(phasesForRound(undefined, quickPlan, 2)).toEqual(["converse", "opinion"]);
-    expect(phasesForRound(runPlan, quickPlan, 9)).toEqual([]);
-    expect(planEntryForRound(runPlan, quickPlan, 2)).toMatchObject({ beat: "early" });
+  it("counts the days a plan has, if it has any", () => {
     expect(totalDaysOf(runPlan)).toBe(2);
-    expect(totalDaysOf(quickPlan as RunPlanEntry[])).toBeNull();
+    expect(totalDaysOf([{ round: 0, phases: ["seed"], clock: "08:00" }])).toBeNull();
     expect(totalDaysOf([])).toBeNull();
   });
 });
@@ -188,15 +174,12 @@ describe("chapters", () => {
       ["day", 1, 1, 0, 1, "saturday", "Saturday market in Dover", 9],
       ["day", 2, 2, 2, 6, "sunday", null, 10],
     ]);
-    expect(chapterTitle(chapters[0])).toBe("Day 1 · Sat Apr 11 · Saturday market in Dover");
-    expect(chapterTitle(chapters[1])).toBe("Day 2 · Sun Apr 12");
     // A trimmed campaign's authored days (19, 20) are chapters 1 and 2.
     const trimmed = chaptersByDay([
       rs(0, "dover", { day: 19, date: "2026-04-14", weekday: "tuesday", beat: "morning" }),
       rs(1, "dover", { day: 20, date: "2026-04-15", weekday: "wednesday", beat: "morning" }),
     ]);
     expect(trimmed.map((c) => [c.day, c.dayIndex])).toEqual([[19, 1], [20, 2]]);
-    expect(chapterTitle(trimmed[1])).toBe("Day 2 · Wed Apr 15");
   });
 
   it("falls back to one chapter per round for a recording without days", () => {
@@ -212,6 +195,5 @@ describe("chapters", () => {
       ["round", 0, 0, null, null],
       ["round", 1, 3, 10, null],
     ]);
-    expect(chapterTitle(chapters[1])).toBe("Round 1");
   });
 });

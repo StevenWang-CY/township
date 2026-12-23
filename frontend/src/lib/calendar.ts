@@ -11,10 +11,10 @@ import type {
   CampaignBeat,
   RunPlanEntry,
   RunPreset,
-  ScenarioRoundPlanEntry,
   SimulationEvent,
   Weekday,
 } from "../types/messages";
+import { Count, count } from "./story/words";
 
 /* ── The calendar the reducer keeps ─────────────────────────── */
 
@@ -92,21 +92,11 @@ export function weekdayForDate(iso: string | null | undefined): Weekday | null {
   return WEEKDAYS[(dow + 6) % 7];
 }
 
-export function isWeekend(weekday: string | null | undefined): boolean {
-  return weekday === "saturday" || weekday === "sunday";
-}
-
 /** Any wire spelling ("Wed", "wednesday") → the canonical weekday, or null. */
 export function normalizeWeekday(value: string | null | undefined): Weekday | null {
   if (!value) return null;
   const key = value.trim().toLowerCase();
   return WEEKDAYS.find((w) => w === key || w.slice(0, 3) === key.slice(0, 3)) ?? null;
-}
-
-/** "M", "T", "W", "T", "F", "S", "S" — the ticks of a day timeline. */
-export function weekdayInitial(weekday: string | null | undefined): string {
-  const w = normalizeWeekday(weekday);
-  return w ? WEEKDAY_LONG[w].charAt(0) : "";
 }
 
 export function formatWeekday(weekday: string | null | undefined, style: "short" | "long" = "short"): string | null {
@@ -139,6 +129,13 @@ export function formatDate(iso: string | null | undefined, opts: FormatDateOptio
   return `${weekday}${opts.comma === false ? "" : ","} ${core}`;
 }
 
+/** "07:30" → 7 and 30. Null when it is not an hour of the day. */
+export function clockTime(text: string | null | undefined): { hour: number; minute: number } | null {
+  const m = /^(\d{1,2}):(\d{2})/.exec(text?.trim() ?? "");
+  const [hour, minute] = m ? [Number(m[1]), Number(m[2])] : [NaN, NaN];
+  return hour < 24 && minute < 60 ? { hour, minute } : null;
+}
+
 /* ── Day, beat, progress ────────────────────────────────────── */
 
 /** "Day 12 of 21" — the day's place in this run; "Day 19" alone when the
@@ -155,14 +152,14 @@ const BEAT_LABELS: Record<string, string> = {
   afternoon: "Afternoon",
   evening: "Evening",
   night: "Night",
-  early: "Early voting",
+  early: "Early morning",
   late: "Late",
 };
 
 /**
  * A beat's display name. On election day the night beat is "Election
- * night" (the count) and the early beat is "Early voting" (the polls open
- * before the town wakes). Unknown beats are title-cased as they came.
+ * night" (the count), and the early one, when the polls open, is "Early
+ * morning". Unknown beats are title-cased as they came.
  */
 export function beatLabel(beat: string | null | undefined, opts: { electionDay?: boolean } = {}): string {
   if (!beat) return "";
@@ -172,18 +169,24 @@ export function beatLabel(beat: string | null | undefined, opts: { electionDay?:
   return key.charAt(0).toUpperCase() + key.slice(1).replace(/[-_]/g, " ");
 }
 
-/** Share of the campaign passed (0..1 by day), or null without a plan length. */
-export function progressOf(cal: Pick<CalendarState, "day" | "dayIndex" | "totalDays"> | null | undefined): number | null {
-  if (!cal || !cal.totalDays || cal.totalDays <= 0) return null;
-  return Math.max(0, Math.min(1, (cal.dayIndex ?? cal.day) / cal.totalDays));
+/* ── Labels inside a sentence ───────────────────────────────── */
+
+/** A label in the middle of a sentence: "debate night in Montclair". A
+ *  weekday, an abbreviation or a name of two words keeps its capital. */
+export function inSentence(label: string): string {
+  const [first, second = ""] = label.split(" ");
+  const named = (normalizeWeekday(first) !== null && /day$/i.test(first)) || /^[A-Z][a-z]*(?:[A-Z]|-?\d)/.test(first) || /^[A-Z]/.test(second);
+  return named ? label : label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/** Something that happened in town, by its label: "the town hall at the
+ *  village hall". */
+export function theEvent(label: string): string {
+  const said = inSentence(label);
+  return /^(?:the|an?|our|their)\s/i.test(said) ? said : `the ${said}`;
 }
 
 /* ── The election on the calendar ───────────────────────────── */
-
-export function isElectionDay(cal: Pick<CalendarState, "date"> | null | undefined, electionDate: string | null | undefined): boolean {
-  if (!cal?.date || !electionDate) return false;
-  return daysBetween(cal.date, electionDate) === 0;
-}
 
 /** Days from the calendar's date to election day (negative afterwards). */
 export function daysUntilElection(cal: Pick<CalendarState, "date"> | null | undefined, electionDate: string | null | undefined): number | null {
@@ -191,67 +194,41 @@ export function daysUntilElection(cal: Pick<CalendarState, "date"> | null | unde
   return daysBetween(cal.date, electionDate);
 }
 
-/** "in 4 days" · "tomorrow" · "today" · "yesterday" · "3 days ago" — or null. */
-export function electionRelative(cal: Pick<CalendarState, "date"> | null | undefined, electionDate: string | null | undefined): string | null {
-  const d = daysUntilElection(cal, electionDate);
-  if (d === null) return null;
-  if (d > 1) return `in ${d} days`;
-  if (d === 1) return "tomorrow";
-  if (d === 0) return "today";
-  if (d === -1) return "yesterday";
-  return `${-d} days ago`;
-}
-
-/** "Election day in 4 days" · "Election day tomorrow" · "Election day" ·
- *  "The morning after" · "3 days after the election" — or null. A policy
- *  vote passes its own words: `{ label: "Decision day", after: "vote" }`. */
+/** "Election day in four days" · "Election day tomorrow" · "Election day" ·
+ *  "The morning after" · "Three days after the election" — or null. A policy
+ *  vote passes its own words: `{ label: "The vote is", on: "The day of the
+ *  vote", after: "vote" }`. */
 export function electionCountdown(
   cal: Pick<CalendarState, "date"> | null | undefined,
   electionDate: string | null | undefined,
-  words: { label?: string; after?: string } = {},
+  words: { label?: string; on?: string; after?: string } = {},
 ): string | null {
   const d = daysUntilElection(cal, electionDate);
   if (d === null) return null;
   const label = words.label ?? "Election day";
   const after = words.after ?? "election";
-  if (d > 1) return `${label} in ${d} days`;
+  if (d > 1) return `${label} in ${count(d)} days`;
   if (d === 1) return `${label} tomorrow`;
-  if (d === 0) return label;
+  if (d === 0) return words.on ?? label;
   if (d === -1) return "The morning after";
-  return `${-d} days after the ${after}`;
+  return `${Count(-d)} days after the ${after}`;
 }
 
-/**
- * The HUD chip's line: "Day 12 of 21 · Wed Apr 8 · Morning", the beat's
- * label appended when the day has one ("· Debate night in Montclair"). On
- * election night the generic "Election day" label is dropped because the
- * beat already says it.
- */
-export function calendarHeadline(cal: CalendarState | null | undefined, electionDate?: string | null): string {
-  if (!cal) return "";
-  const electionDay = isElectionDay(cal, electionDate) || cal.label === "Election day";
-  const parts = [formatDay(cal)];
-  const date = formatDate(cal.date, { weekday: true, comma: false });
-  if (date) parts.push(date);
-  const beat = cal.beat ? beatLabel(cal.beat, { electionDay }) : "";
-  if (beat) parts.push(beat);
-  if (cal.label && !(cal.label === "Election day" && beat === "Election night")) parts.push(cal.label);
-  return parts.join(" · ");
-}
-
-/** Why a run stopped early, in words: "Stopped at the budget after day 12". */
+/** Why a run stopped early, in words: "It stopped at the spending limit, on day
+ *  12." `day` is the day of the run, counted from its first. */
 export function stoppedReasonText(reason: string | null | undefined, day?: number | null): string | null {
   if (!reason) return null;
-  const after = day ? ` after day ${day}` : "";
-  if (reason === "budget") return `Stopped at the budget${after}`;
-  if (reason === "error") return `Stopped on an error${after}`;
-  return `Stopped (${reason})${after}`;
+  const on = day ? `on day ${count(day)}` : "";
+  if (reason === "budget") return `It stopped at the spending limit${on && `, ${on}`}.`;
+  if (reason === "signed_out") return `It stopped${on && ` ${on}`}, because nobody is signed in to Claude on the server.`;
+  if (reason === "error") return `Something went wrong${on && ` ${on}`}, and it stopped there.`;
+  return `It was stopped early${on && `, ${on}`}.`;
 }
 
-/** A provider's pause, in words; null for a plain user pause. */
+/** A model's pause, in its own words; null for a plain user pause. */
 export function pausedNotice(reason: string | null | undefined): string | null {
   if (!reason || reason === "paused") return null;
-  return `Paused by the provider: ${reason}`;
+  return `Waiting for the model: ${reason}`;
 }
 
 /* ── Plans ──────────────────────────────────────────────────── */
@@ -275,25 +252,6 @@ export function dayOrdinal(plan: ReadonlyArray<RunPlanEntry> | null | undefined,
   if (typeof day !== "number") return null;
   const i = planDays(plan).indexOf(day);
   return i >= 0 ? i + 1 : null;
-}
-
-/** The plan entry for `round`: the run's own plan wins, the scenario's quick
- *  plan is the fallback (a fixed replay carries no run plan). */
-export function planEntryForRound(
-  runPlan: ReadonlyArray<RunPlanEntry> | null | undefined,
-  scenarioPlan: ReadonlyArray<ScenarioRoundPlanEntry> | null | undefined,
-  round: number,
-): RunPlanEntry | ScenarioRoundPlanEntry | undefined {
-  return runPlan?.find((r) => r.round === round) ?? scenarioPlan?.find((r) => r.round === round);
-}
-
-/** Phases of `round` (see planEntryForRound); empty when neither plan knows it. */
-export function phasesForRound(
-  runPlan: ReadonlyArray<RunPlanEntry> | null | undefined,
-  scenarioPlan: ReadonlyArray<ScenarioRoundPlanEntry> | null | undefined,
-  round: number,
-): string[] {
-  return [...(planEntryForRound(runPlan, scenarioPlan, round)?.phases ?? [])];
 }
 
 /* ── Chapters of a recording ────────────────────────────────── */
@@ -387,12 +345,3 @@ export function chaptersByDay(events: SimulationEvent[]): DayChapter[] {
   return out;
 }
 
-/** "Day 6 · Sat Apr 11 · Saturday market in Dover", or "Round 3". */
-export function chapterTitle(ch: Pick<DayChapter, "kind" | "round" | "day" | "dayIndex" | "date" | "label">): string {
-  if (ch.kind !== "day" || ch.day == null) return `Round ${ch.round}`;
-  const parts = [`Day ${ch.dayIndex ?? ch.day}`];
-  const date = formatDate(ch.date, { weekday: true, comma: false });
-  if (date) parts.push(date);
-  if (ch.label) parts.push(ch.label);
-  return parts.join(" · ");
-}

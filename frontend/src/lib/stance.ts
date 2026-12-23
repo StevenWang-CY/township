@@ -23,14 +23,6 @@ export type StanceChange =
   | "settle" // first stance, or drifting back to undecided — ring morph + ballot
   | "flip"; // a different option — the full beat (morph, confetti, ballot)
 
-export const STANCE_TIER_LABEL: Record<StanceTier, string> = {
-  undecided: "Undecided",
-  leaning: "Leaning",
-  likely: "Likely",
-  firm: "Firm",
-  certain: "Certain",
-};
-
 /** Confidence tiers: thresholds fit both the recorded runs (35-75) and the
  *  deterministic mock (38-95). */
 export function stanceTier(s: Pick<StanceState, "confidence" | "undecided">): StanceTier {
