@@ -1,5 +1,4 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -28,22 +27,8 @@ function preloadRecording(): Plugin {
   };
 }
 
-/** Art that nothing draws any more. It is still in the repository, under its
- *  own terms (THIRD_PARTY_NOTICES.md), and has no business in what we publish. */
-const NOT_DRAWN = ["characters", "speech_bubble", ...["gentlesparkle32", "gentlewaterfall32", "windmill"].map((sheet) => `spritesheets/${sheet}.png`)];
-
-function leaveOutOldArt(): Plugin {
-  let out = "";
-  return {
-    name: "township-leave-out-old-art",
-    apply: "build",
-    configResolved(config) { out = resolve(config.root, config.build.outDir); },
-    closeBundle() { for (const art of NOT_DRAWN) rmSync(join(out, "assets", art), { recursive: true, force: true }); },
-  };
-}
-
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadRecording(), leaveOutOldArt()],
+  plugins: [react(), tailwindcss(), preloadRecording()],
   build: {
     rolldownOptions: {
       output: {
