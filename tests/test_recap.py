@@ -187,6 +187,35 @@ def _stands(who: str, was: str | None, now: str, **more) -> dict:
     return {"type": "opinion_changed", "round": 1, **row, **more}
 
 
+def test_when_nobody_moves_it_tells_what_came_nearest_to_it(scenario):
+    stuck = _says("bob", f"{R}.bridge", "I don’t have an answer to that.") | {"move": "no_answer"}
+    asked = [_says("ann", f"{R}.bridge", "Who fixes the bridge?"), stuck]
+    here = [_stands("ann", None, G), _stands("bob", None, U)]
+    nearest = (
+        "Ann Adams told Bob Brook at Town Green, “Who fixes the bridge?” "
+        "Bob said, “I don’t have an answer to that.”"
+    )
+    assert _tell(scenario, *here, *asked).lived == [nearest]
+    # Once somebody has changed their mind, that is the story.
+    assert nearest not in _tell(scenario, *here, *asked, _stands("bob", U, R)).lived
+
+
+def test_it_says_what_came_up_most_when_one_thing_did(scenario):
+    def about(*subjects: str) -> str:
+        talks = [
+            {
+                "type": "conversation_started",
+                "conversation": {"id": f"t{n}", "matter": {"issue_label": subject}},
+            }
+            for n, subject in enumerate(subjects)
+        ]
+        return gather(scenario, _end(scenario), talks).opening
+
+    assert about("Roads", "Roads", "Debt").endswith(" Roads came up most often.")
+    assert "came up" not in about("Roads", "Roads", "Debt", "Debt")
+    assert "came up" not in about("Roads")
+
+
 def test_somebody_who_let_go_of_what_they_had_did_move(scenario):
     story = _tell(scenario, _stands("ann", None, G), _stands("ann", G, U))
     assert story.changed == ["Ann Adams started out with Greenway and ended undecided."]

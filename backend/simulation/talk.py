@@ -21,7 +21,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 
 from backend.community import grammar
-from backend.community.typeset import typeset
+from backend.community.typeset import typeset, unwrapped
 from backend.core.scenario import RoundSpec
 from backend.core.types import (
     AgentMovedEvent,
@@ -325,7 +325,7 @@ class TalkStage:
         if not text:
             return line
         return Line(
-            typeset(text),
+            typeset(unwrapped(text)),
             said.get("sentiment", sentiment),
             said.get("gesture", move.gesture),
             typeset(said.get("key_takeaway", "")),

@@ -344,6 +344,41 @@ def _made_up(record: _Record) -> str | None:
     return None
 
 
+def _gave_pause(record: _Record) -> str | None:
+    """The last time a written voice was told something it had no answer to: as
+    near as anybody came when nobody changed their mind."""
+    lines = record.of("agent_speech")
+    for point, reply in reversed(list(zip(lines, lines[1:], strict=False))):
+        talk = record.talks.get(reply.get("conversation_id") or "")
+        if (
+            talk
+            and reply.get("move") in ("grant", "no_answer")
+            and reply["agent_id"] in record.voices
+            and point.get("conversation_id") == talk["id"]
+            and point["agent_id"] != reply["agent_id"]
+        ):
+            told, name = (
+                record.names.get(point["agent_id"], ""),
+                record.names.get(reply["agent_id"]),
+            )
+            where = f"{place_phrase(talk['location'])}{record.on(talk['round'])}"
+            return (
+                f"{told} told {name} {where}, {_quote(record.point(point))} "
+                f"{record.called(reply['agent_id'])} said, {_quote(reply['text'])}"
+            )
+    return None
+
+
+def _came_up(record: _Record) -> str:
+    """What they talked about most, when one thing was."""
+    about = Counter((talk.get("matter") or {}).get("issue_label") for talk in record.talks.values())
+    about.pop(None, None)
+    ranked = about.most_common(2)
+    if not ranked or ranked[0][1] < 2 or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]):
+        return ""
+    return f" {ranked[0][0]} came up most often."
+
+
 def _travelled(record: _Record) -> str | None:
     """The reason the most residents gave for where they stood, as one of them
     put it."""
@@ -450,10 +485,15 @@ def gather(scenario, district, events: list[dict]) -> Story:
     opening = (
         f"{_opening_count(district.total_agents)} residents of {_and(record.towns())} {spent} "
         f"on one question. {_asked(scenario.question)} "
-        f"They {_talked(district.total_conversations)}."
+        f"They {_talked(district.total_conversations)}.{_came_up(record)}"
     )
     journeys = _journeys(record)[:2]
-    lived = (_stood(record, {row["id"] for row in journeys}), _made_up(record), _travelled(record))
+    lived = (
+        None if journeys else _gave_pause(record),
+        _stood(record, {row["id"] for row in journeys}),
+        _made_up(record),
+        _travelled(record),
+    )
     changed = [_journey(record, row) for row in journeys]
     return Story(
         opening=typeset(opening),
@@ -514,11 +554,13 @@ def _build_prompt(scenario, story: Story) -> str:
     listed = "\n".join(f"- {note}" for note in notes if note)
     return (
         f"{scenario.title}. Your notes on this run:\n\n{listed}\n\n"
-        f'Write it up in 200 to 300 words. First line: "# {story.headline}". Then three or '
-        "four short paragraphs in the past tense: what was asked, whose mind changed and "
-        "what did it, who did not move, and how it ended.\n"
-        "Use only what is in the notes. Keep every quotation exactly as it is. Say nothing "
-        "about the options or the people behind them beyond the words quoted here. These "
+        f"Write it up in 120 to 250 words, no longer than the notes can carry. First line: "
+        f'"# {story.headline}". Then two to four short paragraphs in the past tense: what was '
+        "asked, whose mind changed and what did it, who did not move, and how it ended.\n"
+        "Use only what is in the notes: no places, scenes or feelings of your own, and never a "
+        "word about the notes themselves or what they leave out. Say each thing once. Keep "
+        "every quotation exactly as it is. Say nothing about the options or the people behind "
+        "them beyond the words quoted here. These "
         "are simulated residents: never suggest that the count says anything about how "
         "real people will vote. No bullet points, no second headline."
     )

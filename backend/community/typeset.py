@@ -26,6 +26,15 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 )
 
 
+_WHOLE = re.compile(r'"([^"]+)"|“([^“”]+)”', re.DOTALL)
+
+
+def unwrapped(text: str) -> str:
+    """Without the quotation marks a model may put round the whole of a line."""
+    whole = _WHOLE.fullmatch(text.strip())
+    return (whole[1] or whole[2]).strip() if whole else text
+
+
 @lru_cache(maxsize=16384)
 def typeset(text: str) -> str:
     """Curly quotes, one ellipsis character, single spaces. Words untouched."""

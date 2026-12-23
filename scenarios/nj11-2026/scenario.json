@@ -44,8 +44,8 @@
     "subjects_notice": "The candidates are real public figures. Their documented positions are summarized from public sources; source coverage is incomplete and should be independently verified.",
     "outputs_notice": "Every output is an LLM artifact, shaped by authored personas, scenario framing, and model biases."
   },
-  "context_md": "You live in New Jersey's 11th Congressional District. A special election is happening on April 16, 2026 to replace Mikie Sherrill, who became governor. The candidates are:\n- Analilia Mejia (Democrat): Progressive, supports Medicare for All, $25 min wage, abolish ICE\n- Joe Hathaway (Republican): 'New generation Republican', lower taxes, supports One Big Beautiful Bill\n- Alan Bond (Independent): Former Wall Street fund manager with fraud conviction, limited platform\n\nEarly voting is April 6-14. Election Day is April 16.",
-  "context_short_md": "You live in NJ-11. Special election is April 16, 2026. Candidates: Analilia Mejia (D), Joe Hathaway (R), Alan Bond (I). Early voting is April 6-14.",
+  "context_md": "You live in New Jersey's 11th Congressional District. A special election is happening on April 16, 2026 to replace Mikie Sherrill, who became governor. The candidates are:\n- Analilia Mejia (Democrat): Progressive, supports Medicare for All, $25 min wage, abolish ICE\n- Joe Hathaway (Republican): 'New generation Republican', lower taxes, supports One Big Beautiful Bill\n- Alan Bond (Independent): Former Wall Street fund manager with fraud conviction, limited platform\n\nThe seat is open: none of the three has ever been in Congress, so none of them has voted on anything there.\n\nEarly voting is April 6-14. Election Day is April 16.",
+  "context_short_md": "You live in NJ-11. Special election is April 16, 2026. Candidates: Analilia Mejia (D), Joe Hathaway (R), Alan Bond (I). None of the three has ever been in Congress. Early voting is April 6-14.",
   "round_plan": [
     {
       "round": 0,

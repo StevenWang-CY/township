@@ -1125,6 +1125,25 @@ class Scenario:
         """The compact context used in chat / God's View prompts."""
         return self.config.context_short_md
 
+    def what_is_known(self, order: list[str] | None = None) -> str:
+        """Who or what is on the ballot and where each stands: the briefing cut
+        down to what fits in every prompt. A model that no longer has it in
+        front of it fills the gaps by itself."""
+        order = order or self.option_ids
+        rows = []
+        for option in sorted(self.config.options, key=lambda o: order.index(o.id)):
+            data = self.options_data.get(option.id, {})
+            name, group = data.get("name", option.name), data.get("party") or option.group
+            about = data.get("summary") or data.get("background") or ""
+            note = (data.get("fraud_conviction") or {}).get("description")
+            stands = "; ".join(
+                f"{p.get('issue', '?')}: {p.get('stance', '?').rstrip('.')}"
+                for p in data.get("positions", [])
+            )
+            facts = [f"{fact.strip().rstrip('.')}." for fact in (about, note, stands) if fact]
+            rows.append(f"- {name}{f' ({group})' if group else ''}. {' '.join(facts)}")
+        return "\n".join(rows)
+
     def _options_summary_line(self) -> str:
         parts = []
         for o in self.config.options:
