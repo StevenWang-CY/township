@@ -5,6 +5,7 @@
  * tiles they pass over.
  */
 import type Phaser from "phaser";
+import { canvasTexture } from "./canvasTexture";
 
 export { reducedMotion } from "../lib/motion";
 
@@ -12,7 +13,7 @@ function paintRows(scene: Phaser.Scene, key: string, rows: string[], palette: Re
   if (scene.textures.exists(key)) return key;
   const w = rows[0].length;
   const h = rows.length;
-  const canvas = scene.textures.createCanvas(key, w, h);
+  const canvas = canvasTexture(scene, key, w, h);
   if (!canvas) return key;
   const ctx = canvas.context;
   for (let y = 0; y < h; y++) {
@@ -34,7 +35,7 @@ export function ensureSmokePuffTextures(scene: Phaser.Scene): [string, string, s
   keys.forEach((key, i) => {
     if (scene.textures.exists(key)) return;
     const S = sizes[i];
-    const canvas = scene.textures.createCanvas(key, S, S);
+    const canvas = canvasTexture(scene, key, S, S);
     if (!canvas) return;
     const ctx = canvas.context;
     const r = S / 2;
@@ -57,7 +58,7 @@ export function ensureSmokePuffTextures(scene: Phaser.Scene): [string, string, s
 export function ensurePetalTexture(scene: Phaser.Scene): string {
   const key = "px-petal";
   if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, 2, 2);
+  const canvas = canvasTexture(scene, key, 2, 2);
   if (canvas) {
     canvas.context.fillStyle = "#ffffff";
     canvas.context.fillRect(0, 0, 2, 2);
@@ -73,7 +74,7 @@ export function ensureRippleTextures(scene: Phaser.Scene): [string, string, stri
     const key = keys[i];
     if (scene.textures.exists(key)) return;
     const S = r * 2 + 2;
-    const canvas = scene.textures.createCanvas(key, S, S);
+    const canvas = canvasTexture(scene, key, S, S);
     if (!canvas) return;
     const ctx = canvas.context;
     ctx.fillStyle = "rgba(255, 255, 255, 0.7)";

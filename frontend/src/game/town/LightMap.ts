@@ -17,6 +17,7 @@
 import Phaser from "phaser";
 import type { Rect } from "../NavGrid";
 import type { Rgb } from "./daylight";
+import { canvasTexture } from "../canvasTexture";
 
 export interface Light {
   /** `pool` is a round pool; `window` is thrown forward from a pane. */
@@ -45,7 +46,7 @@ function gradient(scene: Phaser.Scene, kind: Light["kind"], bake: number | null)
   if (scene.textures.exists(key)) return key;
   // Never a power of two: Phaser gives those REPEAT wrap, which bleeds.
   const n = kind === "pool" ? 126 : 94;
-  const canvas = scene.textures.createCanvas(key, n, n);
+  const canvas = canvasTexture(scene, key, n, n);
   if (!canvas) return "__WHITE";
   const image = canvas.context.createImageData(n, n);
   const [r, g, b] = bake === null ? [255, 255, 255] : [bake >> 16, (bake >> 8) & 255, bake & 255];

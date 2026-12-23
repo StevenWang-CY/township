@@ -16,6 +16,7 @@ import { SunShadows } from "./SunShadows";
 import { TILE, TileArt } from "./tileArt";
 import type { Window } from "./TownMap";
 import { daylightAt, onPeople, paperTint, sunCast, type Daylight, type Rgb } from "./daylight";
+import { canvasTexture } from "../canvasTexture";
 
 /** Above the ground, walls and shadows; below everyone. */
 export const LIGHT_DEPTH = 99;
@@ -39,7 +40,7 @@ const LIT: ReadonlyArray<readonly [number, number, number]> = [[222, 152, 84], [
 function litGlass(scene: Phaser.Scene, w: Window): string {
   const key = `glass-${w.art}-${TileArt.of(scene).season}`;
   if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, w.w, w.h);
+  const canvas = canvasTexture(scene, key, w.w, w.h);
   if (!canvas) return "__MISSING";
   const ctx = canvas.context;
   w.tiles.forEach((row, r) => row.forEach((gid, c) => TileArt.of(scene).blit(ctx, gid, c * TILE, r * TILE)));

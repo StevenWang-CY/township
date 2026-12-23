@@ -12,6 +12,7 @@ import type { LandmarkData, TownId } from "../../types/messages";
 import { fnv1a, mulberry32 } from "../../lib/hash";
 import { WORLD_H, WORLD_W, type Pt, type Rect } from "../NavGrid";
 import { EDGE } from "./land";
+import { canvasTexture } from "../canvasTexture";
 
 const LAWN = ["#93a86a", "#9aaf70", "#8b9f64", "#a3b679"];
 const PAVING = ["#cdbfa6", "#c4b59b", "#d6cab3"];
@@ -35,7 +36,7 @@ export function drawPlainTown(scene: Phaser.Scene, townId: TownId, landmarks: La
 } {
   const key = `plain-town-${townId}`;
   if (scene.textures.exists(key)) scene.textures.remove(key);
-  const canvas = scene.textures.createCanvas(key, WORLD_W + EDGE * 2, WORLD_H + EDGE * 2);
+  const canvas = canvasTexture(scene, key, WORLD_W + EDGE * 2, WORLD_H + EDGE * 2);
   const container = scene.add.container(0, 0).setDepth(0);
   const walls: Rect[] = [];
   const labels = new Map<string, Pt>();

@@ -25,6 +25,7 @@ import type { Direction } from "./AgentSprite";
 import type { Pt } from "./NavGrid";
 import type { TownLight } from "./town/TownLight";
 import type { Light } from "./town/LightMap";
+import { canvasTexture } from "./canvasTexture";
 
 /** The ballot box, from the foot of the polling place's door. */
 const BOX = { x: 16, y: 8 };
@@ -101,7 +102,7 @@ function intToHex(color: number): string {
 function ensureSheetTexture(scene: Phaser.Scene): string {
   const key = "px-sheet";
   if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, 6, 7);
+  const canvas = canvasTexture(scene, key, 6, 7);
   if (!canvas) return key;
   const ctx = canvas.context;
   ctx.fillStyle = "#f4ead6";
