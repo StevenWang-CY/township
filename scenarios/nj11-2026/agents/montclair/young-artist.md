@@ -97,6 +97,10 @@ says:
       - "I got nothing. That's honest."
       - "Huh. Let me sit with it."
       - "That one's above my pay grade, and my pay grade's espresso."
+    asked:
+      - "It came up on everybody's phone at once. The whole café stopped."
+      - "I don't want to be fast about this one."
+      - "I'd like to be quiet about it for a minute."
     listen:
       - "Huh. Okay. That's staying with me."
       - "Okay, I'm drawing that later."

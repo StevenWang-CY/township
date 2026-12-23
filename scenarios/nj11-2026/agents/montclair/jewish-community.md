@@ -99,6 +99,10 @@ says:
       - "I've been asked harder questions. Not many."
       - "I don't know. That's a complete sentence."
       - "Let me sit with it."
+    asked:
+      - "I've learned to wait an hour before I speak about something I've just heard."
+      - "Somebody will call me about it tonight. I'd like to listen before I answer."
+      - "I'm still turning it over."
     listen:
       - "I'm going to repeat that, and I'll give you credit."
       - "That will be in Friday's sermon. Disguised."

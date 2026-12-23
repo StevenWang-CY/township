@@ -89,6 +89,10 @@ says:
       - "I don't have an answer for you. I'll go find one."
       - "I'd want to look that up at the library."
       - "Well. I don't know, and I won't pretend to."
+    asked:
+      - "Somebody called to tell me. I put the kettle on and thought about it."
+      - "I'd like to read it myself, in my own chair."
+      - "There's usually more to it. I'll wait for the rest."
     listen:
       - "Let me think about that on the porch."
       - "I'd like to see that written down."

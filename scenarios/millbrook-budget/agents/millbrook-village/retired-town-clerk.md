@@ -94,6 +94,10 @@ says:
       - "I don't have that figure. I will by Thursday."
       - "I'll have to consult the file."
       - "I can't answer that, and I dislike saying so."
+    asked:
+      - "I should like to see that in writing."
+      - "I've made a note of it. I haven't drawn a conclusion."
+      - "I'll wait for the particulars."
     listen:
       - "I'm writing that down."
       - "That merits a second reading."

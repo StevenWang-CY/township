@@ -568,6 +568,39 @@ ASKED_ABOUT_NEWS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+#: Any of these three from somebody who has not decided, and so has no side to
+#: be surer of and no choice to defend.
+WHEN_TORN: dict[str, tuple[str, ...]] = {
+    "changes_mind": (
+        "That’s the one that did it.",
+        "Well. That settles it for me.",
+        "I’ve been on the fence for weeks. I’m off it.",
+        "I couldn’t pick. I can now.",
+    ),
+    "strengthens_current": (
+        "That doesn’t settle it. It does count.",
+        "I haven’t decided, and I’ll be thinking about that one.",
+        "I keep a list in my head. That’s on it now.",
+        "I’m leaning a little more than I was this morning. Only a little.",
+        "I’m closer than I was. I’m not there.",
+        "I don’t have a side yet. That one pulls at me.",
+        "I still don’t know how I’m voting. I know I’ll be thinking about that.",
+        "That’s the sort of thing that’s going to decide it for me.",
+        "I’ll remember that on the day.",
+    ),
+    "weakens_current": (
+        "I’d started to lean. Now I want to think again.",
+        "Every time I think I’m close, something like that comes along.",
+        "I was going back and forth before that. I still am.",
+        "I haven’t decided, and that doesn’t make it easier.",
+        "I keep a list in my head. That’s on it now.",
+        "I thought I’d know by now. I don’t.",
+        "I’m glad I hadn’t promised anybody anything.",
+        "That’s one more thing on the other side of the page.",
+        "I still don’t know how I’m voting. I know I’ll be thinking about that.",
+    ),
+}
+
 #: The morning after, for people who voted for the winner, for somebody else,
 #: or for nobody.
 AFTER: dict[str, tuple[str, ...]] = {

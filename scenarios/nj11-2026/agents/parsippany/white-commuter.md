@@ -98,6 +98,10 @@ says:
       - "Huh. Colleen would know."
       - "I've got nothing. Put me back on the bench."
       - "That's above my pay grade. I checked."
+    asked:
+      - "I saw it. I'd like to see what's behind it before I say anything."
+      - "Colleen told me in the car. We drove the rest of the way without the radio."
+      - "Let's see how it looks on Monday."
     listen:
       - "Okay. I'll give that some thought on the train."
       - "I didn't know that. Huh."

@@ -101,6 +101,10 @@ says:
       - "Ugh. I don't have that one."
       - "Okay, that's a good question and I hate it."
       - "Let me ask Grace. She'd know."
+    asked:
+      - "I got it between two patients. Let me catch up."
+      - "The whole break room had it before I did."
+      - "Okay. Hold on. Let me hear all of it before I open my mouth."
     listen:
       - "Okay, I'm telling everybody that."
       - "Okay, I'm using that at the PTA."

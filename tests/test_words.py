@@ -55,6 +55,7 @@ def _phrases():
         remarks.GOOD_NEWS,
         remarks.BAD_NEWS,
         remarks.ASKED_ABOUT_NEWS,
+        remarks.WHEN_TORN,
         remarks.AFTER,
         remarks.BALLOTS,
         {"not yet": remarks.NOT_YET},

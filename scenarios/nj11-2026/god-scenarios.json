@@ -29,7 +29,11 @@
     "description": "Work on the Gateway tunnel is shut down. The federal money is held up, the crews are sent home, and nobody can say when they will be back.",
     "category": "infrastructure",
     "expected_impact": "Commuters in every town are sore about it, Randolph's most of all. Mejia and Hathaway are both for the tunnel, so it should harden more people than it moves.",
-    "affected_towns": ["randolph", "montclair", "parsippany", "dover"]
+    "affected_towns": ["randolph", "montclair", "parsippany", "dover"],
+    "effects": [
+      { "issue": "transit", "option": "mejia", "delta": 0.3 },
+      { "issue": "transit", "option": "hathaway", "delta": 0.3 }
+    ]
   },
   {
     "id": "school-cuts",
@@ -53,7 +57,11 @@
     "description": "A resignation in Congress leaves the House split by a single vote. Whoever wins this seat decides which party runs it.",
     "category": "national_politics",
     "expected_impact": "Polarizing. People with a party hold on to it harder, in Randolph and in Montclair. The unaffiliated ask whether either candidate would ever vote against their own side.",
-    "affected_towns": ["randolph", "montclair", "parsippany", "dover"]
+    "affected_towns": ["randolph", "montclair", "parsippany", "dover"],
+    "effects": [
+      { "issue": "national", "option": "mejia", "delta": 0.3 },
+      { "issue": "national", "option": "hathaway", "delta": 0.3 }
+    ]
   },
   {
     "id": "community-award",

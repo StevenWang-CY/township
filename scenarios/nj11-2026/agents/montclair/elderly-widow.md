@@ -99,6 +99,10 @@ says:
       - "I don't know, and I know where to look."
       - "Well. You've stumped the reference desk."
       - "Give me a day and a library card."
+    asked:
+      - "I'd want the whole article. A headline is only the spine of the book."
+      - "I read it twice, and I wrote down what I still don't know."
+      - "I'd like to see who reported it first. I always do."
     listen:
       - "I'll be turning that over with my tea."
       - "I'll check that out. In every sense."

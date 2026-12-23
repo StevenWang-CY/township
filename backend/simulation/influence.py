@@ -98,6 +98,11 @@ class InfluenceModel:
         """Best issue for a free-text topic, concern or headline (None if nothing matches)."""
         return self._index.match(text)
 
+    def same_subject(self, issue: str, one: str, other: str) -> bool:
+        """An issue is a wide net: aid to Israel and a vacancy in the House are both
+        national politics. Do two texts share a word of what they are filed for?"""
+        return bool(self._index.words(one, issue) & self._index.words(other, issue))
+
     def issue_label(self, issue_id: str | None) -> str:
         return next((i.label for i in self.issues if i.id == issue_id), issue_id or "")
 

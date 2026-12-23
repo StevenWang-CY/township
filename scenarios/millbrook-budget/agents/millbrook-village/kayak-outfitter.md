@@ -91,6 +91,10 @@ says:
       - "I've got nothing. I hate that."
       - "Okay. That one flips me. Give me a day."
       - "I should know that. I don't."
+    asked:
+      - "I heard it at the counter at the Wheelhouse. Nobody had all of it."
+      - "I'd want to go and see for myself."
+      - "Let it settle. I'll see more once it clears."
     listen:
       - "Okay, that one's going on the shed wall."
       - "Huh. Okay. That goes in the spreadsheet."

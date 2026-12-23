@@ -13,6 +13,7 @@ from conftest import load_millbrook_scenario, load_nj11_scenario
 from fastapi.testclient import TestClient
 from social_stage import Stage
 
+from backend.community.remarks import ASKED_ABOUT_NEWS
 from backend.community.typeset import typeset
 from backend.core.event_bus import EventBus
 from backend.providers.mock import MockProvider
@@ -52,7 +53,76 @@ def test_a_prize_for_the_restaurant_moves_nobody_and_is_not_answered_with_a_raid
     said = next(r.reasoning for r in reactions if r.agent_id == "carlos-restrepo")
     says = dover["carlos-restrepo"].definition.says
     assert said not in {typeset(x) for lines in says.arguments.values() for x in lines}
-    assert said in {typeset(x) for x in says.moves["concede"]}
+    assert said in {typeset(x) for x in says.moves["asked"]}
+
+
+def test_whoever_has_not_decided_does_not_say_they_have():
+    """Not "I'd already made up my mind", next to a line that says they had not."""
+    scenario = load_nj11_scenario()
+    decided = {
+        *(x for how in ("strengthens_current", "weakens_current") for x in ASKED_ABOUT_NEWS[how]),
+        "I had it all worked out until I heard that.",
+    }
+    torn = spoke = 0
+    for preset in scenario.god_scenarios:
+        dover = Stage(scenario, "dover")
+        for r in asyncio.run(GodsView(dover.ctx).inject(preset["description"], dover.people)):
+            if dover[r.agent_id].opinions[0].candidate != scenario.undecided_id:
+                continue
+            torn += 1
+            spoke += r.impact_on_vote != "no_effect"
+            assert not any(r.reasoning.startswith(x) for x in decided), r.reasoning
+    assert torn > 20 and spoke > 10
+
+
+def test_nobody_answers_two_questions_running_with_the_same_words():
+    """Three lines for news they have no words for, and three such questions."""
+    scenario = load_nj11_scenario()
+    dover = Stage(scenario, "dover")
+    carlos = dover["carlos-restrepo"]
+    said = [
+        asyncio.run(GodsView(dover.ctx).react(carlos, what, number=n)).reasoning
+        for n, what in enumerate(("The bakery moves.", "It snows.", "A film is shot here."), 1)
+    ]
+    assert len(set(said)) == 3
+
+
+def test_a_pension_that_recovers_does_not_help_the_people_who_would_pay_it_down():
+    """What an event is about does not say whom it helps, so its author does."""
+    town = _district(load_millbrook_scenario())
+    presets = {p["id"]: p["description"] for p in town.scenario.god_scenarios}
+    model, view = (
+        InfluenceModel(town.scenario),
+        GodsView(Stage(town.scenario, "harlow-crossing").ctx),
+    )
+    pushes = {
+        name: {o: d for _, o, d in model._news_effects(view._as_news(presets[name], 1))}
+        for name in presets
+    }
+    assert "bonds" not in pushes["pension-rebound"]
+    assert pushes["bridge-closure"]["roads"] > 0 > pushes["bridge-closure"]["greenway"]
+    # Changed by a visitor, it is theirs, and is filed by its words.
+    assert not view._as_news(presets["bridge-closure"] + " For a day.", 1).effects
+
+
+def test_no_imagined_event_takes_a_side_the_package_does_not():
+    """Both are for the tunnel, and either could be the one vote."""
+    scenario = load_nj11_scenario()
+    model, view = InfluenceModel(scenario), GodsView(Stage(scenario, "dover").ctx)
+    for name in ("gateway-stops", "one-vote-house"):
+        text = next(p["description"] for p in scenario.god_scenarios if p["id"] == name)
+        pushes = {o: d for _, o, d in model._news_effects(view._as_news(text, 1))}
+        assert pushes["mejia"] == pushes["hathaway"], name
+
+
+def test_they_speak_to_what_they_were_asked():
+    """Aid to Israel and a vacancy in the House are both national politics."""
+    scenario = load_nj11_scenario()
+    house = next(p for p in scenario.god_scenarios if p["id"] == "one-vote-house")
+    for town in scenario.town_ids:
+        stage = Stage(scenario, town)
+        for r in asyncio.run(GodsView(stage.ctx).inject(house["description"], stage.people)):
+            assert not re.search(r"conditions|Israel|Netanyahu", r.reasoning), r.reasoning
 
 
 def test_no_imagined_event_is_the_doing_of_a_real_person():
@@ -137,6 +207,30 @@ def test_a_town_that_has_not_run_yet_says_where_it_starts_before_it_answers(monk
         n for n, e in enumerate(log) if e.type == "opinion_changed" and e.trigger.kind == "seed"
     ]
     assert len(seeds) == len(_everyone(town)) and max(seeds) < told
+
+
+def test_a_page_opened_before_the_first_run_hears_what_was_asked(monkeypatch):
+    """Whoever reloads it is told the question again, what everybody said, and
+    where they stood: without that it called the whole town undecided."""
+    from backend.main import app
+
+    town = _district(load_millbrook_scenario())
+    for name in ("orchestrator", "event_bus", "scenario", "anthropic_client"):
+        value = {"orchestrator": town, "anthropic_client": town.client}.get(name)
+        monkeypatch.setattr(app.state, name, value or getattr(town, name))
+    monkeypatch.setattr("backend.main.event_bus", town.event_bus)
+    closed = next(p for p in town.scenario.god_scenarios if p["id"] == "bridge-closure")
+    with TestClient(app) as client:
+        client.post("/api/gods-view", json={"description": closed["description"]})
+        with client.websocket_connect("/ws") as page:
+            page.send_text("ping")  # answered after everything there is to tell
+            heard = list(iter(page.receive_json, {"type": "pong"}))
+    stood = {e["agent_id"]: e["new_opinion"]["candidate"] for e in heard[: len(_everyone(town))]}
+    assert stood == {a.agent_id: a.definition.initial_lean for a in _everyone(town)}
+    assert [e["type"] for e in heard if e["type"].startswith("god")] == [
+        "god_view_injection",
+        "gods_view_result",
+    ]
 
 
 def test_a_what_if_happens_where_the_run_has_got_to():

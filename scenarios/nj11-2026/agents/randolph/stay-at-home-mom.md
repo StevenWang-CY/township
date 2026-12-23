@@ -97,6 +97,10 @@ says:
       - "Honestly? I don't know."
       - "I don't have that, and I have everything."
       - "Let me get back to you. You'll get a complete sentence."
+    asked:
+      - "The moms' group had it before the news did. I'm waiting for the news."
+      - "I read it in the pickup line. I haven't said anything to the kids."
+      - "Honestly, I want to read it again when the house is quiet."
     listen:
       - "Okay, that's helpful."
       - "I hadn't thought about that one at all."

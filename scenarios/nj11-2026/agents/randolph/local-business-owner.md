@@ -99,6 +99,10 @@ says:
       - "I got nothin'. Gimme a minute. Gimme a week."
       - "Huh. Ask Donna. She's smarter than both of us."
       - "All right, you got me. Don't look so happy."
+    asked:
+      - "Guys had it on in the truck. We sat there a minute before anybody got out."
+      - "I heard. Lemme find out what's true first."
+      - "Donna told me. She had more questions than I had answers."
     listen:
       - "I'm stealin' that."
       - "No kiddin'."

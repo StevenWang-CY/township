@@ -101,6 +101,10 @@ says:
       - "I don't know. I won't pretend to."
       - "That one I'd have to look up."
       - "Hmm. I have no answer, and I usually do."
+    asked:
+      - "I heard it at the front desk. We all went back to work, and nobody forgot it."
+      - "I'd rather hear it from somebody it touches than from the news."
+      - "Give me a minute. I don't like to answer fast."
     listen:
       - "I'm going to tell the front desk that."
       - "I didn't know that. Thank you."

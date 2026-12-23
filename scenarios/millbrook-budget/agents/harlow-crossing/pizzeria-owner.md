@@ -91,6 +91,10 @@ says:
       - "Huh. I got nothing. And I always got something."
       - "Lemme ask Gina. She does the books."
       - "That one's still in the oven."
+    asked:
+      - "Everybody at the counter had a different piece of it."
+      - "I heard it before the oven was hot. I'm still thinking about it."
+      - "Gina read it out loud over the books. We both put the pencil down."
     listen:
       - "That's going on the wall, kid."
       - "Huh. Put that on my tab."

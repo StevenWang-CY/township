@@ -98,6 +98,10 @@ says:
       - "I got nothing, pal."
       - "Huh. Linda would've had an answer."
       - "Let me chew on that."
+    asked:
+      - "I heard. I'm not saying much till I've heard it twice."
+      - "They had it on at the diner. Everybody put their fork down."
+      - "Let me see what it looks like in a week."
     listen:
       - "Didn't know that."
       - "Huh."

@@ -94,6 +94,10 @@ says:
       - "Honestly, I have no idea. About most things."
       - "I'd have to check the spreadsheet. And then Megan."
       - "I mean. No. I've got nothing."
+    asked:
+      - "Megan heard it at work, so I got the long version."
+      - "We're still talking about it. That's as far as we've gotten."
+      - "I mean, I read it. I don't know that I understood all of it."
     listen:
       - "Megan's going to want to hear that."
       - "Okay, I'm writing that on my hand."

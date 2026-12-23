@@ -92,6 +92,10 @@ says:
       - "I don't have a number for that. I'll get one."
       - "No answer. Give me a day."
       - "That's outside my district. Let me ask."
+    asked:
+      - "I'd like that confirmed before I say anything."
+      - "Copy. Let me sort what's known from what's just being said."
+      - "My phone lit up with it on a job. I finished the job, and then I read it."
     listen:
       - "That's going on the board at the station."
       - "Copy. That goes on the list."

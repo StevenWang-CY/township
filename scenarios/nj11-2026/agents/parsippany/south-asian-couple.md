@@ -97,6 +97,10 @@ says:
       - "Okay. I don't have that one. That's so irritating."
       - "Let me ask Omar, he's the numbers one."
       - "Ugh. Good point. Go away."
+    asked:
+      - "My phone hasn't stopped since. I haven't answered any of them yet."
+      - "Omar's still reading it. I'm trying to read his face."
+      - "Okay. I need a minute before I say something I'd have to take back."
     listen:
       - "Wait, really?"
       - "Okay, I'm looking that up tonight."

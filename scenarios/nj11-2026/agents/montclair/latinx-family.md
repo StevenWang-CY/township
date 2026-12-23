@@ -100,6 +100,10 @@ says:
       - "I don't know. I'd have to ask Alejandro."
       - "You got me. I've been up since five."
       - "Huh. No."
+    asked:
+      - "I saw it at the end of a shift. I haven't had a thought of my own yet."
+      - "Alejandro sent it to me, and then he called. We're still talking about it."
+      - "Let me sleep first. Then I'll read it again."
     listen:
       - "I'm going to be thinking about that at three in the morning."
       - "Okay. That's new."

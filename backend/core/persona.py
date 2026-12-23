@@ -22,6 +22,7 @@ VOICE_MOMENTS: dict[str, str] = {
     "concede": "granting a point, or taking in something hard; sober, and more may follow",
     "hold": "staying where they are after hearing someone out",
     "stuck": "having no answer",
+    "asked": "stopped and asked about news they have no words for, a prize or a funeral",
     "listen": "taking something in, not yet decided; it also answers small talk",
     "ask": "a question that fits after any argument, their own included",
     "curious": "asking someone what changed their mind",
@@ -44,7 +45,7 @@ VOICE_MOMENTS: dict[str, str] = {
 }
 _SLOTS = {"first", "other", "short"}
 #: Also thought, or said to nobody in particular: there is no name to give.
-_TO_NOBODY = {"agree", "concede", "settled", "wavering", "won", "lost"}
+_TO_NOBODY = {"agree", "asked", "concede", "settled", "wavering", "won", "lost"}
 
 
 class ErrandLine(BaseModel):

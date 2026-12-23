@@ -104,6 +104,10 @@ says:
     stuck:
       - "I don't know. An old woman can say so."
       - "Ay, bendito. I have no answer for that today."
+    asked:
+      - "I heard it on the radio. I turned it down and sat with it."
+      - "First I think about who it touches. I always start there."
+      - "After mass they will all be talking. I will listen first."
     listen:
       - "I am going to carry that one home in my purse."
       - "That I will take with me to mass."

@@ -102,6 +102,10 @@ says:
       - "I understand it better than I can say it."
       - "Give me a day. In Spanish I'd have an answer."
       - "Bueno. I don't know."
+    asked:
+      - "I heard it in the kitchen. Everybody stopped talking for a minute."
+      - "Let me read it slowly first. Then I'll ask Elena what she read."
+      - "Bueno. By dinner I'll have heard three versions of it."
     listen:
       - "Okay. That one I take home with the leftovers."
       - "I have to tell Elena that one."

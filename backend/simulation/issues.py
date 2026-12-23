@@ -158,6 +158,13 @@ class IssueIndex:
                 self._patterns.append((re.compile(rf"\b{word}{tail}"), keyword, issue.id))
         self._seen: dict[str, str | None] = {}
 
+    def words(self, text: str, issue_id: str) -> set[str]:
+        """The keywords of one issue that a text uses."""
+        low = text.lower()
+        return {
+            word for pattern, word, i in self._patterns if i == issue_id and pattern.search(low)
+        }
+
     def match(self, text: str) -> str | None:
         """The best issue for free text, or None. Longer keywords count for more."""
         text = text or ""

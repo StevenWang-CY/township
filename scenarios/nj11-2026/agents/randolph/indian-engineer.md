@@ -96,6 +96,10 @@ says:
       - "I do not know. I would rather say so."
       - "The data does not tell me."
       - "That question has kept me up. Now it has company."
+    asked:
+      - "I would like to read the whole report before I have an opinion."
+      - "I know what was said. I do not yet know what happened."
+      - "I have written down three questions. I will start with the first."
     listen:
       - "I had not seen that."
       - "I will verify that tonight."

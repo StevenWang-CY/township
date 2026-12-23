@@ -83,6 +83,10 @@ says:
       - "I got nothing. Give me a practice to think about it."
       - "No, I heard it. I just don't have an answer."
       - "Okay. Homework for Coach."
+    asked:
+      - "The kids had it before I did. They always do."
+      - "I'm not going to have an answer in the first five minutes."
+      - "Let me hear the whole thing first. That's what I tell the kids."
     listen:
       - "Okay, that's going on the clipboard."
       - "Huh. Good look."

@@ -98,6 +98,10 @@ says:
       - "I don't have that number. I'll get it."
       - "Huh. I've got ninety minutes on the train to think about that."
       - "Let me come back to you. I actually will."
+    asked:
+      - "I read it on the train, and then I read it again."
+      - "Half the car was reading the same thing. Nobody said a word."
+      - "I want to know where it comes from before I say anything about it."
     listen:
       - "Send me that, would you?"
       - "Didn't know that. I like knowing things."

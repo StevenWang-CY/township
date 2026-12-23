@@ -161,6 +161,8 @@ says:
     concede: ["That's real. I won't argue with it.", "I believe it. I've seen that chart."]
     hold: ["I heard all of it. My assessment hasn't changed.", "Noted. It doesn't change the plan."]
     stuck: ["I don't know. I'd rather say so than guess."]
+    # To news she has no argument about, a prize or a funeral. No jokes here either.
+    asked: ["I heard it at the nurses' station. I'd like to see the chart."]
     # Also what she says to small talk.
     listen: ["That goes in the notes.", "I didn't have that. Now I do."]
     ask: ["On a scale of one to ten?", "What happens if we do nothing?"]

@@ -101,6 +101,10 @@ says:
       - "Hm. I don't know. Don't tell anybody."
       - "I'll ask Vikash. My son, the cardiologist."
       - "You've stopped me. This doesn't happen."
+    asked:
+      - "I tell you, two suppliers told me before I saw it in the news."
+      - "Let me find out what it changes, and for whom. Then I'll talk."
+      - "Kamla says wait until evening before I say anything. So I'm waiting."
     listen:
       - "I'm telling that one at the counter."
       - "This I didn't hear before."

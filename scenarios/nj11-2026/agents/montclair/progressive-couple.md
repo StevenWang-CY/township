@@ -101,6 +101,10 @@ says:
       - "I don't have a good answer, and it's going to bother me all night."
       - "I should know this. I've read so much about this."
       - "Can I get back to you? I will get back to you."
+    asked:
+      - "I have four tabs open about it, and I'm not ready to say anything."
+      - "David read it out loud, and then neither of us said a word."
+      - "I want to be careful. First reports have fooled me before."
     listen:
       - "I'm going to be up all night with that."
       - "Huh. That's going to come up at book club."

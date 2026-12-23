@@ -96,6 +96,10 @@ says:
       - "Now that one's come without its postage. Give me a day."
       - "I don't have that. June might."
       - "You've caught me with an empty bag."
+    asked:
+      - "I got it from three porches, and no two of them matched."
+      - "I'd want to read it in the paper. The whole page, not the top of it."
+      - "June told me. I asked her to start over from the beginning."
     listen:
       - "Is that so. Let me sit with it."
       - "That's worth the stamp."

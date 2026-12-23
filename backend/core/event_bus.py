@@ -35,7 +35,8 @@ class EventBus:
         # subscriber therefore receives an event either in its replay or as a
         # live message, never both (and never neither).
         self._ws_state_lock = asyncio.Lock()
-        # Complete wire messages for the current/latest run.  Unlike the
+        # Complete wire messages for the current/latest run, or, before there has
+        # been one, for what has been asked of the town so far.  Unlike the
         # diagnostic tail below, this resets when a run starts and is
         # intentionally not capped so late joiners can reconstruct a run from
         # its authoritative envelope.  A run picked up again goes on: see
@@ -236,7 +237,7 @@ class EventBus:
             starts = event_type == "simulation_started"
             if starts and getattr(event, "resumed_from_day", None) is None:
                 self._ws_run_history = [message]
-            elif starts or self._ws_run_history:
+            else:
                 self._ws_run_history.append(message)
 
             # This recipient snapshot is part of the same atomic commit as the

@@ -96,6 +96,10 @@ says:
       - "I don't have data on that."
       - "I'd need to look at that more closely."
       - "That's an edge case, and I hate edge cases."
+    asked:
+      - "I'd like a second source. Sunita's already looking for one."
+      - "I've read the summary. I've learned not to stop at the summary."
+      - "We talked about it over dinner, and we're not done."
     listen:
       - "Interesting. I'm adding a column."
       - "I hadn't considered that input."

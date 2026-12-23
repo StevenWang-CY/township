@@ -646,6 +646,9 @@ class GodScenarioSpec(BaseModel):
     category: str
     expected_impact: str
     affected_towns: list[str] = Field(default_factory=list)
+    # What it does to the case for each option, as for a headline. Without any
+    # it is filed by the words in it, like something a visitor made up.
+    effects: list[NewsEffectSpec] = Field(default_factory=list)
 
     @field_validator("id")
     @classmethod
@@ -1601,6 +1604,17 @@ def load_scenario(scenario_dir: Path | str) -> Scenario:
                 raise ValueError(
                     f"God's View scenario {item.id!r} references unknown towns: {unknown}"
                 )
+            for effect in item.effects:
+                if effect.option not in {option.id for option in config.options}:
+                    raise ValueError(
+                        f"God's View scenario {item.id!r} effect references unknown option "
+                        f"{effect.option!r}"
+                    )
+                if config.issues and effect.issue not in {issue.id for issue in config.issues}:
+                    raise ValueError(
+                        f"God's View scenario {item.id!r} effect references unknown issue "
+                        f"{effect.issue!r}"
+                    )
         god_scenarios = [item.model_dump() for item in validated]
 
     cast_path = _scenario_descendant(scenario_dir, "cast.json", label="cast file")

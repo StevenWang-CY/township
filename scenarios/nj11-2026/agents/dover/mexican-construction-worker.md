@@ -95,6 +95,10 @@ says:
       - "Quién sabe."
       - "I don't have the words. Not in English."
       - "I'd have to think. I think slow."
+    asked:
+      - "Somebody showed me on a phone, at the corner. Nobody said much."
+      - "I listen first. Then I ask somebody who reads it better than me."
+      - "I don't know yet what it means for us."
     listen:
       - "I'll tell Lucia."
       - "Good to know."

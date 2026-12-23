@@ -14,6 +14,7 @@ import asyncio
 import logging
 
 from backend.community.typeset import typeset, unwrapped
+from backend.core.scenario import NewsEffectSpec
 from backend.core.types import (
     AgentState,
     CivicAgentState,
@@ -58,8 +59,7 @@ class GodsView:
     async def react(
         self, agent: AgentState, description: str, round_num: int = 0, number: int = 1
     ) -> NewsReaction:
-        ctx, ref = self.ctx, f"god:{number}"
-        item = Headline(f"god-{number}", clip_text(description, 160), description)
+        ctx, ref, item = self.ctx, f"god:{number}", self._as_news(description, number)
         if agent.state == CivicAgentState.ERROR:
             agent.state = CivicAgentState.IDLE  # that was another question
         derived, line = _NOTHING, None
@@ -86,6 +86,15 @@ class GodsView:
             salience=0.7,
         )
         return self._reaction(agent, description, answer)
+
+    def _as_news(self, description: str, number: int) -> Headline:
+        """It reaches them as a headline does. One the package wrote may say what it
+        does to the case for each option. Any other is filed by the words in it."""
+        item = Headline(f"god-{number}", clip_text(description, 160), description)
+        written = (p for p in self.ctx.scenario.god_scenarios if p["description"] == description)
+        for effect in next(written, {}).get("effects", []):
+            item.effects.append(NewsEffectSpec.model_validate(effect))
+        return item
 
     @staticmethod
     def _reaction(agent: AgentState, description: str, answer: dict) -> NewsReaction:

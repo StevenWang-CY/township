@@ -439,9 +439,17 @@ def test_manifest_and_god_view_presets_reject_unknown_shapes(tmp_path):
     package = tmp_path / "second" / "nj11-2026"
     shutil.copytree(load_nj11_scenario().scenario_dir, package)
     presets = package / "god-scenarios.json"
+    written = json.loads(presets.read_text(encoding="utf-8"))
     presets.write_text(json.dumps({"id": "not-an-array"}), encoding="utf-8")
     with pytest.raises(ValueError, match="JSON array"):
         load_scenario(package)
+    for effect, wrong in (
+        ({"issue": "transit", "option": "nobody", "delta": 0.3}, "unknown option"),
+        ({"issue": "weather", "option": "mejia", "delta": 0.3}, "unknown issue"),
+    ):
+        presets.write_text(json.dumps([{**written[0], "effects": [effect]}]), encoding="utf-8")
+        with pytest.raises(ValueError, match=wrong):
+            load_scenario(package)
 
 
 @pytest.mark.parametrize(

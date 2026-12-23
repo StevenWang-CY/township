@@ -96,6 +96,10 @@ says:
       - "I don't know. That's not a sentence I enjoy."
       - "I'd want to see the data before I opened my mouth."
       - "You've found the gap. Well done."
+    asked:
+      - "I'd want to read the source document. Frankly, before anybody explains it to me."
+      - "Twenty-two years taught me not to comment in the first hour."
+      - "Let me see what they're saying tomorrow. The second day is usually more accurate."
     listen:
       - "That's new to me. I don't say that often."
       - "I'll take that under advisement. I mean that."

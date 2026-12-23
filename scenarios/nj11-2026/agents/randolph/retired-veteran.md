@@ -101,6 +101,10 @@ says:
       - "I don't have an answer. I'll get one."
       - "That's outside my lane."
       - "That one got through."
+    asked:
+      - "First reports are usually wrong. I'll wait for the second."
+      - "Who confirmed it? That's my first question."
+      - "I'll hold my comment until I've read the whole thing."
     listen:
       - "That's a new one on me."
       - "I wasn't aware of that."

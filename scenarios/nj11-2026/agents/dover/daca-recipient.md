@@ -100,6 +100,10 @@ says:
       - "I don't have a source for that. Give me a day."
       - "I run the homework table, and I don't know."
       - "That's a better question than my answer."
+    asked:
+      - "I want to read the actual article. Not the screenshot."
+      - "Give me a minute with it. I don't like having an opinion before I have the facts."
+      - "Somebody at the library is going to ask me about it. I'd like to know what I'm talking about."
     listen:
       - "I'm writing that down."
       - "I want to believe that, which is usually a warning sign."

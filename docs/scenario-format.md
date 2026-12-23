@@ -440,11 +440,15 @@ A JSON array of developments that have not happened, served by `GET /api/gods-vi
   "description": "An overnight nor'easter drops the east wall of the Harrow Mill's weave room into the Stillwater...",
   "category": "safety",
   "expected_impact": "Greenway supporters split — 'stabilize now' versus 'the ruins are a liability'...",
-  "affected_towns": ["millbrook-village", "harlow-crossing"]
+  "affected_towns": ["millbrook-village", "harlow-crossing"],
+  "effects": [
+    { "issue": "heritage", "option": "greenway", "delta": 0.3 },
+    { "issue": "windfall", "option": "greenway", "delta": -0.1 }
+  ]
 }
 ```
 
-`name` and `description` are what a visitor reads, and `description` is what reaches the residents. `category`, `expected_impact` and `affected_towns` are for you and whoever reviews the package: write down what you expect before you see what happens. Nobody in town is told, and the app does not show it. Write developments that cut *across* your options rather than obviously boosting one — the interesting ones split a coalition.
+`name` and `description` are what a visitor reads, and `description` is what reaches the residents. `category`, `expected_impact` and `affected_towns` are for you and whoever reviews the package: write down what you expect before you see what happens. Nobody in town is told, and the app does not show it. `effects` (optional) is what it does to the case for each option, exactly as for a [headline](#issues-alignment-and-news-effects-the-influence-model); it decides how the neighbors take it, and everybody when no model is connected. Without it the development is filed by the words in it, like anything a visitor types, and helps whichever option stands most for that issue. That is often wrong: a pension fund that recovers is about debt, and it does not help the people who want to pay the debt down. Where two options stand for the same thing, give both the same push. Write developments that cut *across* your options rather than obviously boosting one — the interesting ones split a coalition.
 
 ## Demo replay cache (`demo/simulation_cache.json`) — optional
 
@@ -584,17 +588,18 @@ says:
     greenway-match: "Two million is two million. Does any of it hold up a bridge?"
 ```
 
-The moments are `agree`, `disagree`, `concede`, `hold`, `stuck`, `listen`, `ask`, `curious`, `sound_out`, `seek`, `return`, `own_up`, `kind`, `snap`, `storm_off`, `mend`, `accept`, `small_talk`, `part`, `settled`, `wavering`, `won`, `lost` and `outside`; `VOICE_MOMENTS` in `backend/core/persona.py` says what each is for. Some are said at more than one kind of moment, so a line has to fit them all:
+The moments are `agree`, `disagree`, `concede`, `hold`, `stuck`, `asked`, `listen`, `ask`, `curious`, `sound_out`, `seek`, `return`, `own_up`, `kind`, `snap`, `storm_off`, `mend`, `accept`, `small_talk`, `part`, `settled`, `wavering`, `won`, `lost` and `outside`; `VOICE_MOMENTS` in `backend/core/persona.py` says what each is for. Some are said at more than one kind of moment, so a line has to fit them all:
 
 - `listen` takes something in, and it also answers small talk. "Noted." does for both; "I didn't know the bridge was that bad" does not.
-- `concede` grants a point. It is also what a voice says after something hard (a death, a raid), and when somebody asks about news it has no words for. Keep it sober and about no point in particular, and write one without "you" in it.
+- `concede` grants a point. It is also what a voice says after something hard (a death, a raid). Keep it sober and about no point in particular, and write one without "you" in it.
+- `asked` is for the What if page: somebody puts a piece of news to them, and none of their arguments is about it. It can be anything, a prize or a funeral, so the line does not joke, and does not say whether the news is good. "Let me read it slowly first" does for both. Write three, for a visitor who asks three things.
 - `agree` is also said when the help they asked for is a question to ask back.
 - `snap` has to fit after any argument, and `part` at any hour of the day.
 - `kind` lets off somebody who has no answer, and somebody who has just said "you were right".
 - `return` and `own_up` often follow the other person's words ("You said, '…'"), so they do not repeat them.
 - `lost` is also for a voice who chose nobody. `outside` is said on the day of the vote by someone who cannot cast one.
 - `seek` tells a friend what somebody said that had them stuck. `{other}` is who said it. `{short}` is what was said, word for word: whole sentences, 90 characters at most, without the last full stop. So the line quotes it, and says that somebody told them. These two are for `seek` alone.
-- `{first}` is the name of whoever they are speaking to. It works at the moments that are always said to somebody: not in `agree`, `concede`, `settled`, `wavering`, `won`, `lost` or `outside`, which are also thoughts.
+- `{first}` is the name of whoever they are speaking to. It works at the moments that are always said to somebody: not in `agree`, `asked`, `concede`, `settled`, `wavering`, `won`, `lost` or `outside`, which are also thoughts or said to a visitor.
 
 And for all of them:
 

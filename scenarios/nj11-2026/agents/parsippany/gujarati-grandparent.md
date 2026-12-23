@@ -94,6 +94,10 @@ says:
       - "I do not know the English for it."
       - "I will ask my son. He will also not know."
       - "Arey. No answer."
+    asked:
+      - "My son read it to me. I asked him to read it again, slowly."
+      - "At the temple they will explain it five ways. I will listen to all five."
+      - "First I want to know if it is true. Then I will know what I think."
     listen:
       - "In Ahmedabad nobody explained it to me like this."
       - "This I did not know."

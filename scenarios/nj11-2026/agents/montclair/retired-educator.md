@@ -98,6 +98,10 @@ says:
       - "I don't know, and I always told them to say so."
       - "Let me look it up. Properly."
       - "That isn't in my notes."
+    asked:
+      - "I'd ask what I always asked. Who says so, and how do they know?"
+      - "I'm going to read it again after supper, with a pencil."
+      - "First I find out what happened. Then I decide how I feel about it."
     listen:
       - "That goes on the refrigerator."
       - "I'll want to check that. It may well be right."

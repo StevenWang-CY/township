@@ -98,6 +98,10 @@ says:
       - "Honestly, I don't know."
       - "I'd need to see the numbers on that."
       - "You've got me. That doesn't happen often."
+    asked:
+      - "I saw it on my phone between customers. Let me read it properly."
+      - "Honestly, I want to know what it changes by Friday. Nobody ever says that part."
+      - "The shop went quiet when it came up. I noticed that."
     listen:
       - "Okay. I'll take that one home and try it on."
       - "Huh. I'm going to think about that while I fold."

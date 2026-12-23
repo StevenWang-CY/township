@@ -123,9 +123,11 @@ class Accounts:
 
     @staticmethod
     def _fresh(agent: AgentState, lines: list[str], seed: str) -> str:
-        """One of these, and not one they gave as a reason lately."""
+        """One of these, and not one they gave as a reason lately, or when
+        somebody last asked them about the news."""
         rng = random.Random(seed)
         given = [opinion.reasoning for opinion in agent.opinions]
+        given += [m.text for m in agent.memory_records if m.kind == "god_view"]
 
         def worn(line: str) -> float:
             part = typeset(max(re.split(r"\{\w+\}", line), key=len))
@@ -215,29 +217,42 @@ class Accounts:
         if written:
             return typeset(written)
         effects = getattr(item, "effects", []) or []
-        about = {e.issue for e in effects} or {
-            self.mind.model.match_issue(f"{item.headline} {item.description or ''}")
-        }
+        told = f"{item.headline} {item.description or ''}"
+        about = {e.issue for e in effects} or {self.mind.model.match_issue(told)}
         side = self.mind.stance(agent)
-        points = self.mind.usable(
-            agent, lambda a: a.issue in about and self.mind.library.favours(a, side), 0.0
-        )
+        torn = side == self.mind.undecided
+
+        def fits(a: Argument) -> bool:
+            """Stopped and asked, they speak to what they were asked about, and
+            a voice that has not decided speaks from either side of it."""
+            if a.issue not in about:
+                return False
+            says = f"{a.claim} {' '.join(a.say)}"
+            if asked and not self.mind.model.same_subject(a.issue, told, says):
+                return False
+            return (torn and voice and asked) or self.mind.library.favours(a, side)
+
+        points = self.mind.usable(agent, fits, 0.0)
         if voice:
             own = [x for a in points for x in agent.definition.says.arguments.get(a.id, [])]
             if own:
                 return typeset(rng.choice(own))
-            return self._soberly(agent, seed) if asked else None
+            return self._soberly(agent, f"{seed}|{news_id}") if asked else None
         words = remarks.BAD_NEWS if any(e.delta < 0 for e in effects) else remarks.GOOD_NEWS
         words = remarks.ASKED_ABOUT_NEWS if asked else words
+        if torn:
+            words = {**words, **remarks.WHEN_TORN}
         first = rng.choice(words.get(impact, words["no_effect"]))
         if impact == "strengthens_current" and points and rng.random() < 0.6:
             return typeset(f"{first} {rng.choice(points[0].say)}")
         return first
 
     def _soberly(self, agent: AgentState, seed: str) -> str | None:
-        """A voice stopped and asked about something it has no words for: it
-        takes it in without a joke, and without telling anyone they are right."""
-        lines = agent.definition.says.moves.get("concede", [])
+        """A voice stopped and asked about something it has no words for. It may
+        be a prize or a funeral, so nobody jokes, or says it is good or bad.
+        Without a line for that they take it in as they would something hard."""
+        moves = agent.definition.says.moves
+        lines = moves.get("asked") or moves.get("concede", [])
         said = [x for x in lines if not re.search(r"\b[Yy]ou\b", x)] or lines
         return typeset(self._fresh(agent, said, f"{seed}|{agent.agent_id}|asked")) if said else None
 

@@ -81,6 +81,10 @@ says:
     stuck:
       - "You've got me, hon. I'd have to look it up."
       - "I don't know. And I don't like that I don't know."
+    asked:
+      - "It came over the radio between two stops. I kept my eyes on the road."
+      - "I don't say anything till I've got it straight, hon."
+      - "The other drivers were all talking about it in the lot. I listened."
     listen:
       - "I'm still at the light on this one, hon."
       - "That's a real one. I'll take it around the route with me."
