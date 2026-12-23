@@ -13,32 +13,36 @@ are fictional composites, never real private individuals.
 
 ## Dev setup
 
-You need Python ≥ 3.11 and Node `^20.19.0` or `>=22.12.0`
-(CI runs Python 3.11/3.12 and Node 22).
+You need Python ≥ 3.11 and Node `^20.19.0`, `^22.12.0` or `>=24.0.0`
+(CI runs Python 3.11/3.12 and Node 22). Cutting the story of a recording needs
+Node 22.18 or newer.
 
 ```bash
-make install    # pip install -e ".[dev]" + reproducible frontend npm ci
+make install    # the backend with uv (pip without it) + frontend npm ci
 make dev        # backend on :8001 + Vite on :5173 together
-make test       # pytest (offline, mock provider) + npx tsc --noEmit
-make lint       # ruff over backend/ and tests/
+make test       # pytest (offline, mock provider), the frontend's script and unit tests, tsc --noEmit
+make lint       # ruff over backend/ and tests/, ESLint over the frontend
+make social     # how residents meet, talk and change their minds, in seeded campaigns; offline
 make capture-setup  # once: install Playwright Chromium
 make test-e2e       # static demo, mobile, keyboard, and WCAG browser checks
 ```
 
 `make dev-backend` / `make dev-frontend` run one side alone, and `make format`
-auto-fixes what `make lint` complains about. `make install` also puts the
-`township` CLI on your path (`township --help` lists
-`serve | run | replay | scenarios | new-scenario | new-agent`).
+auto-fixes what ruff complains about. `make install` also installs the `township`
+CLI. With `uv` it is in `.venv`: activate that environment, or write
+`uv run township`. `township --help` lists what it does: `serve`, `run`, `replay`,
+`scenarios`, `new-scenario`, `new-agent` and `new-neighbors`.
 
 Two environment variables steer everything: `LLM_PROVIDER=mock` forces the
-zero-key deterministic provider (unset, the factory auto-detects from whichever
-API key is present and falls back to mock — loudly), and `SCENARIO=<id>` picks
-the scenario package (default `nj11-2026`; `millbrook-budget` also ships).
+zero-key deterministic provider (unset, the factory takes whichever API key is
+present, then an installed `claude` CLI and the subscription behind it, and falls
+back to the mock, loudly), and `SCENARIO=<id>` picks the scenario package (default
+`nj11-2026`; `millbrook-budget` also ships).
 
 ## Your first PR: add a persona
 
-Adding a resident is the golden path — it's a single Markdown file, the tests
-tell you when you're done, and every town has room for one more voice.
+Adding a resident is the golden path: one Markdown file and a line about how they
+look. The tests tell you when you're done, and every town has room for one more voice.
 
 1. **Pitch first.** Open a
    [new persona issue](.github/ISSUE_TEMPLATE/new_persona.yml) — one paragraph on
@@ -58,19 +62,26 @@ tell you when you're done, and every town has room for one more voice.
 
 3. **Write the resident.** [`docs/persona-authoring.md`](docs/persona-authoring.md)
    is the guide: every frontmatter field, how the engine uses routines,
-   relationships, idle thoughts, and per-round goals, and the craft that
+   relationships, goals and their own words (`says`), and the craft that
    separates a neighbor from a demographic. The short version: distinct voice,
    genuine ambivalence, concrete local anchors, bidirectional relationships.
 
-4. **Run the lint.** The persona lint checks every scenario's agents — parseable
+4. **Say what they look like.** A few words in the package's `cast.json`, by their id
+   (`"priya-nair": { "skin": 5, "hair": "bob", "top": "scrubs", "topColor": "teal" }`).
+   [The format](docs/scenario-format.md#what-residents-look-like-castjson--optional)
+   has the whole wardrobe. No two voices of a town may look alike.
+
+5. **Run the lint.** The persona lint checks every scenario's residents — parseable
    frontmatter, `initial_lean` on the stance roster, relationship targets that
-   resolve, routine locations that name real landmarks:
+   resolve, routine locations that name real landmarks. `tests/test_words.py` checks
+   what they say: a line for every moment, at least three arguments, and nothing
+   another resident says too. `tests/test_cast.py` checks their looks:
 
    ```bash
-   python3 -m pytest tests/test_persona_lint.py -q
+   python3 -m pytest tests/test_persona_lint.py tests/test_words.py tests/test_cast.py -q
    ```
 
-5. **Watch them live.** No keys needed:
+6. **Watch them live.** No keys needed:
 
    ```bash
    township serve --scenario millbrook-budget --provider mock
@@ -79,7 +90,7 @@ tell you when you're done, and every town has room for one more voice.
 
    If your resident sounds like their neighbor, you'll hear it immediately.
 
-6. **Open the PR.** The template's persona checklist is the review bar:
+7. **Open the PR.** The template's persona checklist is the review bar:
    `make test` passes, relationships are bidirectional, the voice survives the
    swap test, and the resident is a fictional composite written with empathy.
 
@@ -98,9 +109,18 @@ If you catch yourself hardcoding a candidate, town, or news beat inside
 ## Engine and frontend PRs
 
 Run `make lint` and `make test` before pushing. For frontend changes, also run
-`make test-e2e`; CI runs the same ruff, pytest, TypeScript, production-build,
+`make test-e2e`; CI runs the same lint, pytest, unit, TypeScript, production-build,
 browser, mobile-overflow, keyboard, and WCAG checks, plus a zero-key smoke run.
 All backend tests run offline against the mock provider — new tests should too.
+
+Three things have a check or a build of their own:
+
+- The engine, its constants, or a scenario's arguments and headlines: `make social`.
+  It plays seeded campaigns of both shipped scenarios for a minute or two and holds
+  what it counts to ranges. A constant that takes a number out of its range does not
+  ship.
+- The map kit, or a town's landmarks: `make maps`, and commit what it makes.
+- A recording, or its `demo/notes.json`: `npm run story` in `frontend/`.
 
 The one contract to respect: the backend and frontend share a WebSocket wire
 format. Event `type` literals live in `backend/core/types.py` and their DTO

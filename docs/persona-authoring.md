@@ -1,7 +1,7 @@
 # Writing a resident — the persona authoring guide
 
 Every resident in Township is one Markdown file: YAML frontmatter that the engine
-reads as data, and a markdown body that becomes the agent's system prompt, verbatim.
+reads as data, and a markdown body that becomes the resident's system prompt, verbatim.
 No code, no registration step. Drop a file into a scenario's `agents/` tree and the
 town has a new voice.
 
@@ -32,43 +32,55 @@ township run --scenario millbrook-budget --provider mock
 
 Files live at `scenarios/<scenario-id>/agents/<town-id>/<role-slug>.md` — the
 filename is a descriptive role slug by convention (`colombian-restaurant-owner.md`,
-`night-shift-nurse.md`); the agent's actual identity comes from the `name` field.
+`night-shift-nurse.md`); who they are comes from the `name` field.
 The loader (`backend/core/agent_loader.py`) parses each file into an
-`AgentDefinition` (`backend/core/types.py`), and the orchestrator derives the agent
-id from the name: lowercase, spaces to hyphens, dots stripped — `"Carlos Restrepo"`
-becomes `carlos-restrepo`. Other files refer to your resident by that slug or by
+`AgentDefinition` (`backend/core/persona.py`) and derives the resident's id from the
+name: lowercase, spaces to hyphens, dots stripped — `"Carlos Restrepo"` becomes
+`carlos-restrepo`. Other files refer to your resident by that slug or by
 the display name.
 
 ### Frontmatter reference
 
-Required fields — the loader fails loudly if any is missing:
+Required fields. The load fails if one is missing, and on any field it does not know:
 
 | Field | Type | What it does |
 |---|---|---|
-| `name` | string | Display name. The agent id is derived from it (see above). |
-| `town` | string | Must match both the directory the file sits in and a `towns/<town-id>.json` manifest. The lint checks both. |
-| `description` | string | One line for roster cards and dashboards. Lead with the tension, not the résumé. |
-| `age` | int | Part of the roster card and the model's self-image. |
-| `occupation` | string | Same. |
-| `household` | string | Who depends on them. Ground it in specifics — names, ages, jobs. |
-| `income_bracket` | string | e.g. `~$85k household`. Money is where civic questions get personal. |
+| `name` | string | Display name. The id is derived from it (see above). |
+| `town` | string | Must match both the directory the file sits in and a `towns/<town-id>.json` manifest. The load fails otherwise. |
+| `description` | string | One line about them, for whoever reads the package or the roster (`GET /api/simulation/agents`). Lead with the tension, not the résumé. |
+| `age` | int | Told to the model when a visitor talks with them. |
+| `occupation` | string | Shown with their name, and told to the model of whoever they talk with. |
+| `household` | string | Who depends on them. Ground it in specifics — names, ages, jobs. Told to the model when a visitor talks with them. |
+| `income_bracket` | string | e.g. `~$85k household`. Money is where civic questions get personal. Only people read this field, so say in the body what the number means. |
 | `language` | string | e.g. `Spanish primary, functional English`. Pair it with voice instructions in the body. |
 | `political_registration` | string | Free-form — each scenario defines its own registrations. |
-| `initial_lean` | string | Must be one of the scenario's stance ids: its `options[].id` values plus `undecided` (from `scenario.json`). The lint rejects anything else; at the wire layer an unknown lean is coerced to `undecided` rather than crashing the frontend. |
-| `top_concerns` | list of strings | Three to five, concrete and personal. When two agents converse, the topic is drawn from the concerns they *share* (falling back to the union) — overlap with neighbors is a feature, not repetition. The first three also seed the resident's pre-simulation roster opinion. |
+| `initial_lean` | string | Must be one of the scenario's stance ids: its `options[].id` values plus `undecided` (from `scenario.json`). The load fails on anything else. |
+| `top_concerns` | list of strings | Three to five, concrete and personal, the heaviest first. The order becomes the resident's issue weights: which arguments they raise, which ones move them, and what other people bring up with them. What a conversation is about is always an argument from the scenario's `options/<id>.json`, so write concerns the arguments can touch. They are also listed on the resident's page. |
+
+During a run the model is shown the body below the frontmatter, not the name, age,
+work, home or concerns above. Whatever a resident has to know about their own life
+goes into the body.
 
 Optional fields with defaults:
 
 | Field | Default | What it does |
 |---|---|---|
-| `tools` | `[Discuss, FormOpinion, ReactToNews]` | The tool set exposed to the model. Leave it alone unless you know why. |
-| `model` | provider default | Optional per-agent model override. Omit it to honor the active provider's environment configuration. |
+| `tools` | `[Discuss, FormOpinion, ReactToNews]` | What they may be asked to do. The engine picks the tool for each moment itself, so leave this alone. |
+| `model` | provider default | A model for this resident alone. Omit it to honor the active provider's environment configuration. |
+| `can_vote` | `true` | `false` for somebody whose own story says they cannot vote. They talk, worry and change their mind like anyone. No ballot is ever cast or counted for them; the record notes what they would have chosen, and says that that is what it is. |
+| `persuadability` | `0.35` when registered with a party, `0.6` when not | How far an argument moves them, from 0 (it does not) to 1. |
+| `party_loyalty` | `0.5` when registered, `0.1` when not | How far the badge alone pulls them toward the option that shares it. |
 
-And the four optional living-world fields, which older personas simply omit
-(they fall back to empty). These are where a resident stops being a survey
-respondent and starts being someone you can watch:
+Leave the last two out unless the story you wrote disagrees with the default.
+Somebody voting for a party for the first time is registered with it and not loyal
+to it, and without `party_loyalty: 0.1` the engine cannot know that. The remaining
+traits (`media_diet`, `turnout`, `issue_weights`, `tier`) are in
+[scenario-format.md](scenario-format.md#issues-alignment-and-news-effects-the-influence-model).
 
-#### `goals` — a per-round arc, injected into the prompt
+Five more are optional and default to empty. These are where a resident stops being
+a survey respondent and starts being someone you can watch:
+
+#### `goals` — an arc across the run, and errands
 
 ```yaml
 goals:
@@ -76,13 +88,48 @@ goals:
   round_1: "Talk to Tom Kowalski at the VFW post — what do Dover vets see I don't?"
 ```
 
-Each simulation round, the engine looks up `round_<n>` and appends it to the
-agent's system prompt under a `YOUR GOAL THIS ROUND` heading
-(`backend/simulation/round_manager.py`, `_build_agent_system_prompt`). Written
-well, goals give a resident an arc — investigate, consult, test, decide — instead
-of five identical rounds. Match the keys to the scenario's `round_plan` (the
-millbrook-budget plan runs rounds 0–4, with news landing in rounds 1–3), and aim
-the middle goals at the news beats the resident will actually see.
+Goals are taken in order, and each covers its own stretch of the run: one round of
+a quick plan, four days of a three-week campaign. While it lasts it is in the
+resident's prompt under `ON YOUR MIND` (`backend/simulation/threads.py`,
+`stage_goal`). Written well, goals give a resident an arc — investigate, consult,
+test, decide. Keys are `round_0`, `round_1` and so on, no more of them than the
+scenario's `round_plan` has rounds. Aim the middle ones at the news the resident
+will actually see, and the last at the vote.
+
+**A goal that names somebody is also an errand.** "Talk to Tom Kowalski at the VFW
+post" sends Frank to find Tom during that stretch, into the next town if that is
+where Tom is, and the conversation that follows is captioned with why he came. Give
+the errand an opening line and the argument he came to hear about under
+`says.errands` (below). A persona that writes errand lines goes on exactly those
+errands and no others.
+
+#### `says` — their own words
+
+```yaml
+says:
+  arguments:
+    roads.eleven-minutes:
+      - "I've stood in a kitchen after eleven minutes. There isn't a kitchen."
+  moves:
+    hold: ["Copy all. My position hasn't changed."]
+    stuck: ["I don't have a number for that. I'll get one."]
+  errands:
+    round_3: { say: "You've got a pension case. Five minutes, and I'll hear all of it.", about: bonds.interest }
+```
+
+A written voice never speaks from a template. Under the mock it says these lines as
+they stand, a real model is shown some of them as the way this person talks, and
+where a voice has no line for a moment it nods. This is the field that decides
+whether a resident is worth listening to. Three to five arguments make a person, and
+a line for the other side's best point makes a better one.
+
+Some moments come up in more than one place, and a line has to fit them all. `listen`
+also answers small talk. `concede` also follows something hard, so it is no place for
+a joke. `snap` has to fit after any argument, and `part` at any hour. `seek` tells a
+friend what had them stuck, and `{short}` in it is filled with the very words that
+were said to them: `"{other} hit me with “{short}” and I had no response."` All the
+moments, the limits and the rules for a line are in
+[scenario-format.md](scenario-format.md#in-their-own-words-says).
 
 #### `routine` — where they are, hour by hour
 
@@ -91,15 +138,20 @@ routine:
   - { time: "08:00", location: "La Finca Restaurant", activity: "Opens La Finca, preps stocks and arepa dough" }
 ```
 
-The routine ships to the frontend on the agent's wire DTO and drives movement in
-the pixel town: the Phaser scene checks the world clock against the routine and
-walks the sprite to each landmark as its hour arrives
-(`frontend/src/game/Routine.ts`, `TownScene.tickRoutines`). `location` must name a
-landmark from the town's `towns/<town-id>.json` — unrecognized locations are
-simply skipped by the scene, and the lint requires that at least 80% of a
-scenario's routine locations resolve. The slack is deliberate: an off-map prose
-location (a hospital in the next city, a train to campus) is fine texture, in
-moderation. Agents without a routine wander randomly, which reads as exactly that.
+The routine decides whom a resident can meet. Before every beat the engine puts
+everybody where their routine has them at that hour (`backend/simulation/whereabouts.py`),
+and **people talk to whoever is standing near them**: two residents who ought to meet
+need a stop in common at a common hour. The scene walks them there and reads the
+`activity` for what they do on arrival. `location` must name a landmark from the
+town's `towns/<town-id>.json`; one that names nothing is passed over, and the lint
+requires that at least 80% of a scenario's routine locations resolve. The slack is
+deliberate: an off-map prose location (a hospital in the next city, a train to
+campus) is fine texture, in moderation.
+
+An activity that opens with a weekday ("Tuesdays: coffee with Gordon") only happens
+that day. A location written `"<town-id>: <landmark>"` is a commute: on working days
+they are in that town for that stop, and what they hear there they carry home. A
+resident without a routine stays where they were put, which reads as exactly that.
 
 #### `relationships` — the structured half of the web
 
@@ -109,20 +161,26 @@ relationships:
 ```
 
 The `agent` target may be a slug (`tom-kowalski`) or a display name
-(`Tom Kowalski`) — the engine's name lookup handles both, and the lint accepts
-both. What the lint rejects is a target that matches no agent in the scenario at
-all. Use `strength` roughly as: 0.3 acquaintance, 0.5 solid, 0.7+ close. The
-`context` string is where the texture lives — make it a fact, not a category.
+(`Tom Kowalski`); both work. A target that is nobody in the scenario fails the load.
+`type` is a word or two, shown on their page. `friend`, `old friend`, `neighbor`,
+`colleague`, `customer`, `mentor`, `elder`, `sparring partner` and `family` also decide
+how a talk between the two is introduced; any other word is fine and is introduced as
+two people who know each other. Use `strength` roughly as: 0.3 acquaintance, 0.5
+solid, 0.7+ close. The `context` string is where the texture lives — make it a fact,
+not a category.
 
-Two things to know about how relationships are consumed. First, the structured
-entries ship to the frontend with the agent roster; they are the map of the town's
-social graph. Second — and this matters — the model itself reads the *body*, not
-the frontmatter. Narrate every relationship in prose too (see
-[Relationship webs](#relationship-webs) below). Cross-town encounters are a
-separate mechanism: the scenario's `scenario.json` declares `cross_town_pairs`
-matched by display name, with unmatched agents paired by chance at the scenario's
-`cross_town_meeting_place`. If your resident should have a guaranteed cross-river
-scene, that's a scenario-file change to propose alongside the persona.
+The engine starts from these entries: people turn to somebody they know before they
+turn to a stranger, and believe them sooner, by `strength`. From then on ties grow
+with every talk and strain when two people quarrel. The first six are also listed in
+the resident's prompt under `PEOPLE YOU KNOW`, a line each. A line is not a history,
+so narrate every relationship in the body too (see
+[Relationship webs](#relationship-webs) below).
+
+Nobody ever talks to someone in another town: they go. Friendships across a town line
+are declared in `scenario.json` as `cross_town_pairs`, by display name. On Wednesday
+and Saturday evenings of a campaign half of the pairs meet, and each pair takes turns
+at who does the traveling. If your resident should have a friend across the river,
+that's a scenario-file change to propose alongside the persona.
 
 #### `idle_thoughts` — the ambient interior monologue
 
@@ -131,27 +189,30 @@ idle_thoughts:
   - "Bridge posted at eight tons. Engine 2 weighs nineteen. Do the math the town keeps not doing."
 ```
 
-While a resident wanders the town between simulation beats, the Phaser scene
-occasionally floats one of these as a speech bubble — preferring the agent's
-personal bank over the generic pool (`TownScene.scheduleWander`). No LLM call is
-involved; these are pure characterization, and they are the fastest way to hear
-whether a voice works. Seven to twelve lines is the sweet spot.
+Now and then, in a live town with nothing else going on, one resident on screen is
+seen to think one of these; a resident without any borrows from a generic pool
+(`frontend/src/game/town/Residents.ts`). They also stand on the resident's page, and
+a persona without `says` lends them to its conversations. No LLM call is involved;
+these are pure characterization, and they are the fastest way to hear whether a voice
+works. Seven to twelve lines is the sweet spot.
 
 ### The body: the system prompt
 
 Everything below the frontmatter's closing `---` is passed to the model verbatim
-as the base of the agent's system prompt. Write it in second person — "You are
-Carlos Restrepo, age 51." At simulation time the engine appends, in order: the
-scenario context block, the agent's ten most recent memories, their current stance
-and confidence, the round goal, and a standing instruction to stay in character,
-reference specific local places and people, and admit confusion when torn
-(`_build_agent_system_prompt` in `backend/simulation/round_manager.py`).
+as the base of the resident's system prompt. Write it in second person — "You are
+Carlos Restrepo, age 51." At simulation time the engine appends, in order: what the
+scenario is about, their town and which town they are in today, the people they know,
+their ten most recent memories, where they stand and how sure they are, the goal for
+this stretch of the run, a few of their own lines, and a standing instruction to be
+this person on an ordinary day, to be torn when they are torn, and to make up nothing
+about whatever is on the ballot (`system_prompt` in `backend/simulation/prompts.py`).
 
-That instruction can only cash out what you put in the body. The strong bodies in
-the shipped scenarios all cover, in roughly this order: history and material
-stakes, voice mechanics, the honest case for their lean, the honest case against
-it, and the social web plus media diet, closing on the emotional register in a
-single line. Four to seven paragraphs. Study
+The engine decides what a turn does: who raises which argument, whether there is an
+answer, who gives way. The model finds the words, and it can only find them in what
+you put in the body. The strong bodies in the shipped scenarios all cover, in roughly
+this order: history and material stakes, voice mechanics, the honest case for their
+lean, the honest case against it, and the social web plus media diet, closing on the
+emotional register in a single line. Four to seven paragraphs. Study
 `scenarios/nj11-2026/agents/dover/colombian-restaurant-owner.md` and
 `scenarios/nj11-2026/agents/randolph/retired-veteran.md` — they are the house
 exemplars, and the rest of this guide quotes them.
@@ -183,7 +244,7 @@ parts:
 > patronizing and others find comforting.
 
 Notice the paragraph *demonstrates* the register it describes. Then hold your
-voice against its nearest neighbor: millbrook's Dana Whitcomb also speaks in
+voice against its nearest neighbor: Millbrook's Dana Whitcomb also speaks in
 clipped professional shorthand, but hers is fire-radio brevity ("copy that,"
 "that's the call") where Frank's is parade-ground formality. Two clipped voices,
 zero confusion. The working test, straight from the PR checklist: put your
@@ -192,8 +253,8 @@ names, keep writing.
 
 ### Genuine ambivalence beats flat advocacy
 
-The engine lets agents change their minds; a resident who is a walking press
-release produces transcripts nobody reads. The most watchable residents are pulled
+Residents change their minds here; one who is a walking press release produces
+transcripts nobody reads. The most watchable residents are pulled
 in two directions by facts from their own lives. Carlos again:
 
 > You are deeply torn about this election. Mejia's promise to abolish ICE speaks
@@ -237,13 +298,14 @@ deliberate with. Three rules:
    [`relationships`](#relationships--the-structured-half-of-the-web) reference above.
 2. **Relationships are bidirectional.** If your resident knows Tom Kowalski, Tom's
    file gets a matching entry in the same PR. The PR template checks for this.
-3. **Narrate every relationship in the body, on both sides.** The frontmatter is
-   for the engine and the lint; the prose is what the model actually reads.
+3. **Narrate every relationship in the body, on both sides.** The frontmatter tells
+   the engine who seeks whom out and gives the model one line about it. The prose is
+   where the two of them have a past.
 
 The gold standard is the same fact seen from two heads. Carlos's frontmatter:
 *"Regular customer for 14 years — always pollo a la plancha, no rice, extra
 plantains, 20% tip"* — and his body: "You consider him a good man." Cross the
-river to millbrook and watch Dana and Walt share one furnace filter. Dana's idle
+river to Millbrook and watch Dana and Walt share one furnace filter. Dana's idle
 thought: *"Walt's furnace filter is due. He'll say he already did it. He didn't.
 Bring the good flashlight."* Walt's: *"Dana will be by about the furnace filter. I
 already did it. (I did not.)"* That's a relationship — two files, one truth, two
@@ -272,8 +334,8 @@ In practice:
   another.
 - **Real public figures never become residents.** Candidates and officials enter
   a scenario only as sourced scenario data, summarized where necessary from
-  public material whose source list readers can independently verify — never as
-  agents, never in invented conversations.
+  public material whose source list readers can independently verify. They never
+  speak in an invented conversation.
 - **Portraits, not caricatures.** You are writing someone else's neighbor.
   Composite from public demographic data (the shipped towns' `demographics`
   blocks are the pattern), write with empathy, and give the resident the same
@@ -294,12 +356,17 @@ template asks about the rest. Run `python3 -m pytest tests/test_persona_lint.py 
 - [ ] `initial_lean` is on the scenario's stance roster (option ids + `undecided`)
 - [ ] `town` matches the directory the file lives in, and that town has a
       `towns/<town-id>.json`
-- [ ] Every `relationships` target resolves to a real agent in the scenario
+- [ ] Every `relationships` target resolves to a resident of the scenario
       (display name or slug)
 - [ ] Routine locations name real landmarks from the town file (the lint requires
       ≥80% scenario-wide; aim for all, spend the slack deliberately)
 - [ ] Relationships are bidirectional — every referenced resident references
       yours back, in frontmatter and in prose
+- [ ] In a shipped package: a look of their own in `cast.json`, like nobody else's in
+      town (`tests/test_cast.py`)
+- [ ] They have words of their own (`says`). In a shipped package: at least three
+      arguments and a line for every moment, none of them shared with another
+      resident (`tests/test_words.py`)
 - [ ] The voice survives the swap test against its nearest neighbor
 - [ ] The persona carries at least one honest fact against its own lean
 - [ ] Fictional composite, no real private individual, written with empathy

@@ -1,11 +1,12 @@
 # Township roadmap
 
 Township v0.1 establishes the complete loop: scenario packages, fictional
-residents with memory and relationships, multi-round deliberation, a typed event
-stream, a living pixel frontend, live and recorded runs, seven provider modes,
-and a deterministic zero-key path. The next chapters are about making the engine
-more rigorous, more authorable, and more useful for research without pretending
-that synthetic residents are a substitute for real people.
+residents with memory and relationships, deliberation over a day or a whole
+campaign, a typed event stream, a living pixel frontend, live and recorded runs,
+eight provider modes, and a deterministic zero-key path. The next chapters are
+about making the engine more rigorous, more authorable, and more useful for
+research without pretending that synthetic residents are a substitute for real
+people.
 
 This roadmap is directional, not a release promise. Milestones will be shaped in
 [GitHub issues](https://github.com/StevenWang-CY/township/issues) before code lands.
@@ -16,21 +17,30 @@ item below.
 
 - Generic scenario packages: elections and non-election civic choices use the
   same engine; no town, person, or option is hardcoded in backend logic.
-- Configurable `seed → converse → news → opinion → decide` round plans, parallel
-  towns, cross-town relationships, daily routines, time, and weather.
+- One-day round plans, and campaign calendars of several weeks that end in a vote,
+  a count, and the morning after. A campaign has a spending cap and a checkpoint
+  at the end of every day, and can be resumed. Towns run side by side, and residents travel
+  between them.
+- Conversations with a reason: people talk to whoever is standing near them, two to
+  four at a time. Whatever moves somebody in a talk was said in front of them, and
+  every change of mind cites what did it.
+- Generated neighbors beside the written residents, so a town has a crowd. In a run
+  the crowd never calls a model.
 - One typed event contract across live WebSocket runs, persisted JSON artifacts,
   terminal replay, and the static browser replay player.
-- Bedrock, Anthropic, OpenAI, OpenRouter, Ollama, LM Studio, and deterministic mock
-  providers behind a narrow, metered interface.
-- Pixel town maps, distinct resident art, pair personas, chat, trust, journal,
-  dashboard, God's View presets, accessibility settings, and replay controls.
-- Automated, fixed-seed product-media capture plus an in-town debug overlay for
+- Bedrock, Anthropic, the `claude` CLI, OpenAI, OpenRouter, Ollama, LM Studio, and
+  deterministic mock providers behind a narrow, metered interface.
+- Pixel town maps and residents painted in code, synthesized sound, pair personas,
+  chat, trust, a journal, the Ledger, What if presets, accessibility settings, and a
+  player that cuts a recording into a story for each town.
+- Automated product-media capture from the recordings, plus an in-town debug overlay for
   simulation time, activity, wire events, connection state, and frame timing.
 - `township` CLI scaffolds scenarios and residents, runs simulations headlessly,
   and replays saved work; offline tests validate scenarios, personas, providers,
   and the backend/frontend wire contract.
-- Two end-to-end examples: fictional `millbrook-budget` and retrospective
-  `nj11-2026`, including a fully disclosed real-model replay and error analysis.
+- Two end-to-end examples, fictional `millbrook-budget` and retrospective
+  `nj11-2026`, each with a campaign recorded on a real model, and for NJ-11 an error
+  analysis of a one-day run against the certified result.
 
 ## v0.2 — Reproducible experiment workbench
 
@@ -40,42 +50,43 @@ The first priority is turning a compelling run into a defensible set of runs.
   scenario content hash, seed, concurrency, code version, and run parentage in
   every artifact.
 - **Batch and repeated-run CLI.** Run the same scenario across seeds or providers,
-  cap spend before launch, resume interrupted batches, and export one tidy dataset.
+  cap what the batch may spend, resume it when it is interrupted, and export one tidy
+  dataset.
 - **Run comparison.** Diff stance trajectories, issue salience, conversation
   networks, errors, token usage, and cost—not only final character states.
 - **Evaluation harness.** Measure test-retest stability, persona sensitivity,
   consensus drift, option-order effects, and intervention sensitivity with
   documented metrics and confidence intervals over runs.
-- **Schema versioning.** Version scenario packages and event logs, publish
-  migrations, and keep old replays loadable as the wire evolves.
-- **Provenance in the UI.** Make scenario sources, persona authorship, model/run
-  metadata, and the simulation disclaimer one click away from every chart.
+- **Schema versioning.** Event logs carry a version. Give scenario packages one too,
+  publish migrations, and keep old recordings loadable as the wire evolves.
+- **Provenance in the UI.** The disclaimer is on every page. Put scenario sources,
+  persona authorship, and model/run metadata one click away from every chart.
 - **Deterministic fault injection.** Reproduce provider timeouts, malformed tool
   calls, partial-town failure, and reconnect behavior for reliability testing.
 
 ## v0.3 — Deeper social dynamics
 
-- **Conversation topology controls.** Let authors choose homophily, bridge ties,
-  geography, schedule overlap, and deliberate cross-group encounters instead of
-  relying on one pairing strategy.
-- **Relationship-aware dialogue.** Make history, trust, disagreement, and social
-  role affect who meets, what they share, and what they withhold; expose the
-  resulting network rather than hiding it in prompts.
+- **Conversation topology controls.** Who meets whom is weighed the same way in every
+  scenario. Let authors choose homophily, bridge ties, geography, schedule overlap,
+  and deliberate cross-group encounters.
+- **Social role.** History, trust, and quarrels decide who meets and what lands. Add
+  role, and what people keep to themselves, and show the network that results.
 - **Memory experiments.** Compare bounded recency, authored durable memories, and
   optional retrieval-backed memory under the same evaluation harness before
   adding infrastructure by default.
-- **Richer civic spaces.** Support public meetings and multi-party conversations,
-  with turn-taking and facilitation rules authored by the scenario.
+- **Richer civic spaces.** A talk is two to four people. Support public meetings, with
+  turn-taking and facilitation rules authored by the scenario.
 - **Counterfactual controls.** Compare a news beat or intervention against a
   matched no-intervention branch while keeping the limitations explicit.
-- **Cross-town tuning.** Weight gossip by shared concerns and documented
-  relationships, visualize how a claim travels, and preserve its source chain.
+- **Following a claim.** People repeat at home what they heard in the next town.
+  Show how a claim travels, and keep its whole chain of sources.
 
 ## v0.4 — Creator ecosystem
 
-- **Scenario doctor.** A single command that validates sources, option balance,
-  relationship symmetry, landmark references, replay compatibility, licenses,
-  and responsible-use metadata with actionable fixes.
+- **Scenario doctor.** `township scenarios` counts the reasons on each side and the
+  push of the headlines. Extend it to sources, relationship symmetry, landmark
+  references, recordings, licenses, and responsible-use metadata, and have it say how
+  to fix what it finds.
 - **Guided authoring.** Local preview and form-based editing for people who can
   write a nuanced resident but do not want to edit YAML by hand.
 - **Portable scenario bundles.** Install, export, sign, and verify scenario
@@ -94,12 +105,11 @@ research release.
 
 - Expand gesture and activity animation while keeping `prefers-reduced-motion`
   behavior first-class.
-- Add optional, provenance-documented CC0 ambience and effects with independent
-  controls, captions/visual equivalents, and a silent default for automation.
+- Give everything that can be heard a visual equivalent.
 - Refine touch navigation, virtual controls, focus order, screen-reader event
   narration, high-contrast charts, and keyboard access to the Phaser world.
-- Profile initial-load cost and split the game engine from map/dashboard routes;
-  maintain performance budgets for JavaScript, art, and replay data.
+- Keep the game engine out of the pages that do not need it, and maintain
+  performance budgets for JavaScript, art, and recordings.
 
 ## Deployment and operations
 
@@ -124,7 +134,7 @@ Some ideas in the prototype-era plans do not belong on Township's path:
   election-night forecast or influence tool.
 - **No microtargeting optimizer.** Interventions exist to study model behavior,
   not to tune messages against real demographic groups.
-- **No synthetic electorate claims.** More agents do not turn fictional
+- **No synthetic electorate claims.** More residents do not turn fictional
   composites into a representative sample.
 - **No private-person replicas.** Residents remain fictional composites, never
   identifiable private individuals.

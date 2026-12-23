@@ -45,7 +45,9 @@ A few things worth knowing about Township's security posture:
   unversioned caches/runs because old private influence can survive inside
   ordinary-looking public prose and cannot be removed reliably by event type.
 - **No telemetry.** Township phones home to nothing. The only outbound
-  network calls are the LLM/TTS/STT provider APIs you configure. The static
+  network calls are the LLM/TTS/STT provider APIs you configure, and, when no
+  key is set, Claude through a signed-in `claude` CLI if one is installed
+  (`LLM_PROVIDER=mock` or `TOWNSHIP_NO_CLI_AUTODETECT=1` prevents it). The static
   Pages replay makes no provider calls; a local mock/replay session also makes
   none unless you explicitly invoke optional `/api/transcribe` or `/api/tts`
   with their credentials configured. Any undisclosed outbound traffic is a
