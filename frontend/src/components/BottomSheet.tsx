@@ -26,10 +26,13 @@ interface BottomSheetProps {
 }
 
 const DEFAULT_SNAPS: [string, string, string] = ["132px", "54%", "94%"];
-/** A phone on its side, or a page enlarged to twice its size: the name and the
- *  hour are enough to pull it up by, and the picture needs the room. */
+/** A low window, or a page enlarged to twice its size: the name and the hour
+ *  are enough to pull it up by, and the picture needs the room. */
 const LOW = "(height < 560px)";
 const LOW_SNAPS: [string, string, string] = ["80px", "80%", "94%"];
+/** A phone on its side has them on one line (page.css). */
+const SIDEWAYS = "(orientation: landscape) and (height < 500px)";
+const SIDEWAYS_SNAPS: [string, string, string] = ["58px", "80%", "94%"];
 /** Where the hour and what is left of the campaign take a line each. */
 const NARROW = "(width < 360px)";
 const NARROW_SNAPS: [string, string, string] = ["146px", "54%", "94%"];
@@ -43,7 +46,8 @@ function reducedMotion(): boolean {
 export default function BottomSheet({ children, snaps: given, initial = 0, label, onSnap, onHeight, raiseFor = null, className }: BottomSheetProps) {
   const low = useMediaQuery(LOW);
   const narrow = useMediaQuery(NARROW);
-  const snaps = given ?? (low ? LOW_SNAPS : narrow ? NARROW_SNAPS : DEFAULT_SNAPS);
+  const sideways = useMediaQuery(SIDEWAYS);
+  const snaps = given ?? (sideways ? SIDEWAYS_SNAPS : low ? LOW_SNAPS : narrow ? NARROW_SNAPS : DEFAULT_SNAPS);
   const [snap, setSnap] = useState<SheetSnap>(initial);
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const sheetRef = useRef<HTMLElement>(null);

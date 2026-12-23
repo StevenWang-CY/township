@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Spring, clampView, clearArea, coverZoom, crispZoom, gathering, glide, wideZoom } from "./cameraMath";
+import { Spring, clampView, clearArea, coverZoom, crispZoom, gathering, glide, headroom, wideZoom } from "./cameraMath";
 
 const WORLD = { width: 1200, height: 800 };
 
@@ -21,6 +21,19 @@ describe("camera springs", () => {
 });
 
 describe("framing", () => {
+  it("stands people lower in a low picture, so that their words fit over them, and never off their feet", () => {
+    // Any window with room for a card over the middle is left alone.
+    expect(headroom(640, 4)).toBe(0);
+    expect(headroom(297, 2)).toBe(0);
+    // A phone on its side: their crowns come down far enough for two lines.
+    const down = headroom(200, 1.5);
+    expect(100 + (down - 9) * 1.5).toBeGreaterThanOrEqual(116);
+    expect(100 + (down + 30) * 1.5).toBeLessThanOrEqual(200);
+    // Too low for both: they keep their feet, and the card goes beside them.
+    expect(70 + (headroom(140, 1.5) + 30) * 1.5).toBeLessThanOrEqual(140);
+    expect(headroom(60, 1.5)).toBe(0);
+  });
+
   it("rests on whole device pixels, with half steps only on dense screens", () => {
     expect(crispZoom(1.4, 1)).toBe(1);
     expect(crispZoom(2.6, 1)).toBe(3);

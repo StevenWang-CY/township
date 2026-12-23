@@ -70,7 +70,7 @@ export class Director {
 
   talk(talk: Talk, opts: { cut?: boolean } = {}): void {
     const zoom = this.rig.size(talk.people.length + talk.listeners.length > 2 ? "group" : "two");
-    const shot = { at: () => ({ x: talk.mid.x, y: talk.mid.y - FACES }), zoom };
+    const shot = { at: () => ({ x: talk.mid.x, y: talk.mid.y - FACES - this.rig.headroom(zoom) }), zoom };
     if (opts.cut && this.on) {
       this.shot = shot;
       this.since = this.now;
@@ -80,9 +80,10 @@ export class Director {
 
   /** The line the whole scene was for. */
   lean(who: AgentSprite, talk: Talk): void {
+    const zoom = this.rig.size("close");
     this.cue({
-      at: () => ({ x: (talk.mid.x * 2 + who.x) / 3, y: talk.mid.y - FACES }),
-      zoom: this.rig.size("close"), half: 0.9,
+      at: () => ({ x: (talk.mid.x * 2 + who.x) / 3, y: talk.mid.y - FACES - this.rig.headroom(zoom) }),
+      zoom, half: 0.9,
     });
   }
 
