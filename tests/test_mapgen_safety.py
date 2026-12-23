@@ -48,11 +48,13 @@ def test_custom_scenario_reusing_dover_gets_generic_namespaced_map(tmp_path, mon
     assert [tileset["image"] for tileset in document["tilesets"]] == [
         "../../tilesets/rpg-tileset.png",
         "../../tilesets/township-modern.png",
+        "../../tilesets/township-places.png",
+        "../../tilesets/township-ground.png",
     ]
     # The bundled NJ adapter is scenario-qualified; the custom package cannot
     # import it merely by choosing the same town id.
-    assert build_maps._layout_module("custom-choice", "dover") is None
-    assert build_maps._layout_module("nj11-2026", "dover").__name__.endswith(
+    assert build_maps.layout_module("custom-choice", "dover") is None
+    assert build_maps.layout_module("nj11-2026", "dover").__name__.endswith(
         "layouts.nj11_2026.dover"
     )
 

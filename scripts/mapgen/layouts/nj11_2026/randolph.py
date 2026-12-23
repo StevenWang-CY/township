@@ -1,439 +1,249 @@
-"""Hand-tuned layout for Randolph, NJ (nj11-2026) — 75x50 tiles.
+"""Randolph, NJ (nj11-2026), 75x50 tiles.
 
-Reading of the town: affluent, green, horse-country township. Everything is
-set back from one long Main Road under a run of utility poles; the west
-block is the memorable set-piece — the Randolph Diner (chrome band, DINER
-letterboard, outdoor stools, menu board) next to the VFW hall (brick,
-terracotta shingles, twin red banners, memorial statue on a concrete pad),
-its lot across the road half full of cars and a pickup. Homes are cream
-colonials with garages: slate-blue shingle roofs, shuttered sash windows,
-driveways, picket fences and hedges. The north-west corner is the crops
-corner: wheat + tilled field + a ranch-fence horse pen with haystacks and a
-farmhouse by the windmill. Stop signs, never signals.
+Lawns. One Main Road winds through under its utility poles, and everything
+stands back from it: a chrome diner, a brick Town Hall behind its flag, a
+white steeple, what is left of a farm. South of the road two streets end in
+circles and the ball field has the corner.
 
-Grid plan (cols x rows):
-  - Main Road .......... horizontal rows 24-26, west+east map exits
-  - Quaker Hill Rd ..... vertical cols 43-45, north exit -> cul-de-sac bulb
-  - farm corner ........ wheat 1-7 / tilled 8-13 rows 1-5, pen rows 7-14,
-                         farmhouse cols 16-21 rows 2-8
-  - diner set-piece .... diner cols 2-8, terrace 9-12, VFW 14-21,
-                         memorial pad 23-26 (all rows 15-23); lot cols
-                         2-11 rows 28-31 across the road
-  - shops .............. finance office 28-33, boutique 37-41
-  - Town Hall .......... cols 31-39 rows 8-15, concrete walk cols 34-35;
-                         municipal annex cols 23-30 beside it
-  - High School ........ cols 47-56 rows 10-18, lot rows 3-7, two colonials
-                         on a walk east of the lot
-  - church + home ...... cols 58-65 / 69-74, garage + driveway between
-  - sports fields ...... fenced complex cols 8-26 rows 32-45 (pitch +
-                         Little League diamond with its backstop)
-  - cul-de-sac ......... asphalt bulb ~ (44,40); colonials either side of
-                         Quaker Hill with garages and a shared driveway,
-                         two more below the bulb on a walk (row 47)
-  - Hedden Park ........ pond + creek to the S edge, stone bridge, trails,
-                         picnic clearing, colonials on the trail's east side
+    Main Road ........... winds from rows 24-26 in the west to 26-28 in the
+                          east
+    Center Grove Road ... cols 40-42, down from the north exit
+    farm ................ the barn, its silo and a paddock, north-west
+    Randolph Diner ...... cols 4-11, rows 15-20, right on the road
+    shops ............... cols 15-26, rows 10-15, behind their car park
+    Town Hall ........... cols 29-38, rows 7-14
+    High School ......... cols 45-58, rows 4-11, buses waiting; its pitch
+    church .............. cols 63-70, rows 13-20
+    Sports Fields ....... the diamond, home plate at (10, 32)
+    cul-de-sacs ......... circles at (34, 37) and (68, 41); the house with
+                          the flag is Frank's
+    Hedden Park ......... a creek, a plank bridge, oaks
 """
 
 from __future__ import annotations
 
-from mapgen import moderntiles as M
-from mapgen import tiles as R
-from mapgen.build_maps import (
-    MapCanvas,
-    bench,
-    church,
-    cottage,
-    diner,
-    driveway,
-    emit_edge_ring,
-    emit_ground_shade,
-    emit_ground_wear,
-    garage,
-    grand,
-    hedge_line,
-    noticeboard,
-    park_stalls,
-    path,
-    patio,
-    poles,
-    shed,
-    stop_sign,
-    storefront,
-    street_blade,
-    vehicle,
-)
+from mapgen import buildings as B
+from mapgen import dressing as D
+from mapgen import halls as H
+from mapgen import kit as K
+from mapgen.canvas import MapCanvas
+from mapgen.painted import Ground, curve
+from mapgen.roads import Curve
+from mapgen.terrain import edge_ring, ground_shade, ground_wear
 
-#: Roads leaving the map: (side, road segment's first row / column, sign).
+#: Roads leaving the map: (side, the road's first row or column, sign).
 EXITS = [
     ("w", 24, "TO CHESTER"),
-    ("e", 24, "TO DOVER"),
-    ("n", 43, "TO RT 10"),
+    ("e", 26, "TO DOVER"),
+    ("n", 40, "TO RT 10"),
 ]
 
-HOMES = "Residential Cul-de-sacs"
+#: Top-left tile of the 14x9 postcard: the diamond from behind first base.
+POSTCARD = (3, 29)
 
-#: District Atlas postcard: top-left tile of the 14x9 crop framing the
-#: set-piece (the Randolph Diner, its terrace and the VFW hall).
-POSTCARD = (1, 16)
+HOMES, DINER, SHOPS, ROAD = "Residential Cul-de-sacs", "Randolph Diner", "Commercial Strip", "Main Road"
+FIELDS, PARK, SCHOOL, HALL, CHURCH = "Sports Fields", "Hedden Park", "High School", "Town Hall", "Church"
+
+MAIN = curve([(-1, 25.5), (8, 25.4), (18, 24.2), (28, 22.8), (38, 23), (48, 25), (58, 27.2), (67, 27.6), (76, 27.5)])
+GROVE = [(41.5, -1), (41.5, 23)]
+FIRST, SECOND = [(34.5, 23), (34.5, 35.4)], [(69, 28), (69, 39)]
+CROSSINGS = {"main": (12.4, 30.4, 44.2, 64), "grove": (17.4,), "first": (27.4,), "second": (32,)}
+CREEK = curve([(57.5, 31), (56.4, 33.6), (55.6, 36.4), (57.6, 40), (56.4, 44), (57.6, 48), (57.6, 52)])
 
 
-def _fence_pen(
-    m: MapCanvas, x: int, y: int, w: int, h: int, gate: tuple[int, int] | None = None
-) -> None:
-    """Ranch-fence rectangle (outer w x h, h even >= 6).
-    ``gate=(x0, x1)`` leaves an opening in the top rail between those cols."""
-    f = R.FENCE_WOOD
-    m.stamp("deco-below", f["corner_nw"], x, y)
-    m.stamp("deco-below", f["corner_ne"], x + w - 2, y)
-    m.stamp("deco-below", f["corner_sw"], x, y + h - 2)
-    m.stamp("deco-below", f["corner_se"], x + w - 2, y + h - 2)
-    for i, cx in enumerate(range(x + 2, x + w - 2)):
-        rail = f["rail_h_a" if i % 2 == 0 else "rail_h_b"]
-        if not (gate and gate[0] <= cx <= gate[1]):
-            m.stamp("deco-below", rail, cx, y)
-        m.stamp("deco-below", rail, cx, y + h - 2)
-    for ry in range(y + 2, y + h - 2, 2):
-        m.stamp("deco-below", f["rail_v"], x, ry)
-        m.stamp("deco-below", f["rail_v"], x + w - 2, ry)
-    if gate:
-        m.collide(x, y, gate[0] - x, 1)
-        m.collide(gate[1] + 1, y, x + w - gate[1] - 1, 1)
-    else:
-        m.collide(x, y, w, 1)
-    m.collide(x, y + h - 2, w, 1)
-    m.collide(x, y + 1, 1, h - 3)
-    m.collide(x + w - 1, y + 1, 1, h - 3)
+def _ground() -> Ground:
+    g = Ground(0, 0, 75, 50)
+    main, grove, first, second = (g.stroke(line, 3) for line in (MAIN, GROVE, FIRST, SECOND))
+    rounds = g.oval(34.5, 37.6, 3.5, 3.1) | g.oval(69, 41.2, 3.5, 3.1)
+    kerbs = g.oval(34.5, 37.6, 4.9, 4.4) | g.oval(69, 41.2, 4.9, 4.4)
+    drives = (
+        g.rect(20.3, 34, 2.4, 3.4) | g.stroke([(21.5, 36.6), (31.5, 36.9)], 1.8)  # Frank's
+        | g.rect(46.3, 34, 2.4, 3.4) | g.stroke([(47.5, 36.6), (37.5, 36.9)], 1.8)
+    )
+    lots = (
+        g.rect(14, 17, 14, 3.6) | g.rect(20, 19.6, 2, 4)  # the shops'
+        | g.rect(43, 13.6, 17, 3.2, 1.2) | g.rect(41, 13.6, 4, 2.2) | g.rect(56.4, 15, 2.2, 12)  # the school buses' loop
+    )
+    # lawns first, so that everything lies on them
+    g.mown(
+        g.rect(28, 15, 11.4, 5) | g.rect(19, 27.6, 11.8, 14.4, 1) | g.rect(38.4, 27.6, 10.6, 14.4, 1)
+        | g.rect(60, 21, 13, 3.4) | g.rect(58.4, 30, 9, 9, 1)
+    )
+    out = g.area([(10.8, 30.6), (22.5, 41), (20, 46), (11, 48.4), (3.4, 45.6), (1.4, 41)]) | g.oval(11.8, 40.8, 10.4, 7.4)
+    g.mown(out, lean=0)
+    g.water(g.stroke(CREEK, 1.9), ripples=16)
+
+    g.pavement(
+        g.stroke(MAIN, 6.6) | g.stroke([(41.5, -1), (41.5, 20)], 6)
+        | g.stroke([(34.5, 26), (34.5, 37)], 5.6) | g.stroke([(69, 31), (69, 41)], 5.6) | kerbs
+        | g.rect(3, 20.6, 11, 3) | g.rect(13, 15.8, 16, 2) | g.rect(27.4, 15.8, 1.8, 6)  # the diner's front, the shops'
+        | g.rect(32, 14.6, 4, 6) | g.rect(29.6, 14.6, 8.8, 1.8, 0.4)  # Town Hall's walk
+        | g.rect(45, 11.6, 14, 2.4) | g.rect(43, 11.6, 3, 10) | g.rect(58.2, 11.6, 2, 13)  # the school's
+        | g.rect(65.6, 20.6, 2.8, 5) | g.rect(63, 20.6, 8, 1.7, 0.4)  # the church path
+    )
+    g.asphalt(main | grove | first | second | rounds | drives | lots)
+    mouths = main.grown(20)
+    g.dashes(MAIN, but=g.rect(39, 18, 5, 9) | g.rect(32, 18, 5, 9) | g.rect(67, 24, 5, 8))
+    g.dashes(GROVE, but=mouths)
+    for line in (FIRST, SECOND):
+        g.dashes(line, but=mouths | rounds)
+    for at in CROSSINGS["main"]:
+        g.zebra(at, main)
+    for name, road in (("grove", grove), ("first", first), ("second", second)):
+        g.zebra(CROSSINGS[name][0], road, way="v")
+    # an island in each circle, for somebody's daffodils
+    for cx, cy in ((34.5, 37.6), (69, 41.2)):
+        g.pavement(g.oval(cx, cy, 1.25, 1.05))
+
+    # the diamond
+    inner = g.area([(10.8, 33.6), (14.2, 37), (10.8, 40.4), (7.4, 37)])
+    skin = g.area([(10.8, 31.4), (17.4, 37.4), (15.6, 41.6), (10.8, 43.2), (6, 41.6), (4.2, 37.4)]) | g.oval(10.8, 32.4, 1.7, 1.5)
+    g.clay(skin - inner | g.oval(10.8, 37, 0.9, 0.75))
+    for line in ([(10.8, 32.6), (2.4, 41.2)], [(10.8, 32.6), (19.2, 41.2)]):
+        g.chalk(line, 1)
+    for x, y in ((10.8, 32.4), (14.7, 37), (10.8, 41), (6.9, 37)):
+        g.chalk([(x - 0.12, y), (x + 0.12, y)], 5)
+    # the school's pitch
+    g.mown(g.rect(62, 1.4, 12, 8.6), lean=0)
+    for line in (
+        [(62.4, 1.8), (73.6, 1.8)], [(73.6, 1.8), (73.6, 9.6)], [(73.6, 9.6), (62.4, 9.6)], [(62.4, 9.6), (62.4, 1.8)],
+        [(68, 1.8), (68, 9.6)],
+    ):
+        g.chalk(line, 1)
+    # the way through the woods
+    g.path(g.stroke(curve([(50.4, 30.6), (50.6, 34), (52.6, 36.4), (58.2, 36.6), (60, 40), (61.6, 44.6), (56, 47.4), (50.6, 44), (50.8, 38)]), 1.5))
+    return g
+
+
+PAINTED = {"ground": _ground}
 
 
 def compose(m: MapCanvas) -> None:
-    rng = m.rng
-
-    # ================= ground tone =================
-    m.base_grass()
-    m.meadow(23, 2, 8, 4)  # open lawn north-centre
-    m.meadow(2, 33, 5, 6)  # west verge
-    m.meadow(64, 27, 5, 2)  # east verge by the park entrance
-    m.meadow(41, 45, 7, 3)  # south lawn below the cul-de-sac
-
-    # ================= crops corner (NW farm) =================
-    # organic wheat patch: clipped corners round off via the inverse-corner
-    # fillets, fringe tiles feather the edge into the grass
-    wheat = {(x, y) for x in range(1, 8) for y in range(1, 6)}
-    wheat -= {(1, 1), (7, 1), (1, 5), (7, 5)}
-    m.blob("ground-detail", wheat, R.WHEAT, fringe=True)
-    m.blob_rect("ground-detail", 8, 1, 6, 5, R.FIELD_TILLED, fringe=True)
-    for cy in range(2, 5):
-        for cx in range(9, 13):
-            m.set("deco-below", cx, cy, rng.choice(R.CROP_TILES))
-    m.collide(1, 1, 7, 5)
-
-    # ================= Hedden Park water (pond + creek) =================
-    # stone-rimmed pond whose south rim opens into a calm 2-wide stream
-    # (pond-kit channel tiles: flat water, foam shorelines — no cascade)
-    m.stamp("ground-detail", R.POND_STONE_OUTLET_S, 55, 32)
-    for sy in range(37, 50):
-        m.set("ground-detail", 56, sy, R.STREAM_V[0])
-        m.set("ground-detail", 57, sy, R.STREAM_V[1])
-    m.anchor("water-foam", 57, 34)
-    m.anchor("water-foam", 56.5, 46)
-
-    # ================= roads =================
-    m.road_h(24, 0, 74, width=3)  # Main Road
-    m.road_v(43, 0, 38, width=3)  # Quaker Hill Rd, north exit
-    # cul-de-sac bulb (extra asphalt cells; sidewalk ring wraps it)
-    for bx in range(40, 49):
-        for by in range(36, 45):
-            if (bx - 44) ** 2 + (by - 40) ** 2 <= 13 and m.inb(bx, by):
-                m.road_mask.add((bx, by))
-    # High School parking lot NE of the school + driveway apron off
-    # Quaker Hill Rd — one continuous asphalt piece, kerbed by the ring
-    m.road_mask |= {(x, y) for x in range(49, 57) for y in range(3, 8)}
-    m.road_mask |= {(x, y) for x in range(46, 49) for y in range(4, 7)}
-
-    # concrete walks + the memorial pad (painted with the sidewalks)
-    m.pave(34, 16, 3, 8)  # Town Hall walk, door -> Main Road
-    m.pave(23, 16, 11, 1)  # annex apron joining the Town Hall walk
-    m.pave(50, 19, 4, 5)  # school walk, door -> Main Road
-    m.pave(23, 19, 4, 4)  # VFW memorial pad
-    m.pave(57, 8, 1, 3)  # from the school lot's east curb...
-    m.pave(57, 10, 14, 1)  # ...along the north colonials' walk
-    m.pave(28, 36, 13, 1)  # cul-de-sac west walk to the bulb
-    m.pave(48, 36, 6, 1)  # cul-de-sac east walk from the bulb
-    m.pave(27, 46, 14, 1)  # south colonials' walk...
-    m.pave(40, 44, 1, 3)  # ...up to the bulb's curb
-    m.pave(15, 9, 7, 1)  # farmhouse walk to the pen's east side
-
-    # ================= buildings (reserve before paint_roads) =============
-    # -- the diner + VFW set-piece corner
-    diner(m, 2, 17, 7, 6, landmark="Randolph Diner")  # Randolph Diner, chrome kit
-    # VFW hall: brick front under terracotta shingles (the old brick-arch
-    # "fort" recomposed as a hall with a door, flags stay)
-    storefront(m, 14, 15, 8, 8, facade="brick", roof="terracotta", sign=None)
-    # diner lot across Main Road: a pickup nosed in first, then the crowd
-    vehicle(m, "pickup", 2, 28, "h")
-    park_stalls(m, 2, 28, 10, 4, "h", landmark="Randolph Diner", fill=0.7)
-    # -- shops
-    storefront(
-        m, 28, 17, 6, 6, facade="brick", roof="slate", sign=0, landmark="Commercial Strip"
-    )  # finance
-    storefront(m, 37, 17, 5, 6, facade="cream", awning=True, landmark="Commercial Strip")
-    # -- civic north tier: Town Hall with a municipal annex beside it
-    grand(m, 31, 8, 9, 8, facade="stone_large", windows=True, landmark="Town Hall")
-    grand(m, 23, 8, 8, 8, facade="stone_small", roof="stone")  # annex (police / tax office)
-    grand(m, 47, 10, 10, 9, facade="stone_large", windows=True, landmark="High School")
-    park_stalls(m, 49, 3, 8, 3, "v", fill=0.5, surface="asphalt")
-    church(m, 58, 16, 8, 7, variant="clapboard", landmark="Church")
-    # -- housing: cream colonials, slate-blue shingles, shutters, garages
-    cottage(m, 69, 15, 6, 8, roof="slate", landmark=HOMES)  # colonial E
-    garage(m, 66, 17, roof="slate")
-    driveway(m, 66, 20, 2, 3)
-    cottage(m, 27, 29, 6, 7, roof="slate", landmark=HOMES)  # cul-de-sac W pair
-    cottage(m, 36, 29, 6, 7, roof="slate", landmark=HOMES)
-    garage(m, 33, 30, roof="slate", door_dx=1)  # shared garage between them
-    driveway(m, 34, 33, 1, 3, car_at=(34, 33))
-    cottage(m, 47, 29, 6, 7, roof="slate", landmark=HOMES)  # cul-de-sac E
-    garage(m, 53, 29, roof="slate")
-    driveway(m, 53, 32, 1, 4, car_at=(53, 33))
-    # (one row up from the map's foot: a door on the bottom row would open
-    # into the world margin, where nobody can stand)
-    cottage(m, 27, 39, 6, 7, roof="slate", landmark=HOMES)  # below the bulb
-    cottage(m, 34, 39, 6, 7, roof="deck_dark", landmark=HOMES)
-    cottage(m, 58, 3, 6, 7, roof="slate")  # north colonials off the lot
-    cottage(m, 65, 3, 6, 7, roof="deck_dark")
-    cottage(m, 64, 29, 6, 7, roof="slate")  # Hedden Park side
-    cottage(m, 67, 37, 6, 7, roof="slate")
-    cottage(m, 16, 2, 6, 7, roof="cedar")  # farmhouse by the windmill
-    shed(m, 17, 11)
-    shed(m, 70, 11)
-
-    # ================= tan paths / trails (before paint_roads) ============
-    # sports-fields path from Main Road to the gate
-    path(m, {(x, y) for x in (16, 17, 18) for y in range(27, 32)})
-    # park trail: entrance past the pond, over the bridge, picnic clearing
-    trail: set[tuple[int, int]] = set()
-    trail |= {(x, y) for x in (61, 62) for y in range(27, 40)}
-    trail |= {(x, y) for x in range(59, 63) for y in (40, 41)}
-    trail |= {(x, y) for x in range(50, 54) for y in (41, 42)}
-    trail |= {
-        (x, y) for x in range(48, 55) for y in range(41, 48) if (x - 51) ** 2 + (y - 44) ** 2 <= 7
-    }
-    trail |= {(x, 36) for x in range(63, 70)}  # to the trail-side colonial
-    trail |= {(63, y) for y in range(41, 45)} | {(x, 44) for x in range(63, 68)}
-    path(m, trail)
-
-    # ================= paint the road network =================
-    # mid-block zebras on Main Road: by the diner and at the Town Hall walk,
-    # so the west end of town is not a 600 px walk from the only crossing
-    m.crosswalk("h", 24, 9)
-    m.crosswalk("h", 24, 35)
+    m.painted("ground")
+    streets = (("main", MAIN), ("grove", GROVE), ("first", FIRST), ("second", SECOND))
+    m.curves = [Curve(name, line, crossings=CROSSINGS[name]) for name, line in streets]
+    _buildings(m)
     m.paint_roads()
+    _farm(m)
+    _main_road(m)
+    _school_and_church(m)
+    _fields(m)
+    _homes(m)
+    _woods(m)
+    _talks(m)
+    D.poles(m, [(x, _verge(x)) for x in range(3, 74)], pitch=11)
+    edge_ring(m, EXITS)
+    ground_shade(m)
+    ground_wear(m)
 
-    # ================= diner set-piece dressing =================
-    m.anchor("smoke", 3, 18)  # griddle chimney
-    patio(m, 9, 18, 4, 5, stools=((0, 1), (2, 3)), landmark="Randolph Diner")  # terrace
-    m.stamp("deco-below", R.MENU_BOARD, 9, 16)
-    m.collide(9, 16, 2, 2)
-    m.stamp("deco-below", R.SIGNS_STANDING[1], 11, 16)  # utensils sign
-    m.collide(11, 17, 2, 1)
 
-    # ================= VFW memorial =================
-    m.stamp("deco-below", R.STATUE, 24, 19)
-    m.collide(24, 20, 2, 2)
-    bench(m, 26, 21, landmark="Commercial Strip")
-    # flag banners flanking the hall door
-    for bx in (13, 22):
-        m.stamp("deco-below", R.POST_WOOD_A, bx, 22)
-        m.stamp("buildings-top", R.BANNER_RED_A if bx == 13 else R.BANNER_RED_B, bx, 21)
-        m.collide(bx + 0.2, 22.3, 0.6, 0.7)
-    m.flowers(23, 18, n=6, spread=2)
-    m.anchor("flower", 27, 18)
+def _verge(x: int) -> int:
+    """The row just behind Main Road's south pavement at a column."""
+    return int(min(MAIN, key=lambda p: abs(p[0] - x))[1] + 3.6)
 
-    # ================= farm pen (haystacks, hitching post) ===============
-    _fence_pen(m, 2, 7, 11, 8)
-    m.stamp("deco-below", R.HAYSTACK, 4, 9)
-    m.collide(4, 9, 4, 4)
-    m.stamp("deco-below", R.POST_WOOD_B, 9, 9)
-    m.stamp("deco-below", R.BUCKET, 9, 11)
-    m.collide(9, 11, 2, 2)
-    m.stamp("deco-below", R.HAYSTACK, 13, 11)  # bales by the pen
-    m.collide(13, 11, 4, 4)
-    m.anchor("windmill", 14, 7)
 
-    # ================= Town Hall frontage =================
-    # flags hung on the granite facade, flanking the windows
-    m.stamp("buildings-base", R.BANNER_RED_A, 32, 11)
-    m.stamp("buildings-base", R.BANNER_RED_B, 37, 11)
-    m.flowers(32, 18, n=4, spread=1)
-    m.flowers(37, 18, n=4, spread=1)
-    m.stamp("deco-below", R.PLANTER_YELLOW, 29, 17)
-    m.collide(29, 17, 2, 2)
-    hedge_line(m, 24, 17, 27, 17)  # annex frontage hedge
+def _buildings(m: MapCanvas) -> None:
+    B.barn(m, 3, 2)
+    H.whole(m, "silo", 9, 0, roof_rows=5, solid_from=5, eaves=5)
+    B.diner(m, 4, 15, 8, 6, door_at=3, landmark=DINER)
+    B.shop(m, 15, 10, 6, 6, "bakery", walls="tan", top="brown", landmark=SHOPS)
+    B.shop(m, 21, 10, 6, 6, "hardware", walls="brick", landmark=SHOPS)
+    H.hall(m, 29, 7, 10, 8, "brick", cupola=True, portico=True, landmark=HALL)
+    H.hall(m, 45, 4, 14, 8, "brick", windows="steel", door="green", top="brown", landmark=SCHOOL)
+    H.church(m, 63, 13, 8, 8, "white", landmark=CHURCH)
+    # Frank's, and across the circle from him
+    B.house(m, 23, 28, 7, 7, "white", roof="slate", door="red", gabled="m", landmark=HOMES)
+    B.garage(m, 20, 31, roof="slate")
+    B.house(m, 39, 28, 7, 7, "blue", roof="slate", door="oak", attic=2, landmark=HOMES)
+    B.garage(m, 46, 31, roof="slate")
+    B.house(m, 59, 31, 7, 7, "butter", roof="umber", door="green", gabled="r")
 
-    # ================= school =================
-    bench(m, 50, 8, landmark="High School")
-    bench(m, 53, 8, landmark="High School")
-    m.stamp("deco-below", R.PLANTER_PURPLE, 57, 5)
-    m.collide(57, 5, 2, 2)
-    m.lamp(48, 2)
-    # frontage: school sign + bus stop
-    m.stamp("deco-below", R.SIGNS_STANDING[0], 47, 20)
-    m.collide(47, 21, 2, 1)
-    m.stamp("deco-below", M.BUS_SIGN, 54, 22)
-    m.collide(54.3, 23.3, 0.4, 0.7)
-    m.lamp(50, 20)
-    m.lamp(53, 20)
-    hedge_line(m, 59, 11, 63, 11)  # hedges below the north colonials' walk
-    hedge_line(m, 66, 11, 69, 11)
 
-    # ================= church + colonial home (E) =================
-    m.set("deco-below", 59, 23, M.mg("planter_box"))
-    m.set("deco-below", 64, 23, M.mg("planter_box"))
-    m.collide(59.1, 23.3, 0.8, 0.7)
-    m.collide(64.1, 23.3, 0.8, 0.7)
-    m.flowers(67, 14, n=4, spread=1)
-    m.stamp("deco-below", R.FLOWER_PATCH, 72, 13)
+def _farm(m: MapCanvas) -> None:
+    D.pen(m, "rail", 13, 2, 13, 7, gates=[(18, 8), (19, 8)])
+    D.scatter(m, [
+        ("horse_a", 15, 4), ("horse_b", 21, 3), ("hay_round", 1, 9), ("hay_bales", 9, 9), ("wheelbarrow", 5, 9), ("firewood", 7, 9),
+    ])
+    m.meadow(12, 1, 15, 8)
+    for x, y, tree in ((28, 5, "oak"), (13, 13, "maple"), (2, 13, "maple")):
+        m.tree(x, y, tree)
 
-    # ================= sports fields complex =================
-    _fence_pen(m, 8, 32, 19, 14, gate=(16, 18))
-    # soccer pitch: mowing stripes + chalk lines (flat pale tiles)
-    chalk = M.mg("swk_1")
-    for sx in range(11, 17, 2):
-        m.fill("ground-detail", sx, 35, 1, 7, R.GRASS_LIGHT.fill)
-    for lx in range(10, 18):
-        m.set("ground-detail", lx, 34, chalk)
-        m.set("ground-detail", lx, 42, chalk)
-    for ly in range(34, 43):
-        m.set("ground-detail", 10, ly, chalk)
-        m.set("ground-detail", 17, ly, chalk)
-    for lx in range(11, 17):
-        m.set("ground-detail", lx, 38, chalk)
-    # Little League diamond: crisp tan infield, pale bases at the points,
-    # chain-link backstop behind home plate
-    for dx in range(-3, 4):
-        for dy in range(-3, 4):
-            if abs(dx) + abs(dy) <= 3:
-                m.set("ground-detail", 21 + dx, 38 + dy, rng.choice(R.PATH_TAN.fill))
-    for bx, by in ((21, 35), (18, 38), (24, 38), (21, 41)):
-        m.set("ground-detail", bx, by, chalk)
-    m.stamp("deco-below", M.BACKSTOP, 20, 42)
-    m.collide(20, 42, 3, 2)
-    bench(m, 18, 44, landmark="Sports Fields")
-    bench(m, 24, 44, landmark="Sports Fields")
-    m.stamp("deco-below", R.CRATE, 12, 43)
-    m.stamp("deco-below", R.BUCKET, 14, 43)
-    m.collide(12, 43, 4, 2)
-    m.lamp(15, 30)
-    m.flowers(21, 30, n=5, spread=2)
 
-    # ================= cul-de-sac =================
-    # picket fences and hedges mark the colonials' front yards
-    f = R.FENCE_WOOD
-    for i, cx in enumerate(range(28, 32)):  # W pair: fence below the walk
-        m.stamp("deco-below", f["rail_h_a" if i % 2 == 0 else "rail_h_b"], cx, 37)
-    m.collide(28, 37, 4, 1)
-    hedge_line(m, 37, 37, 39, 37)
-    hedge_line(m, 49, 37, 52, 37)
-    m.flowers(33, 37, n=3, spread=1)
-    for px in (42, 46):
-        m.set("ground-detail", px, 38, M.mg("parking_stall"))
-    m.lamp(40, 36)
-    m.lamp(48, 36)
-    m.anchor("flower", 41, 46)
-    m.set("deco-below", 41, 44, M.mg("mailbox"))
-    m.collide(41.2, 44.2, 0.6, 0.8)
-    m.flowers(43, 46, n=4, spread=1)
+def _main_road(m: MapCanvas) -> None:
+    D.lot(m, 14, 17, 14, 3)
+    D.scatter(m, [("newsbox", 13, 20), ("post_fork", 1, 20)], DINER)
+    D.vehicle(m, "pickup", 1, 17, "e", "red")
+    D.scatter(m, [("chalkboard_loaf", 15, 16), ("barrel", 27, 16), ("mailbox", 28, 16)], SHOPS)
+    D.scatter(m, [("flagpole", 38, 11), ("flowerbed_2", 29, 15), ("flowerbed_2", 36, 15), ("bench", 30, 18), ("bench", 36, 18)], HALL)
+    m.tree(29, 20, "sapling")
+    m.tree(38, 20, "sapling")
+    for x, y in ((13, 22), (27, 20), (49, 22), (10, 27), (24, 26), (50, 28), (63, 24)):
+        m.lamp(x, y)
+    D.scatter(m, [("bench", 2, 27), ("letterbox", 31, 26), ("letterbox", 38, 26)], ROAD)
+    D.stop_sign(m, 39, 20)
+    D.stop_sign(m, 37, 27)
+    D.stop_sign(m, 72, 31)
 
-    # ================= Hedden Park =================
-    # stone bridge over the creek (deck row stays walkable)
-    m.stamp("deco-below", R.BRIDGE_STONE, 54, 40)
-    m.collide(54, 40, 5, 1)
-    m.collide(54, 42, 5, 1)
-    # water collision except at the bridge
-    m.collide(55, 32, 4, 4)  # pond body
-    m.collide(56, 36, 2, 4)
-    m.collide(56, 43, 2, 7)
-    # pond shore dressing
-    m.stamp("deco-below", R.ROCK_MED, 53, 35)
-    m.stamp("deco-below", R.FERN, 59, 31)
-    # picnic clearing
-    m.stamp("deco-below", R.LOG, 49, 44)
-    m.stamp("deco-below", R.STUMP_WIDE, 53, 45)
-    m.stamp("deco-below", R.FERN, 48, 42)
-    m.collide(49, 44, 2, 2)
-    m.collide(53, 45, 2, 2)
-    bench(m, 51, 43, landmark="Hedden Park")
-    m.anchor("flower", 50, 47)
-    m.flowers(52, 47, n=5, spread=2)
-    m.lamp(60, 27)
-    noticeboard(m, 63, 27, landmark="Hedden Park")
-    m.collide(63.2, 27.3, 0.6, 0.7)
-    # woods
-    park_trees = [
-        (53, 39, "tree_round_small"),
-        (47, 45, "tree_round_small"),
-        (72, 33, "tree_dark"),
-        (66, 41, "tree_light"),
-        (64, 46, "tree_light"),
-        (61, 47, "tree_round_small"),
-    ]
-    for tx, ty, ts in park_trees:
-        m.tree(tx, ty, stamp=ts)
-    m.stamp("deco-below", R.ROCK_MED, 65, 38)
 
-    # ================= tree clusters (negative space stays open) ==========
-    m.tree(23, 4, stamp="tree_light")
-    m.tree(28, 3, stamp="tree_round_small")
-    m.tree(33, 3, stamp="tree_light")
-    m.tree(37, 4, stamp="tree_dark")
-    m.tree(40, 6, stamp="tree_light")
-    m.tree(72, 5, stamp="tree_light")
-    for tx, ty, ts in [(4, 34, "tree_dark"), (2, 38, "tree_light")]:
-        m.tree(tx, ty, stamp=ts)
-    m.stamp("deco-below", R.FERN, 5, 37)
-    m.stamp("deco-below", R.ROCK_SMALL, 1, 35)
-    m.stamp("deco-below", R.ROCK_OUTCROP_A, 1, 44)
-    m.collide(1, 45, 5, 4)
-    m.tree(24, 12, stamp="tree_round_small")
+def _school_and_church(m: MapCanvas) -> None:
+    D.vehicle(m, "schoolbus", 45, 14, "w")
+    D.vehicle(m, "schoolbus", 51, 14, "w")
+    D.scatter(m, [
+        ("flagpole", 59, 7), ("flowerbed_3", 46, 12), ("bike_rack", 57, 12), ("bleachers", 61, 10), ("goal", 66, 0), ("post_book", 43, 18),
+        ("bench", 47, 18),
+    ], SCHOOL)
+    for x, y, tree in ((47, 21, "maple"), (52, 20, "oak"), (60, 14, "linden"), (72, 18, "maple"), (62, 20, "cherry"), (73, 24, "maple")):
+        m.tree(x, y, tree)
+    D.scatter(m, [
+        ("headstone_a", 71, 22), ("headstone_b", 73, 21), ("headstone_c", 72, 24), ("azalea", 64, 22), ("azalea", 69, 22),
+        ("bench", 62, 22), ("post_leaf", 60, 22),
+    ], CHURCH)
 
-    # ================= Main Road furniture =================
-    for lx in (1, 27, 57, 68):
-        m.lamp(lx, 22)
-    for lx in (14, 31, 66):
-        m.lamp(lx, 26)
-    m.set("deco-below", 13, 23, M.mg("hydrant"))
-    m.collide(13.2, 23.3, 0.6, 0.7)
-    m.set("deco-below", 27, 23, M.mg("mailbox"))
-    m.collide(27.2, 23.2, 0.6, 0.8)
-    m.set("deco-below", 41, 23, M.mg("trash_bin"))
-    m.collide(41.2, 23.3, 0.6, 0.7)
-    m.set("deco-below", 36, 23, M.mg("planter_box"))
-    m.collide(36.1, 23.3, 0.8, 0.7)
-    m.set("ground-detail", 13, 26, M.mg("storm_drain"))
-    m.set("ground-detail", 62, 24, M.mg("storm_drain"))
-    # kerbside parking for the diner and the shops
-    for px in (3, 5, 7):
-        m.set("ground-detail", px, 24, M.mg("parking_stall"))
-    for px in (29, 31, 38, 40):
-        m.set("ground-detail", px, 24, M.mg("parking_stall"))
-    # horse country keeps stop signs, never signals: three at the tee,
-    # a street blade at the school lot's drive, poles down the south verge
-    stop_sign(m, 42, 23)
-    stop_sign(m, 46, 23)
-    stop_sign(m, 42, 28)
-    street_blade(m, 46, 3)
-    poles(m, [(x, 28) for x in range(13, 73)])
 
-    # map edge collision walls
-    m.collide(0, -1, m.w, 1)
-    m.collide(0, m.h, m.w, 1)
-    m.collide(-1, 0, 1, m.h)
-    m.collide(m.w, 0, 1, m.h)
+def _fields(m: MapCanvas) -> None:
+    D.place(m, "backstop", 9, 29)
+    D.noticeboard(m, 19, 29, FIELDS)
+    D.scatter(m, [
+        ("bleachers", 14, 30), ("bleachers", 4, 30), ("dugout", 15, 33), ("scoreboard", 1, 36), ("bin", 13, 30), ("bin", 8, 30),
+    ], FIELDS)
+    m.fire = (13, 46)
 
-    # ================= woods ring, ground tones, desire lines ============
-    emit_edge_ring(m, EXITS)
-    emit_ground_shade(m)
-    emit_ground_wear(m)
 
-    # landmark labels for the scene
-    for lm in m.landmarks.values():
-        m.anchor("label", lm.x + lm.w / 2 - 0.5, lm.y + lm.h / 2 - 1, name=lm.name, text=lm.name)
+def _homes(m: MapCanvas) -> None:
+    D.scatter(m, [
+        ("flagpole", 30, 30), ("mower", 26, 39), ("azalea", 22, 27), ("azalea", 29, 27), ("hoop", 49, 33),
+        ("grill", 50, 40), ("bike_red", 46, 35), ("letterbox", 30, 38), ("azalea", 60, 39),
+    ], HOMES)
+    D.vehicle(m, "pickup", 20, 34, "s", "green")
+    for x, y, tree in (
+        (20, 40, "maple"), (28, 43, "oak"), (42, 43, "elm"), (47, 42, "cherry"), (31, 46, "dogwood"), (37, 45, "birch"), (65, 47, "maple"),
+        (59, 47, "spruce"),
+    ):
+        m.tree(x, y, tree)
+    D.garden(m, 22, 45, 6, 3)
+
+
+def _woods(m: MapCanvas) -> None:
+    m.stamp("deco-below", K.STAMPS["footbridge"], 53, 35)
+    m.panel("ground-detail", "deck", 56, 46, 4, 2)  # and planks for the way back
+    m.anchor("water-foam", 56, 39)
+    D.scatter(m, [
+        ("trail_sign", 49, 31), ("log", 50, 46), ("boulder", 53, 40), ("rock", 54, 38), ("fern", 52, 33), ("fern", 55, 41),
+        ("picnic_table", 52, 42), ("stump", 60, 42),
+    ], PARK)
+    for x, y, tree in ((52, 32, "oak"), (48, 41, "maple"), (64, 47, "oak"), (54, 49, "spruce"), (48, 47, "spruce")):
+        m.tree(x, y, tree)
+
+
+def _talks(m: MapCanvas) -> None:
+    m.talk(DINER, 10.5, 21)
+    m.talk(DINER, 8, 23)
+    m.talk(SHOPS, 20.5, 16)
+    m.talk(HALL, 33.5, 17)
+    m.talk(SCHOOL, 54.5, 12)
+    m.talk(CHURCH, 63.5, 21)
+    m.talk(HOMES, 28, 36)
+    m.talk(HOMES, 44.5, 36)
+    m.talk(FIELDS, 10.5, 35)
+    m.talk(PARK, 51.5, 39)
+    m.talk(ROAD, 7, 28)

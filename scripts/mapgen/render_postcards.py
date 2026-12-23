@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Postcards: a crisp 14x9-tile crop of every town's set-piece.
+"""Postcards: a 14x9-tile crop of every town's set-piece.
 
-Each hand-tuned layout module exports ``POSTCARD = (tx, ty)`` — the
-top-left TILE of the crop that frames the town's memorable corner (the
-station, the museum garden, the lake bridge, the diner, the crossing, the
-mill ruins). This renders that window from the generated ``.tmj`` exactly
-the way the preview compositor draws the whole map — ground, ground-detail,
-deco-below, buildings-base, the tree / lamp anchors y-sorted, then
-buildings-top — and writes, next to the previews:
+Each layout module exports ``POSTCARD = (tx, ty)``, the top-left tile of the
+corner people remember the town by. The card is cut from the same picture as
+the preview (``render_preview.picture``), so it has the same season, the same
+lamps and the same people-free noon. Next to the previews it writes:
 
-- ``<town>-postcard.png``      224x144 (@1x)
-- ``<town>-postcard@2x.png``   448x288, nearest-neighbour
+- ``<town>-postcard.png``      224x144
+- ``<town>-postcard@2x.png``   448x288, each texel doubled
 
-Towns without a layout module (or without ``POSTCARD``) get a crop centred
-on the map, so every town card and hover card still has a picture.
+A town without a layout module gets a crop of its middle.
 
 Run:
     python3 scripts/mapgen/render_postcards.py --scenario nj11-2026 --town dover
@@ -23,203 +19,67 @@ Run:
 from __future__ import annotations
 
 import argparse
-import importlib
-import json
-import re
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapgen import moderntiles as M  # noqa: E402
-from mapgen import tiles as R  # noqa: E402
+from mapgen.build_maps import (  # noqa: E402
+    PACKAGE_ID_RE,
+    REPO_ROOT,
+    layout_module,
+    validated_id,
+)
+from mapgen.render_preview import (  # noqa: E402
+    T,
+    asset_path,
+    picture,
+    read_map,
+    scenario_season,
+)
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-MAPS_DIR = REPO_ROOT / "frontend/public/assets/maps"
-PACKAGE_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-T = 16
-#: postcard window in tiles / pixels
+#: The card in tiles.
 CARD_W, CARD_H = 14, 9
-CARD_PX = (CARD_W * T, CARD_H * T)
-
-_sheets: tuple[Image.Image, Image.Image] | None = None
-
-
-def _load_sheets() -> tuple[Image.Image, Image.Image]:
-    global _sheets
-    if _sheets is None:
-        rpg = Image.open(REPO_ROOT / "frontend/public/assets/tilesets/rpg-tileset.png")
-        modern = Image.open(REPO_ROOT / "frontend/public/assets/tilesets/township-modern.png")
-        _sheets = (rpg.convert("RGBA"), modern.convert("RGBA"))
-    return _sheets
-
-
-def tile_img(raw: int) -> Image.Image | None:
-    """The 16x16 RGBA image of a raw layer value (flip flags honoured)."""
-    base = raw & R.GID_MASK
-    if base == 0:
-        return None
-    rpg, modern = _load_sheets()
-    if base >= M.MODERN_FIRSTGID:
-        tid = base - M.MODERN_FIRSTGID
-        row, col = divmod(tid, M.MODERN_COLUMNS)
-        img = modern.crop((col * T, row * T, (col + 1) * T, (row + 1) * T))
-    else:
-        row, col = (base - 1) // 100, (base - 1) % 100
-        img = rpg.crop((col * T, row * T, (col + 1) * T, (row + 1) * T))
-    if raw & R.FLIP_H:
-        img = img.transpose(Image.FLIP_LEFT_RIGHT)
-    if raw & R.FLIP_V:
-        img = img.transpose(Image.FLIP_TOP_BOTTOM)
-    return img
-
-
-def _validated_id(value: str, *, label: str) -> str:
-    if not isinstance(value, str) or PACKAGE_ID_RE.fullmatch(value) is None:
-        raise ValueError(f"{label} must use lowercase letters, numbers, and single hyphens")
-    return value
-
-
-def _asset_path(scenario: str, filename: str) -> Path:
-    root = MAPS_DIR.resolve()
-    scenario_dir = root / _validated_id(scenario, label="scenario id")
-    if scenario_dir.is_symlink() or not scenario_dir.resolve().is_relative_to(root):
-        raise ValueError("postcard assets must stay inside the map directory")
-    path = scenario_dir / filename
-    if path.resolve().parent != scenario_dir.resolve():
-        raise ValueError("postcard assets must stay inside their scenario namespace")
-    return path
-
-
-def postcard_origin(scenario: str, town_id: str) -> tuple[int, int] | None:
-    """``POSTCARD`` from the town's layout module, or None."""
-    scenario_module = _validated_id(scenario, label="scenario id").replace("-", "_")
-    town_module = _validated_id(town_id, label="town id").replace("-", "_")
-    layout_file = Path(__file__).parent / "layouts" / scenario_module / f"{town_module}.py"
-    if not layout_file.is_file():
-        return None
-    module = importlib.import_module(f"mapgen.layouts.{scenario_module}.{town_module}")
-    origin = getattr(module, "POSTCARD", None)
-    if origin is None:
-        return None
-    tx, ty = origin
-    return int(tx), int(ty)
 
 
 def crop_origin(scenario: str, town_id: str, map_w: int, map_h: int) -> tuple[int, int]:
-    """The crop's top-left tile, clamped so the window stays on the map."""
-    origin = postcard_origin(scenario, town_id)
-    if origin is None:
-        origin = ((map_w - CARD_W) // 2, (map_h - CARD_H) // 2)
-    tx = max(0, min(map_w - CARD_W, origin[0]))
-    ty = max(0, min(map_h - CARD_H, origin[1]))
-    return tx, ty
-
-
-def _anchor_props(obj: dict) -> dict:
-    return {p["name"]: p["value"] for p in obj.get("properties", [])}
-
-
-class _Window:
-    """Composites only the tiles that touch the crop window."""
-
-    def __init__(self, tx: int, ty: int) -> None:
-        self.x0, self.y0 = tx * T, ty * T
-        self.img = Image.new("RGBA", CARD_PX, (40, 44, 40, 255))
-
-    def blit(self, tile: Image.Image | None, px: int, py: int) -> None:
-        if tile is None:
-            return
-        rx, ry = px - self.x0, py - self.y0
-        if -T < rx < CARD_PX[0] and -T < ry < CARD_PX[1]:
-            self.img.alpha_composite(tile, (max(rx, 0), max(ry, 0)), (max(-rx, 0), max(-ry, 0)))
-
-    def layer(self, layer: dict) -> None:
-        w = layer["width"]
-        for i, raw in enumerate(layer["data"]):
-            if not raw:
-                continue
-            px, py = (i % w) * T, (i // w) * T
-            if self.x0 - T < px < self.x0 + CARD_PX[0] and self.y0 - T < py < self.y0 + CARD_PX[1]:
-                self.blit(tile_img(raw), px, py)
-
-    def stamp(self, stamp, px: float, py: float) -> None:
-        """A registry stamp with its bottom-centre at the anchor point."""
-        sx = int(px - stamp.w * T / 2)
-        sy = int(py - stamp.h * T)
-        for r, c, g in stamp.cells():
-            self.blit(tile_img(g), sx + c * T, sy + r * T)
+    """The card's top-left tile, kept on the map."""
+    layout = layout_module(validated_id(scenario, label="scenario id"), validated_id(town_id, label="town id"))
+    tx, ty = getattr(layout, "POSTCARD", ((map_w - CARD_W) // 2, (map_h - CARD_H) // 2))
+    return max(0, min(map_w - CARD_W, tx)), max(0, min(map_h - CARD_H, ty))
 
 
 def render(town_id: str, scenario: str = "nj11-2026") -> Path:
-    town_id = _validated_id(town_id, label="town id")
-    tmj_path = _asset_path(scenario, f"{town_id}.tmj")
-    if tmj_path.is_symlink() or not tmj_path.is_file():
-        raise ValueError("generated town map is missing or unsafe")
-    tmj = json.loads(tmj_path.read_text())
+    tmj = read_map(scenario, town_id)
     tx, ty = crop_origin(scenario, town_id, tmj["width"], tmj["height"])
-    layers = {ly["name"]: ly for ly in tmj["layers"]}
-    win = _Window(tx, ty)
-
-    for name in ("ground", "ground-detail", "deco-below", "buildings-base"):
-        if name in layers:
-            win.layer(layers[name])
-
-    # anchors, y-sorted so overlaps stack like the scene's depth sort
-    anchors = layers.get("anchors", {}).get("objects", [])
-    for obj in sorted(anchors, key=lambda o: o["y"]):
-        props = _anchor_props(obj)
-        kind = props.get("kind", "")
-        if kind == "tree":
-            win.stamp(
-                R.STAMPS.get(props.get("stamp", "tree_light"), R.TREE_LIGHT), obj["x"], obj["y"]
-            )
-        elif kind == "lamp":
-            win.stamp(R.LAMPPOST, obj["x"], obj["y"])
-        elif kind == "flower":
-            win.stamp(R.FLOWER_PATCH, obj["x"], obj["y"])
-        elif kind == "yardsign":
-            win.stamp(M.YARD_SIGN, obj["x"], obj["y"])
-        elif kind == "banner":
-            win.stamp(M.BANNER_PLAIN, obj["x"], obj["y"])
-
-    if "buildings-top" in layers:
-        win.layer(layers["buildings-top"])
-
-    out1 = _asset_path(scenario, f"{town_id}-postcard.png")
-    out1.parent.mkdir(parents=True, exist_ok=True)
-    card = win.img.convert("RGB")
-    card.save(out1)
-    card.resize((CARD_PX[0] * 2, CARD_PX[1] * 2), Image.NEAREST).save(
-        _asset_path(scenario, f"{town_id}-postcard@2x.png")
-    )
-    print(f"wrote {out1} (tiles {tx},{ty})")
-    return out1
+    box = (tx * T, ty * T, (tx + CARD_W) * T, (ty + CARD_H) * T)
+    card = picture(tmj, scenario_season(scenario)).crop(box).convert("RGB")
+    out = asset_path(scenario, f"{town_id}-postcard.png")
+    card.save(out)
+    card.resize((card.width * 2, card.height * 2), Image.NEAREST).save(asset_path(scenario, f"{town_id}-postcard@2x.png"))
+    print(f"wrote {out} (tiles {tx},{ty})")
+    return out
 
 
 def _towns(scenario: str) -> list[str]:
-    towns_dir = REPO_ROOT / "scenarios" / _validated_id(scenario, label="scenario id") / "towns"
+    towns_dir = REPO_ROOT / "scenarios" / validated_id(scenario, label="scenario id") / "towns"
     return [p.stem for p in sorted(towns_dir.glob("*.json")) if not p.is_symlink()]
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", default="nj11-2026")
     ap.add_argument("--town")
     ap.add_argument("--all", action="store_true", help="every town of every scenario package")
     args = ap.parse_args()
+    packages = [args.scenario]
+    if args.all:
+        packages = [p.name for p in sorted((REPO_ROOT / "scenarios").iterdir()) if PACKAGE_ID_RE.fullmatch(p.name) and (p / "towns").is_dir()]
     try:
-        if args.all:
-            for pkg in sorted((REPO_ROOT / "scenarios").iterdir()):
-                if pkg.is_dir() and PACKAGE_ID_RE.fullmatch(pkg.name) and (pkg / "towns").is_dir():
-                    for town in _towns(pkg.name):
-                        render(town, scenario=pkg.name)
-        elif args.town:
-            render(args.town, scenario=args.scenario)
-        else:
-            for town in _towns(args.scenario):
-                render(town, scenario=args.scenario)
+        for scenario in packages:
+            for town in [args.town] if args.town and not args.all else _towns(scenario):
+                render(town, scenario=scenario)
     except ValueError as exc:
         ap.error(str(exc))
 

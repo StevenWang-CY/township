@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Seasonal palette remaps for the two tile sheets.
+"""The palette the towns are drawn in, by season.
 
-The town's foliage is a handful of exact colours: the canopy greens and the
-fruit of the rpg tree stamps (``TREE_LIGHT`` / ``TREE_DARK`` / ``TREE_SMALL``
-/ ``TREE_ROUND_SMALL`` / ``TREE_FRUIT_*``), the ``R.GRASS`` and
-``R.GRASS_LIGHT`` fills, and the modern sheet's ``GRASS_DARK``. Every
-colour is read out of the actual PNGs at those tiles (never typed in), so a
-season is an exact-colour lookup table that the frontend can apply to both
-sheets at runtime with no blending:
+Both tile sheets are repainted through an exact colour table before anything
+is drawn with them. The table has three parts:
 
-* spring — fruit reds go blossom pink / white, grass and canopies freshen
-  toward yellow-green;
-* summer — identity (the sheets as painted);
-* autumn — canopies go amber / rust / olive by tone, grass goes olive;
-* winter — canopies desaturate, grass lightens toward straw.
+* the older art (all of ``rpg-tileset`` and rows 0-29 of ``township-modern``)
+  goes through the grade of ``grade.py``, once, the same all year;
+* its lawns, canopies and fruit go to a set of explicit ramps per season:
+  the ``R.GRASS`` and ``R.GRASS_LIGHT`` fills, the modern sheet's
+  ``GRASS_DARK``, and the rpg tree stamps. Those source colours are read out
+  of the actual PNGs, never typed in;
+* the art kit (``kit/``, rows 30 and down) is painted in the colours it is
+  seen in, so it is *not* in the table and passes through untouched, except
+  for its leaves and petals, which ``kit/foliage.py`` lists per season. The
+  two sheets share no colour (``kit.palette`` sees to it), so neither half of
+  the table can reach the other's art.
+
+Through the year:
+
+* spring: tender yellow-greens, fruit reds go to blossom;
+* summer: deeper leaves, fruit on the bough;
+* autumn: canopies go amber and rust, lawns to straw and olive;
+* winter: canopies drain, lawns lie pale.
 
 ``season_for(date)`` maps a calendar date to a season (Mar-May spring,
 Jun-Aug summer, Sep-Nov autumn, Dec-Feb winter); ``apply_lut(image,
@@ -26,22 +34,23 @@ Run directly to print the table sizes:
 
 from __future__ import annotations
 
-import colorsys
 import datetime
 import hashlib
 import json
 import sys
+from array import array
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mapgen import kit as K  # noqa: E402
 from mapgen import moderntiles as M  # noqa: E402
 from mapgen import tiles as R  # noqa: E402
+from mapgen.grade import LCH, RGB, grade, lch_to_rgb, rgb_to_lch  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_JSON = REPO_ROOT / "frontend/src/game/seasons.json"
 
-RGB = tuple[int, int, int]
 SEASONS = ("spring", "summer", "autumn", "winter")
 #: Season per calendar month (index 0 = January).
 BY_MONTH: tuple[str, ...] = (
@@ -64,7 +73,6 @@ BY_MONTH: tuple[str, ...] = (
 #: trunk highlight is not mistaken for fruit).
 _TREE_STAMPS = (R.TREE_LIGHT, R.TREE_DARK, R.TREE_SMALL, R.TREE_ROUND_SMALL)
 _FRUIT_STAMPS = (R.TREE_FRUIT_A, R.TREE_FRUIT_B, R.TREE_FRUIT_C)
-STRAW = (222, 206, 150)
 
 
 # ---------------------------------------------------------------------------
@@ -109,7 +117,7 @@ def sample_sources() -> dict[str, list[RGB]]:
     ``canopy``, ``fruit``, ``grass``, ``grass_light`` and ``grass_dark``
     (each sorted by frequency, most common first)."""
     rpg = _sheet(REPO_ROOT / R.TILESET_IMAGE)
-    modern = _sheet(M.OUT_IMAGE)
+    modern = _sheet(M.page_image())
 
     def rpg_colours(stamps) -> Counter:
         counts: Counter = Counter()
@@ -138,83 +146,96 @@ def sample_sources() -> dict[str, list[RGB]]:
 
 
 # ---------------------------------------------------------------------------
-# colour transforms
+# foliage ramps
 # ---------------------------------------------------------------------------
 
+#: ``(lightness, chroma, hue)`` at the darkest and lightest tone of a family.
+Ramp = tuple[LCH, LCH]
 
-def _clamp(v: float) -> int:
-    return max(0, min(255, round(v)))
+#: Lawns and canopies, painted per season. Every family keeps its own light
+#: order, but the spread inside a lawn is narrower than the source art's: a
+#: calm ground is what lets people and doors read first.
+FOLIAGE: dict[str, dict[str, Ramp]] = {
+    "spring": {
+        "canopy": ((0.350, 0.034, 186), (0.760, 0.118, 114)),
+        "grass": ((0.716, 0.098, 127), (0.784, 0.108, 116)),
+        "grass_light": ((0.752, 0.105, 115), (0.830, 0.104, 104)),
+        "grass_dark": ((0.640, 0.088, 136), (0.710, 0.096, 128)),
+    },
+    "summer": {
+        "canopy": ((0.330, 0.036, 180), (0.715, 0.112, 122)),
+        "grass": ((0.686, 0.100, 131), (0.755, 0.108, 121)),
+        "grass_light": ((0.725, 0.102, 118), (0.800, 0.102, 108)),
+        "grass_dark": ((0.610, 0.090, 139), (0.680, 0.098, 132)),
+    },
+    "autumn": {
+        "canopy": ((0.320, 0.040, 40), (0.745, 0.122, 74)),
+        "grass": ((0.672, 0.078, 112), (0.742, 0.086, 101)),
+        "grass_light": ((0.710, 0.084, 99), (0.785, 0.086, 91)),
+        "grass_dark": ((0.600, 0.070, 118), (0.668, 0.078, 108)),
+    },
+    "winter": {
+        "canopy": ((0.350, 0.022, 190), (0.700, 0.040, 118)),
+        "grass": ((0.728, 0.040, 104), (0.800, 0.045, 96)),
+        "grass_light": ((0.765, 0.045, 96), (0.845, 0.045, 90)),
+        "grass_dark": ((0.655, 0.036, 110), (0.725, 0.040, 102)),
+    },
+}
+
+#: Fruit trees: blossom in spring, fruit through summer and autumn, bare
+#: berries in winter. ``(shade, light)``.
+FRUIT: dict[str, tuple[LCH, LCH]] = {
+    "spring": ((0.755, 0.075, 8), (0.900, 0.034, 20)),
+    "summer": ((0.560, 0.110, 36), (0.700, 0.100, 60)),
+    "autumn": ((0.500, 0.120, 32), (0.650, 0.120, 52)),
+    "winter": ((0.480, 0.040, 40), (0.620, 0.045, 62)),
+}
 
 
-def _hsv(c: RGB) -> tuple[float, float, float]:
-    return colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+def _along(lo: LCH, hi: LCH, t: float) -> LCH:
+    """Ease along a ramp; the hue takes the short way round."""
+    turn = (hi[2] - lo[2] + 180) % 360 - 180
+    return lo[0] + (hi[0] - lo[0]) * t, lo[1] + (hi[1] - lo[1]) * t, lo[2] + turn * t
 
 
-def _rgb(h: float, s: float, v: float) -> RGB:
-    r, g, b = colorsys.hsv_to_rgb(h % 1.0, max(0.0, min(1.0, s)), max(0.0, min(1.0, v)))
-    return (_clamp(r * 255), _clamp(g * 255), _clamp(b * 255))
-
-
-def _shift(c: RGB, hue: float = 0.0, sat: float = 1.0, val: float = 1.0) -> RGB:
-    """Rotate hue by ``hue`` turns and scale saturation / value."""
-    h, s, v = _hsv(c)
-    return _rgb(h + hue, s * sat, v * val)
-
-
-def _mix(c: RGB, target: RGB, t: float) -> RGB:
-    return tuple(_clamp(a + (b - a) * t) for a, b in zip(c, target, strict=True))
-
-
-def _autumn_canopy(c: RGB) -> RGB:
-    """Amber for the light tones, rust for the mids, dark olive-brown for the
-    shade: the hue slides from ~21 to ~30 degrees with the tone's value."""
-    _, s, v = _hsv(c)
-    return _rgb(0.04 + 0.06 * v, min(1.0, s * 1.15 + 0.15), v)
-
-
-def _autumn_grass(c: RGB) -> RGB:
-    _, s, v = _hsv(c)
-    return _rgb(0.19, s * 0.8, v * 0.82)
-
-
-_SPRING_BLOSSOM = ((250, 214, 224), (232, 150, 178))
+def _paint(family: list[RGB], ramp: Ramp) -> list[tuple[RGB, RGB]]:
+    """Place each colour of a family on ``ramp`` by its own lightness."""
+    tones = {c: rgb_to_lch(c)[0] for c in family}
+    lo, hi = min(tones.values()), max(tones.values())
+    span = (hi - lo) or 1.0
+    return [(c, lch_to_rgb(_along(*ramp, (tone - lo) / span))) for c, tone in tones.items()]
 
 
 def _build_luts(sources: dict[str, list[RGB]]) -> dict[str, list[tuple[RGB, RGB]]]:
-    canopy, fruit = sources["canopy"], sources["fruit"]
-    grasses = sources["grass"] + sources["grass_light"] + sources["grass_dark"]
-    keys = canopy + fruit + grasses
-    spring: list[tuple[RGB, RGB]] = []
-    for c in canopy:
-        spring.append((c, _shift(c, hue=-0.033, sat=1.05, val=1.12)))
-    # lightest fruit tone -> palest blossom, its shade -> the deeper pink
-    for i, c in enumerate(sorted(fruit, key=lambda c: -_hsv(c)[2])):
-        spring.append((c, _SPRING_BLOSSOM[min(i, len(_SPRING_BLOSSOM) - 1)]))
-    for c in grasses:
-        spring.append((c, _shift(c, hue=-0.022, sat=1.05, val=1.08)))
-    autumn = (
-        [(c, _autumn_canopy(c)) for c in canopy]
-        + [(c, c) for c in fruit]
-        + [(c, _autumn_grass(c)) for c in grasses]
-    )
-    winter = (
-        [(c, _shift(c, sat=0.35, val=0.95)) for c in canopy]
-        + [(c, _shift(c, sat=0.4, val=1.0)) for c in fruit]
-        + [(c, _mix(c, STRAW, 0.55)) for c in sources["grass"] + sources["grass_light"]]
-        + [(c, _mix(c, STRAW, 0.45)) for c in sources["grass_dark"]]
-    )
-    return {
-        "spring": spring,
-        "summer": [(c, c) for c in keys],
-        "autumn": autumn,
-        "winter": winter,
-    }
+    """Per season, every foliage colour and where it goes. The older lawns
+    and trees come first, then the kit's leaves, petals and fruit."""
+    out: dict[str, list[tuple[RGB, RGB]]] = {}
+    for season in SEASONS:
+        pairs: dict[RGB, RGB] = {}
+        for family, ramp in FOLIAGE[season].items():
+            for src, dst in _paint(sources[family], ramp):
+                pairs.setdefault(src, dst)
+        for src, dst in _paint(sources["fruit"], FRUIT[season]):
+            pairs.setdefault(src, dst)
+        for src, dst in K.foliage.table(season):
+            if src in pairs:
+                raise ValueError(f"{src} is a leaf in the kit and in the older sheets")
+            pairs[src] = dst
+        out[season] = list(pairs.items())
+    return out
 
 
 SOURCES: dict[str, list[RGB]] = sample_sources()
-#: season -> [(from_rgb, to_rgb), ...]; every ``from`` is a colour that
-#: occurs in one of the two sheets. Summer is the identity.
-LUTS: dict[str, list[tuple[RGB, RGB]]] = _build_luts(SOURCES)
+#: season -> [(from_rgb, to_rgb), ...] for lawns, canopies and fruit.
+FOLIAGE_LUTS: dict[str, list[tuple[RGB, RGB]]] = _build_luts(SOURCES)
+_FOLIAGE_KEYS = {src for src, _ in FOLIAGE_LUTS["summer"]}
+#: The grade of the older art, the same all year (``grade.py``).
+GRADE: list[tuple[RGB, RGB]] = [
+    (c, grade(c)) for c in sorted(M.first_colours()) if c not in _FOLIAGE_KEYS
+]
+#: season -> the complete table. A colour that is not in it is a colour of
+#: the kit, already final.
+LUTS: dict[str, list[tuple[RGB, RGB]]] = {s: GRADE + FOLIAGE_LUTS[s] for s in SEASONS}
 
 
 # ---------------------------------------------------------------------------
@@ -235,47 +256,54 @@ def apply_lut(image, season: str):
     """Exact-colour remap of a PIL image for ``season``. Results are cached
     on the image's pixels, so repeated calls for the same sheet are free;
     the cached image is returned as-is (copy it before mutating)."""
+    from PIL import Image
+
     if season not in LUTS:
         raise ValueError(f"unknown season {season!r}; expected one of {SEASONS}")
-    table = {src: dst for src, dst in LUTS[season] if src != dst}
-    src_img = image if image.mode == "RGBA" else image.convert("RGBA")
-    if not table:
-        return src_img
-    key = (season, src_img.size, hashlib.sha1(src_img.tobytes()).hexdigest())
-    if key in _REMAP_CACHE:
-        return _REMAP_CACHE[key]
-    out = src_img.copy()
-    src_px, out_px = src_img.load(), out.load()
-    w, h = out.size
-    for y in range(h):
-        for x in range(w):
-            r, g, b, a = src_px[x, y]
-            if a:
-                dst = table.get((r, g, b))
-                if dst is not None:
-                    out_px[x, y] = (*dst, a)
-    _REMAP_CACHE[key] = out
-    return out
+    raw = (image if image.mode == "RGBA" else image.convert("RGBA")).tobytes()
+    key = (season, image.size, hashlib.sha1(raw).hexdigest())
+    if key not in _REMAP_CACHE:
+        # A sheet has millions of pixels and a few hundred colours: work out
+        # each colour once, then swap whole pixels.
+        table = dict(LUTS[season])
+        pixels = array("I", raw)
+        swap: dict[int, int] = {}
+        for word in set(pixels):
+            r, g, b, a = word.to_bytes(4, sys.byteorder)
+            dst = table.get((r, g, b)) if a else None
+            swap[word] = int.from_bytes(bytes((*dst, a)), sys.byteorder) if dst else word
+        shown = array("I", map(swap.__getitem__, pixels))
+        _REMAP_CACHE[key] = Image.frombytes("RGBA", image.size, shown.tobytes())
+    return _REMAP_CACHE[key]
+
+
+def hex_of(c: RGB) -> str:
+    return f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
 
 
 def payload() -> dict:
-    """The ``seasons.json`` document: per-season ``[[from, to], ...]`` pairs
-    as ``[r, g, b]`` triples and the month -> season table."""
+    """The ``seasons.json`` document: the year-round ``grade`` and, per
+    season, the foliage pairs, all as ``["#from", "#to"]``, plus the
+    month -> season table."""
+
+    def pairs(table: list[tuple[RGB, RGB]]) -> list[list[str]]:
+        return [[hex_of(src), hex_of(dst)] for src, dst in table]
+
     return {
         "_generated": "scripts/mapgen/export_window_gids.py — do not edit",
-        "seasons": {name: [[list(src), list(dst)] for src, dst in LUTS[name]] for name in SEASONS},
+        "grade": pairs(GRADE),
+        "seasons": {name: pairs(FOLIAGE_LUTS[name]) for name in SEASONS},
         "byMonth": list(BY_MONTH),
     }
 
 
 def write_json(path: Path = OUT_JSON) -> Path:
-    path.write_text(json.dumps(payload(), indent=2, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(payload(), separators=(",", ":"), ensure_ascii=False) + "\n")
     return path
 
 
 if __name__ == "__main__":
     for name in SEASONS:
-        changed = sum(1 for a, b in LUTS[name] if a != b)
-        print(f"{name}: {len(LUTS[name])} entries ({changed} change colour)")
+        print(f"{name}: {len(LUTS[name])} entries ({len(FOLIAGE_LUTS[name])} foliage)")
     for fam, cols in SOURCES.items():
         print(f"  {fam}: {cols}")
