@@ -434,6 +434,16 @@ p.you-here { font: var(--type-text); }
   .page-body { padding: 14px 18px 40px; }
 }
 
+/* On its side: the name, the hour and what is left of the campaign on one line,
+   which is all that shows until the sheet is pulled up. */
+@media (width < 768px) and (height < 500px) and (orientation: landscape) {
+  .mast { align-items: baseline; column-gap: 16px; }
+  .mast-name, .mast-name[data-long] { flex: none; margin: 0; font: var(--type-title); }
+  .mast-when { flex: 1 0 auto; }
+  /* It stands on the line by its words, not by its little sun. */
+  .mast-when > .num { align-self: baseline; }
+}
+
 /* On a phone under 360 px wide, what is left of the campaign always takes a line
    of its own: the tabs begin where the sheet that only peeks comes to an end. */
 @container mast (width < 324px) {

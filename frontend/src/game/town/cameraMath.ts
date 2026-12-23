@@ -130,6 +130,20 @@ export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - M
 /** This far to travel, in world px, is worth one person's weight less. */
 const FAR = 40;
 
+/** Two lines of speech, whose they are, the tail, and the air over them: CSS px. */
+const WORDS = 116;
+/** From a face up to the crown, and down past the feet: world px. */
+const CROWN = 9;
+const FEET = 30;
+
+/** Half of a big picture has room for words over a face in the middle of it. Of
+ *  a low one, a phone on its side, half is not enough: this much lower the face
+ *  has to be, in world px, and never so low that the feet are gone. */
+export function headroom(height: number, zoom: number): number {
+  const half = height / 2;
+  return Math.max(0, Math.min(WORDS + CROWN * zoom - half, half - FEET * zoom)) / zoom;
+}
+
 /** The middle of the best company a view of this size could have, not too far
  *  from where it is looking already. */
 export function gathering(people: ReadonlyArray<Pt & { weight: number }>, room: Box, from?: Pt): Pt | null {

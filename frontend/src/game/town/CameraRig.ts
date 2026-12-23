@@ -13,7 +13,7 @@ import { RENDER_DPR } from "../config";
 import { WORLD_H, WORLD_W } from "../NavGrid";
 import { reducedMotion } from "../../lib/motion";
 import {
-  Spring, clampView, clearArea, coverZoom, crispZoom, easeInOut, glide, wideZoom, type Insets, type Pt, type View,
+  Spring, clampView, clearArea, coverZoom, crispZoom, easeInOut, glide, headroom, wideZoom, type Insets, type Pt, type View,
 } from "./cameraMath";
 
 export type CameraMode = "story" | "player" | "free" | "still";
@@ -137,6 +137,9 @@ export class CameraRig {
   get view(): View { return { x: this.sx.value, y: this.sy.value, zoom: Math.exp(this.sz.value) }; }
   get isWide(): boolean { return this.wide; }
   get moving(): boolean { return Boolean(this.path || this.cutting); }
+
+  /** How far over their faces to aim, so that what they say fits in above. */
+  headroom(zoom: number): number { return headroom(this.clear().height / RENDER_DPR, zoom); }
 
   /** CSS pixels per texel for a shot size that suits this screen. */
   size(shot: "place" | "group" | "two" | "close"): number {
