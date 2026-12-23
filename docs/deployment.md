@@ -8,7 +8,7 @@ credentials only when you want real LLM deliberation.
 ## Local development
 
 ```bash
-make install   # pip install -e ".[dev]" + reproducible frontend npm ci
+make install   # the backend with uv (pip without it) + frontend npm ci
 make dev       # backend on :8001 + Vite on :5173; Ctrl-C stops both
 ```
 
@@ -18,10 +18,11 @@ Open http://localhost:5173. The Vite dev server proxies `/api` to
 
 One side at a time: `make dev-backend` (uvicorn with auto-reload; use
 `PORT=9000 make dev-backend` to move it) or `make dev-frontend`. The zero-key path is `make demo`
-(mock provider; serves `frontend/dist` at `/` if you've run `make build`), then
-`make sim` to kick off a run — `TOWN=dover make sim` for a single town.
+(it builds the interface and serves it at `/` with the mock provider), then
+`make sim` to start a run — `TOWN=dover make sim` for a single town.
 
-There's also a console script, installed by `make install`:
+`make install` also installs a console script. With `uv` it is in `.venv`, so
+activate that environment or write `uv run township`:
 
 ```bash
 township serve --port 8001 --provider mock   # same server, CLI flags for SCENARIO/LLM_PROVIDER
@@ -42,40 +43,51 @@ root `.env`, without overriding variables already exported by your shell.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_PROVIDER` | auto-detect | Force a provider: `bedrock`, `anthropic`, `openai`, `openrouter`, `ollama`, `lmstudio`, `mock`. Unset, the factory picks from whichever key is present and falls back to mock — loudly |
+| `LLM_PROVIDER` | auto-detect | Force a provider: `bedrock`, `anthropic`, `claude-cli`, `openai`, `openrouter`, `ollama`, `lmstudio`, `mock`. Unset, the factory picks from whichever key is present, then an installed `claude` CLI, and falls back to mock — loudly |
+| `TOWNSHIP_NO_CLI_AUTODETECT` | unset | `1` keeps auto-detection from using an installed `claude` CLI, and with it your Claude subscription |
 | `SCENARIO` | `nj11-2026` | Which scenario package under `scenarios/` to load (`millbrook-budget` also ships) |
 | `AWS_BEARER_TOKEN_BEDROCK` | — | Bedrock API key (bearer-token auth); the standard AWS credential chain (SigV4) is the fallback |
 | `AWS_REGION` | `us-east-2` | Region hosting the Bedrock cross-region inference profile |
 | `BEDROCK_MODEL_ID` | `us.anthropic.claude-sonnet-4-5-20250929-v1:0` | Bedrock model override |
 | `BEDROCK_CACHE_SYSTEM` | `0` | Experimental whole-system-block prompt caching; `1` enables after you verify cache reads for your workload |
 | `ANTHROPIC_CACHE_SYSTEM` | `0` | Direct-Anthropic equivalent of `BEDROCK_CACHE_SYSTEM` |
-| `LLM_MAX_CONCURRENT` | `10` | Maximum provider calls in flight |
+| `LLM_MAX_CONCURRENT` | `10`, or `4` for `claude-cli` | Maximum provider calls in flight |
 | `CLAUDE_CLI_MODEL` | `claude-sonnet-5` | Model id the `claude-cli` provider passes to the Claude Code CLI (use a full id; the `sonnet` alias resolves differently across CLI builds) |
-| `TOWNSHIP_BEAT_PAUSE_S` | `6` on the API server, `0` for the CLI and tests | Seconds between campaign beats at 1× (divided by the transport speed) so a live viewer can follow a mock run; long real runs are paced by the model anyway |
-| `LLM_BUDGET_USD` | unset | Stop a paid campaign cleanly when the next beat would exceed this spend (`--budget` on the CLI); the mock and `claude-cli` are free and never stop |
+| `TOWNSHIP_BEAT_PAUSE_S` | `6` on the API server, `0` for the CLI and tests | The least a beat lasts at 1×, in seconds. A live beat lasts long enough to hear its longest conversation, so a town that is talking takes longer than this; the transport's speed divides both. `0` turns pacing off |
+| `LLM_BUDGET_USD` | unset | Stop a paid run cleanly before the beat that would pass this spend, be it the first (`--budget` on the CLI, `budget_usd` in the start request). The mock, `claude-cli`, `ollama` and `lmstudio` bill nothing per call and never stop for it |
 | `TOWNSHIP_SCENARIOS_DIR` | `./scenarios` before the bundled packages | Optional scenario search and authoring root; relative paths resolve from the launch directory |
 | `BEDROCK_MAX_RETRIES` | `2` | SDK retry budget for Bedrock throttling |
 | `ELEVENLABS_API_KEY` | — | Server-side TTS proxy for `POST /api/tts`; absent → 503 `tts_unavailable` |
 | `OPENAI_API_KEY` | — | Whisper speech-to-text for `POST /api/transcribe`; also auto-selects the `openai` chat provider if it's the only key set |
-| `ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:4173,http://localhost:3000` | Comma-separated HTTP CORS and browser WebSocket Origin allow-list |
-| `ALLOWED_HOSTS` | `localhost,127.0.0.1` (`testserver` in the test runtime) | Comma-separated trusted HTTP/WebSocket hostnames; add the deployment hostname without a scheme or port |
+| `ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:4173,http://localhost:3000` | Comma-separated HTTP CORS and browser WebSocket Origin allow-list. A page served from your own machine is always allowed, on any port |
+| `ALLOWED_HOSTS` | empty | Comma-separated hostnames the server answers to over HTTP and WebSocket, without a scheme or port. `localhost` and `127.0.0.1` always work |
 | `TOWNSHIP_RUNS_DIR` / `TOWNSHIP_STATE_DIR` / `TOWNSHIP_CACHE_PATH` | Repository-local paths | Override completed-run, mutable-state, and latest replay-cache locations |
 
 ### Provider matrix
 
 Auto-detection order when `LLM_PROVIDER` is unset: `ANTHROPIC_API_KEY` → anthropic,
 `AWS_BEARER_TOKEN_BEDROCK` → bedrock, `OPENAI_API_KEY` → openai,
-`OPENROUTER_API_KEY` → openrouter, else **mock** (with a loud log warning).
+`OPENROUTER_API_KEY` → openrouter, then a `claude` CLI on the PATH → claude-cli (your
+Claude subscription; `TOWNSHIP_NO_CLI_AUTODETECT=1` skips this step), else **mock**
+(with a loud log warning).
 
 | `LLM_PROVIDER` | Credentials | Model env (default) | Extra knobs |
 |---|---|---|---|
 | `bedrock` | `AWS_BEARER_TOKEN_BEDROCK` or AWS credential chain | `BEDROCK_MODEL_ID` (Claude Sonnet 4.5) | `AWS_REGION`, `BEDROCK_CACHE_SYSTEM`, `BEDROCK_MAX_RETRIES` |
 | `anthropic` | `ANTHROPIC_API_KEY` | `ANTHROPIC_MODEL` (`claude-sonnet-4-5`) | `ANTHROPIC_CACHE_SYSTEM` |
+| `claude-cli` | a signed-in `claude` CLI (your Claude subscription) | `CLAUDE_CLI_MODEL` (`claude-sonnet-5`) | `CLAUDE_CLI_BIN` if `claude` is not on the PATH; `CLAUDE_CLI_FALLBACK_MODEL`; at a usage limit it waits `CLAUDE_CLI_LIMIT_PAUSE_S` (`300`) and tries again, `CLAUDE_CLI_LIMIT_RETRIES` (`6`) times |
 | `openai` | `OPENAI_API_KEY` | `OPENAI_MODEL` (`gpt-4.1-mini`) | `OPENAI_BASE_URL` for any OpenAI-compatible host |
 | `openrouter` | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` (`anthropic/claude-sonnet-4.5`) | `OPENROUTER_BASE_URL` |
 | `ollama` | none | `OLLAMA_MODEL` (`llama3.1`) | `OLLAMA_BASE_URL` (`http://localhost:11434/v1`) |
 | `lmstudio` | none | `LMSTUDIO_MODEL` (`local-model`) | `LMSTUDIO_BASE_URL` (`http://localhost:1234/v1`) |
 | `mock` | none | — | `MOCK_DELAY_S` per-call pacing (default `0.05`; `0` for headless speed) |
+
+`claude-cli` needs the CLI and its sign-in on the same machine. It runs on your Claude
+subscription alone: no API key is passed to it, even when one is set, and none of your
+own settings, hooks or `CLAUDE.md` files are read. If the CLI is signed out the run
+stops at once with `stopped_reason: "signed_out"`, and goes on from there once you have
+signed in again. The Docker image has neither the CLI nor a sign-in, so use this one
+from a source checkout or a wheel install.
 
 OpenAI, OpenRouter, Ollama, and LM Studio share the optional Python `openai` client.
 It is included by the source development install and Docker image. A plain wheel
@@ -115,8 +127,8 @@ docker run -p 127.0.0.1:8000:8000 \
   -e AWS_BEARER_TOKEN_BEDROCK=... -e AWS_REGION=us-east-2 township
 ```
 
-**What's baked in:** the backend application (including every documented provider
-adapter), the built frontend, and all packages under `scenarios/`; tests and local
+**What's baked in:** the backend application (with every provider but `claude-cli`),
+the built frontend, and all packages under `scenarios/`; tests and local
 state are deliberately excluded. Python dependencies are installed from the
 hash-verified `backend/requirements.txt` export of `uv.lock`; uvicorn imports the
 copied application source directly. The runtime uses an unprivileged user, exposes
@@ -190,22 +202,25 @@ make demo-preview   # serve it locally
 ```
 
 `demo:build` first runs `frontend/scripts/stage-demo.mjs`, which stages every
-`scenarios/<id>/demo/simulation_cache.json` (plus a `GET /api/scenario`-shaped
-bootstrap payload per scenario and a `manifest.json`) into `frontend/public/demo/`,
-then builds with `VITE_DEMO_MODE=1`. In demo mode the WebSocket provider is swapped
-for the recorded event feed and backend-only affordances (chat, mic, TTS, God's
-View injection) become pointers at the local install; `?scenario=<id>` switches
-between staged scenarios at runtime. `.github/workflows/pages.yml` deploys
-`frontend/dist-demo` to GitHub Pages on every push to `main`.
+recording under `scenarios/<id>/demo/`, whole and a day at a time, with its
+[story](scenario-format.md#the-story-demostory-demonotesjson-optional) for each town
+(plus a `GET /api/scenario`-shaped bootstrap payload per scenario and a
+`manifest.json`) into `frontend/public/demo/`, then builds with `VITE_DEMO_MODE=1`.
+In demo mode the WebSocket provider is swapped for the recorded event feed, and
+whatever needs a backend (talking with a resident, the microphone, reading aloud,
+putting a development to the town on the What if page) becomes a pointer at the local
+install; `?scenario=<id>` and `?feed=<id>` switch between staged recordings at runtime.
+`.github/workflows/pages.yml` deploys `frontend/dist-demo` to GitHub Pages on every
+push to `main`.
 
 Staging requires the current `schema_version` and `privacy_version` and a valid event
 array. It fails the build on an unversioned cache rather than guessing whether prose
 from a pre-private-boundary run is safe to publish; regenerate legacy demos with
-`scripts/generate_demo_cache.py`.
+`scripts/generate_demo_cache.py`, or `make demo-cache` for a campaign.
 
-For a zero-key walkthrough with the live backend features intact, use
-`make build && make demo` instead: the mock-provider server plus
-`POST /api/simulation/replay` on any machine.
+For a zero-key walkthrough with the live backend features intact, use `make demo`
+instead. The strip along the foot of every page starts a day or a campaign there and
+stops it again, and the Ledger plays the last one back.
 
 ## Reverse proxy
 
@@ -216,6 +231,7 @@ dies while REST keeps working. nginx example:
 ```nginx
 location /ws {
     proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
@@ -223,23 +239,30 @@ location /ws {
 }
 location / {
     proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
 }
 ```
 
 Also set both `ALLOWED_ORIGINS` and `ALLOWED_HOSTS` for the public URL (for example,
 `ALLOWED_ORIGINS=https://township.example.org` and
-`ALLOWED_HOSTS=township.example.org`). The default lists allow only local
-development. Origin and Host checks prevent browser CSRF and DNS rebinding; they are
-not user authentication. If the instance is reachable beyond your machine, put your
+`ALLOWED_HOSTS=township.example.org`). Left alone, both allow only your own computer.
+Origin and Host checks prevent browser CSRF and DNS rebinding; they are not user
+authentication. If the instance is reachable beyond your machine, put your
 proxy's auth (basic auth, OAuth proxy, VPN) in front of it, or anyone who can reach
 the API directly can start simulations and spend its provider budget.
 
 ## Cost guardrails
 
 - **Concurrency cap.** Every provider wraps its calls in an
-  `asyncio.Semaphore(max_concurrent)`; the app reads `LLM_MAX_CONCURRENT` and
-  defaults to 10 (`backend/main.py`), so no matter how many towns run in
-  parallel, at most the configured number of LLM calls are in flight.
+  `asyncio.Semaphore(max_concurrent)`. The factory reads `LLM_MAX_CONCURRENT`
+  (`backend/providers/factory.py`; 10 when it is blank, 4 for `claude-cli`), so no
+  matter how many towns run in parallel, at most that many LLM calls are in flight.
+- **Spending cap.** `LLM_BUDGET_USD`, or `--budget` and `budget_usd` for one run,
+  stops a paid run cleanly before the beat that would pass it, be it the first. What
+  was played is kept, and a campaign can be resumed from that very hour, with a cap of
+  its own. Compose does not pass the variable through:
+  add it to `docker-compose.yml` before you use a paid provider there. Before a paid
+  campaign `township run` also prints an estimate and asks.
 - **Live usage accounting.** Every provider tracks tokens and dollars via a shared
   `UsageTracker` priced from the `MODEL_COSTS` catalog in
   `backend/providers/base.py`. The running report — total tokens, cache hits, cost,
@@ -253,10 +276,11 @@ the API directly can start simulations and spend its provider budget.
 
 - **Prompt caching is opt-in.** `BEDROCK_CACHE_SYSTEM=1` or
   `ANTHROPIC_CACHE_SYSTEM=1` marks the complete system block as ephemeral. Township
-  includes changing memories, stance, and round goals in that block, so the default
+  includes changing memories, stance, and goals in that block, so the default
   is `0`: whole-block caching can create writes without later reads. Enable it only
   after a representative run shows useful `total_cache_read_tokens`; provider
   behavior and economics vary.
 - **Replay is free.** Demos should replay cached runs (`POST /api/simulation/replay`,
   `township replay`) — zero LLM calls, identical event stream. Save the live calls
-  for chat and God's View, which are the genuinely interactive parts.
+  for chatting with a resident and for the What if page, which are the genuinely
+  interactive parts.

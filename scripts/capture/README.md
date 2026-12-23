@@ -1,29 +1,33 @@
 # Product-media capture
 
-`capture.mjs` drives Township's recorded demo with Playwright and writes the
-launch media under `docs/media/`. It uses fixed-seed `?capture=1` TownScene
-controls, the product's ephemeral demo guest, and committed replay caches; it
-does not call an LLM or read credentials. The same command also crops the README
-resident strip from the exact front-facing frames used by the game. Browser
-animation timing can change individual pixels between runs, so generated images
-still require review.
-
-From the repository root:
+Every picture under `docs/media/` is a photograph of the product. `capture.mjs`
+serves the built demo, plays the recordings and takes them; it calls no model
+and reads no credential.
 
 ```bash
-make capture-setup   # once: install Playwright's Chromium
-make capture-media   # build demo, capture surfaces, assemble docs/media/hero.gif
+make capture-setup                              # once: Playwright's Chromium
+make capture-media                              # build the demo, take everything
+node scripts/capture/capture.mjs film towns     # or only some of it
 ```
 
-The capture fails on missing residents, console/page errors, failed requests,
-HTTP errors, an incorrect final dashboard, or a README GIF over 8 MiB. Review
-every generated image before committing it—this is a visual QA tool, not a
-substitute for visual judgment. Set `TOWNSHIP_KEEP_FRAMES=1` to keep the raw
-hero frames for frame-by-frame review.
+| Part | What it takes |
+|------|---------------|
+| `film` | `hero.webp`: the replay of Dover directing itself, frame by frame on a clock the script controls, so its timing does not depend on the machine (`film.mjs`, `make_film.py`) |
+| `pages` | The product's pages, reached through steps of Dover's story, and the two atlases |
+| `towns` | Each town whole, one pixel to a pixel, by day and by night |
+| `phone` | The map and a town at 390×844 |
+| `cover` | The cover, and the 1280×640 card a link unfolds into (`scripts/brand/cover.mjs`: painted, not photographed) |
+| `faces` | The README's residents, painted by the game's own painter (`residents.mjs`) |
 
-`live-shots.mjs` covers the surfaces a static demo cannot: resident chat, a
-God's View injection (before/after), the dashboard mid-run, and the recap card.
-It needs the zero-key live stack running first — `LLM_PROVIDER=mock uvicorn
-backend.main:app --port 8001` plus `npx vite --port 5273` in `frontend/` — and
-writes to `docs/media/live/`. `TOWNSHIP_LIVE_ONLY=chat|dashboard|gods` reshoots
-a single surface.
+Moments are found by what they are (a step of the story, a tab, a click), so a
+new recording needs at most new scene titles in `film.mjs` and `capture.mjs`.
+A page error, a console error or a failed request fails the run. Look at every
+picture before committing it: this makes a regression easy to see, not
+automatically beautiful. `TOWNSHIP_CAPTURE_OUT=<dir>` writes somewhere else
+first.
+
+`live.mjs` covers what a recording cannot show: moving in, walking up to
+somebody and talking, a question put to every resident at once, and a campaign
+while it is being lived. The residents are played by the deterministic mock, so
+it needs no key and costs nothing. The top of the file says how to start the
+server for it. It writes to `docs/media/live/`.
