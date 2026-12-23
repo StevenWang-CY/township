@@ -35,9 +35,9 @@
   },
   "dependencies": {
     "phaser": "^3.90.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
@@ -45,9 +45,9 @@
     "@playwright/test": "^1.61.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.2",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.0.5",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -55,8 +55,8 @@
     "playwright": "^1.61.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.1",
-    "vite": "^8.1.5",
-    "vitest": "^4.1.11"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.1.7",
+    "vitest": "^4.1.12"
   }
 }
