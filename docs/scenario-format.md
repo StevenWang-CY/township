@@ -363,7 +363,7 @@ older packages carry, is accepted and ignored.
 
 ## Option JSON (`options/<option-id>.json`)
 
-What residents are told about an option, and what they argue with. Every key is optional. The first six go into the seed briefing (`Scenario.build_full_context()`); the engine works with the other three. `summary` (or else `background`), `positions` and `fraud_conviction` also go, cut down to a paragraph, into every prompt after that (`Scenario.what_is_known()`). Keep them short, and complete about real people: what a model does not find there, it makes up.
+What residents are told about an option, and what they argue with. Every key is optional. The first seven go into the seed briefing (`Scenario.build_full_context()`); the engine works with the other three. `summary` (or else `background`), `positions`, `facts` and `fraud_conviction` also go, cut down to a paragraph, into every prompt after that (`Scenario.what_is_known()`). Keep them short, and complete about real people: what a model does not find there, it makes up.
 
 | Key | Used as |
 |---|---|
@@ -371,6 +371,7 @@ What residents are told about an option, and what they argue with. Every key is 
 | `party` | Header suffix `(...)` — falls back to the manifest's `group` |
 | `background` or `summary` | "Background:" paragraph |
 | `positions` | List of `{issue, stance}` bullets — the core of what residents learn |
+| `facts` | Whatever else is on record, a sentence each, including what was looked for and not found. Nothing from after the day the scenario is set in. It has no argument of its own; it is there so that a resident who is asked about it does not make something up |
 | `endorsements` | Comma-joined "Endorsements:" line |
 | `fraud_conviction` | `{description}` rendered as a `NOTE:` line (NJ-11's Bond carries one) |
 | `tradeoffs` | What the option costs, honestly. Reasons against it, when no `arguments` are authored |

@@ -535,6 +535,9 @@ class OptionDataSpec(BaseModel):
     summary: str | None = None
     party: str | None = None
     positions: list[OptionPositionSpec] = Field(default_factory=list)
+    # Whatever else is on record, a sentence each, and what was looked for and not
+    # found. No argument of its own: something a resident may be asked about.
+    facts: list[str] = Field(default_factory=list)
     endorsements: list[str] = Field(default_factory=list)
     fraud_conviction: OptionNarrativeNoteSpec | None = None
     # ── Model II: issue id → where this option stands (-1 against .. 1 for) ──
@@ -1140,7 +1143,8 @@ class Scenario:
                 f"{p.get('issue', '?')}: {p.get('stance', '?').rstrip('.')}"
                 for p in data.get("positions", [])
             )
-            facts = [f"{fact.strip().rstrip('.')}." for fact in (about, note, stands) if fact]
+            known = [about, note, stands, *data.get("facts", [])]
+            facts = [f"{fact.strip().rstrip('.')}." for fact in known if fact]
             rows.append(f"- {name}{f' ({group})' if group else ''}. {' '.join(facts)}")
         return "\n".join(rows)
 
@@ -1179,6 +1183,7 @@ class Scenario:
 
             for pos in data.get("positions", []):
                 parts.append(f"- {pos.get('issue', '?')}: {pos.get('stance', '?')}")
+            parts.extend(f"- {fact}" for fact in data.get("facts", []))
 
             endorsements = data.get("endorsements", [])
             if endorsements:

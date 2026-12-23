@@ -293,6 +293,7 @@ class TalkStage:
             speaker,
             live.people,
             moment=prompts.when(live.spec),
+            to_go=prompts.days_to_go(self.ctx.scenario, live.spec),
             place=live.meeting.place,
             why=self._why(live),
             so_far=[f"{self.words.called(t.by)}: {text}" for t, text in live.spoken if text],

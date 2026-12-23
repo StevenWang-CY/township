@@ -103,6 +103,7 @@ def test_what_people_remember_and_are_told_says_where(scenario):
             one,
             [one, two],
             moment="Tuesday",
+            to_go="The vote is tomorrow.",
             place=name,
             why="",
             so_far=[],
@@ -111,7 +112,8 @@ def test_what_people_remember_and_are_told_says_where(scenario):
             away="",
             goal="",
         )
-        assert message.startswith(f"Tuesday. You are {place_phrase(name)}.")
+        here = f"Tuesday. The vote is tomorrow. You are {place_phrase(name)}."
+        assert message.startswith(here)
 
 
 @pytest.fixture(scope="module")

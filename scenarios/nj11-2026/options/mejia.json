@@ -46,6 +46,13 @@
       "stance": "Called Hathaway a 'rubber stamp for Trump'"
     }
   ],
+  "facts": [
+    "Would protect reproductive freedom.",
+    "Backs the Homes for All Act, to build 8.5 million units of public housing over ten years, and would ban hedge funds and private equity from buying homes.",
+    "Would cap what a family pays for child care at $10 a day.",
+    "Backs Elizabeth Warren's tax on fortunes over $50 million.",
+    "Says antisemitism is real, and has pledged to fight it in Congress."
+  ],
   "endorsements": [
     "Bernie Sanders",
     "Elizabeth Warren",
@@ -70,7 +77,8 @@
   "sources": [
     "Wikipedia (en.wikipedia.org/wiki/Analilia_Mejia)",
     "Ballotpedia",
-    "analiliafornj.com/economy-for-everyone"
+    "analiliafornj.com/economy-for-everyone (as archived on April 1, 2026)",
+    "New Jersey Globe (newjerseyglobe.com/debate/mejia-hathaway-spar-over-trump-israel-in-nj-11-debate)"
   ],
   "alignment": {
     "healthcare": 1.0,
