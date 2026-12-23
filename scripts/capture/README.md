@@ -14,6 +14,7 @@ node scripts/capture/capture.mjs film towns     # or only some of it
 |------|---------------|
 | `film` | `hero.webp`: the replay of Dover directing itself, frame by frame on a clock the script controls, so its timing does not depend on the machine (`film.mjs`, `make_film.py`) |
 | `pages` | The product's pages, reached through steps of Dover's story, and the two atlases |
+| `details` | The README's close-ups: one thing each, near enough to read, at twice the density |
 | `towns` | Each town whole, one pixel to a pixel, by day and by night |
 | `phone` | The map and a town at 390×844 |
 | `cover` | The cover, and the 1280×640 card a link unfolds into (`scripts/brand/cover.mjs`: painted, not photographed) |
@@ -30,4 +31,5 @@ first.
 somebody and talking, a question put to every resident at once, and a campaign
 while it is being lived. The residents are played by the deterministic mock, so
 it needs no key and costs nothing. The top of the file says how to start the
-server for it. It writes to `docs/media/live/`.
+server for it. It writes to `docs/media/live/`, and its `details` part takes the
+two close-ups that need somebody to answer.

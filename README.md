@@ -49,38 +49,40 @@ API key.
   </a>
 </p>
 
+## What there is to do
+
 <table>
   <tr>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/02-talk.png" alt="Esperanza listens to Carlos on the platform at Dover station. A card over his head shows what he is saying, and the page beside the town has the whole of it under the title The number that kept Carlos awake."></a></td>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/03-turn.png" alt="Carlos stands under a station lamp in a ring that has just turned blue. The page says he went from undecided to Mejia, and gives two reasons: one after talking with Esperanza, one after talking with Keisha."></a></td>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/04-threads.png" alt="All of Dover at dusk. Dotted threads join the people who listened to each other that day, and the page puts them into words: Carlos and Miguel listened to Tom."></a></td>
+    <td width="50%"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/details/change-of-mind.png" width="100%" alt="Carlos went from undecided to Mejia, and the page gives his two reasons. After talking with Esperanza: $2,800 was more than she had to live on in a month, and it was what he would have to pay. After talking with Keisha: she was a home health aide watching the same number, so it was not only him."></a></td>
+    <td width="50%"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/details/resident.png" width="100%" alt="Carlos Restrepo at dusk, in his apron. He owns La Finca Restaurant. He is thinking that Tom comes in like clockwork, and that he is the kind of customer you build a place for."></a></td>
   </tr>
   <tr>
-    <td align="center"><strong>Somebody makes a point</strong><br><sub>People walk over to each other and say what is on record, at the place where it was said.</sub></td>
-    <td align="center"><strong>A mind changes</strong><br><sub>Every change names who caused it, where, and in which words. You can go back and hear them.</sub></td>
-    <td align="center"><strong>The day adds up</strong><br><sub>At the end of it, the threads show who took what from whom, all across town.</sub></td>
+    <td valign="top"><strong>Hear what changed a mind</strong><br>A recording plays as a story, scene by scene. When a mind changes, the page says what brought it about, and you can go back and listen.</td>
+    <td valign="top"><strong>Get to know somebody</strong><br>Everybody has a page: who they are, how they got to where they stand, who they listen to, and what they have said.</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/09-map.png" alt="The district painted as country, with hills, a river, a lake and a railway. Dover, Parsippany-Troy Hills, Randolph and Montclair each stand on their own square with their own landmarks. A card beside the map tells who Dover's story is about."></a></td>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/10-ledger.png" alt="The ledger opens with one sentence: on April 16, 64 of the 84 residents voted, 46 for Mejia, 17 for Hathaway and one for Bond. Under it run 84 threads, one for each resident, from the first day to the last. Where one crosses, somebody changed their mind."></a></td>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/demo-player/06-vote.png" alt="Esperanza stands beside the ballot box outside the library, early on election day. The caption says that she voted at seven in the morning, with Miguel in mind."></a></td>
+    <td width="50%"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/details/map.png" width="100%" alt="A corner of the map: Montclair, with its bookshop and its amphitheater under a cherry tree, a river, wooded hills, and the railway curving in from Parsippany."></a></td>
+    <td width="50%"><a href="https://stevenwang-cy.github.io/township/"><img src="docs/media/details/ledger.png" width="100%" alt="Eighty-four threads, blue for Mejia, orange for Hathaway and dotted for undecided, run from day to day. Where one crosses over stands the face of whoever changed their mind."></a></td>
   </tr>
   <tr>
-    <td align="center"><strong>Go to another town</strong><br><sub>The same days went by there, with other people in them.</sub></td>
-    <td align="center"><strong>Read the ledger</strong><br><sub>One thread for each resident, from the first morning to the count.</sub></td>
-    <td align="center"><strong>Stay for the vote</strong><br><sub>They walk to the polls, stand in line and vote one at a time. Then the count comes in.</sub></td>
+    <td valign="top"><strong>Go to another town</strong><br>Take the road or the train. The same days went by there, with other people in them.</td>
+    <td valign="top"><strong>Read the ledger</strong><br>One thread for each resident, from the first morning to the count. Follow one person and the whole page follows them.</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="docs/media/live/talking.png" alt="A visitor has walked up to Maria Santos outside the old factory. Asked what worries her most about health coverage, she answers in her own words, and the page suggests what else to ask her."></td>
-    <td width="33%" align="center"><img src="docs/media/live/asked.png" alt="The What if page: health insurance premiums go up another 20 percent. All 84 residents stand in a crowd, sorted by how they took it: 70 anxious, ten indifferent, four confused."></td>
-    <td width="33%" align="center"><a href="https://stevenwang-cy.github.io/township/?scenario=millbrook-budget"><img src="docs/media/scene/millbrook-village-day.png" alt="The whole of Millbrook Village from above, in autumn: a river, the ruin of a mill, a white town hall, rows of houses and orchards."></a></td>
+    <td width="50%"><img src="docs/media/details/talking.png" width="100%" alt="A visitor asks Maria Santos what worries her most about losing help with health insurance. She answers: With the insurance help I’ve got left I pay a hundred eighty a month. Without it my kids don’t see a pediatrician. That’s the whole speech."></td>
+    <td width="50%"><img src="docs/media/details/what-if.png" width="100%" alt="All 84 residents stand in a crowd, sorted by how they took the news: 70 anxious, four confused, ten indifferent. The ring under each shows where they stood."></td>
   </tr>
   <tr>
-    <td align="center"><strong>Move in and talk to them</strong><br><sub>They answer in their own voice, remember you, and warm to you, or don't.</sub></td>
-    <td align="center"><strong>Ask "what if"</strong><br><sub>Put a headline in front of the whole district and hear what each person makes of it.</sub></td>
-    <td align="center"><strong>Swap the folder</strong><br><sub>Millbrook decides how to spend twelve million dollars, on the same engine.</sub></td>
+    <td valign="top"><strong>Move in and talk to them</strong><br>They answer in their own voice, remember you, and warm to you, or don’t.</td>
+    <td valign="top"><strong>Ask “what if”</strong><br>Put a headline in front of everybody and hear what each of them makes of it.</td>
   </tr>
 </table>
+
+The first four are in the [hosted demo](https://stevenwang-cy.github.io/township/),
+which plays recorded runs and calls no model. For the last two you need a server
+of your own, and on that you can also start a campaign: set its pace, skip a day,
+stop, and go on with it later. It all works with a mouse, a keyboard or a thumb,
+and with reduced motion, high contrast and larger text.
 
 ## Try it in two minutes
 
@@ -126,37 +128,18 @@ township scenarios                          # every package, and how even-handed
 township replay --demo --scenario nj11-2026 # a recording, in the terminal
 ```
 
-The [hosted demo](https://stevenwang-cy.github.io/township/) is a player for
-recorded runs. It makes no model calls. Moving in, talking to residents, asking
-"what if" and starting a campaign need a server of your own. The Python wheel is
-the engine and the CLI without the web app; use this checkout or the Docker image
-for everything.
-
-## What there is to do
-
-| | |
-|---|---|
-| **The town** | Each recording plays as a story, scene by scene, in the town where it happened, with a caption for what happened and a card for what was said. Take the camera whenever you like; the story goes on without it. Residents keep their hours, the weather turns, the lamps come on, and there is sound if you ask for it. |
-| **A resident** | Everybody has a page: who they are, how they got to where they stand, who they talk to, and what they have said. |
-| **The map** | The district as country: hills, a river, the railway, and each town's own landmarks. Take the road or the train to another town. |
-| **The ledger** | How a district made up its mind, one thread for each resident. Follow one person and the whole page follows them. |
-| **The news** | Every headline that reached town, and what everyone made of it. On a server of your own the page is called **What if**, and you can write one yourself. |
-| **Your own campaign** | Start one from any page, set the pace, skip a day, stop, and go on with it later. Watch it from the street, or from the ledger while it is being lived. |
-
-It works with a mouse, a keyboard or a thumb, and with reduced motion, high
-contrast and larger text.
+The Python wheel is the engine and the CLI without the web app. For everything,
+use this checkout or the Docker image.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     P["Scenario package<br/>JSON + Markdown"] --> O["Engine<br/>towns run in parallel"]
-    O <--> L["Language model<br/>or deterministic mock"]
+    L["Language model<br/>or deterministic mock"] <--> O
     O --> E["Typed event stream"]
+    R[("Portable run<br/>saved, and played again")] <--> E
     E --> W["React + Phaser<br/>town, map, ledger"]
-    E --> R[("Portable run<br/>events, summary, recap")]
-    R --> Q["Replay"]
-    Q --> E
 ```
 
 Live, recorded and headless runs are the same events. Pydantic models in the
@@ -190,6 +173,12 @@ speak.
 
 ## Make a town of your own
 
+<a href="https://stevenwang-cy.github.io/township/?scenario=millbrook-budget"><img src="docs/media/details/millbrook.png" width="100%" alt="Millbrook Village in autumn, from above: a river with canoes, a boathouse, a white town hall, the ruin of a brick mill, and people talking by the bridge."></a>
+
+This is Millbrook, which ships beside New Jersey: another folder on the same
+engine, with two made-up towns deciding what to do with twelve million dollars.
+Yours starts like this:
+
 ```bash
 township new-scenario school-boundary-vote
 township new-agent school-boundary-vote townsville --name "Maya Brooks"
@@ -219,15 +208,15 @@ code that draws them in the street.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/media/residents/carlos-restrepo.png" alt="Carlos Restrepo" width="72"><br><sub>Carlos<br>Restrepo</sub></td>
-    <td align="center"><img src="docs/media/residents/maria-santos.png" alt="Maria Santos" width="72"><br><sub>Maria<br>Santos</sub></td>
-    <td align="center"><img src="docs/media/residents/miguel-hernandez.png" alt="Miguel Hernandez" width="72"><br><sub>Miguel<br>Hernandez</sub></td>
-    <td align="center"><img src="docs/media/residents/rosa-chen.png" alt="Rosa Chen" width="72"><br><sub>Rosa<br>Chen</sub></td>
-    <td align="center"><img src="docs/media/residents/jordan-williams.png" alt="Jordan Williams" width="72"><br><sub>Jordan<br>Williams</sub></td>
-    <td align="center"><img src="docs/media/residents/vikram-iyer.png" alt="Vikram Iyer" width="72"><br><sub>Vikram<br>Iyer</sub></td>
-    <td align="center"><img src="docs/media/residents/jen-russo.png" alt="Jen Russo" width="72"><br><sub>Jen<br>Russo</sub></td>
-    <td align="center"><img src="docs/media/residents/mike-brennan.png" alt="Mike Brennan" width="72"><br><sub>Mike<br>Brennan</sub></td>
-    <td align="center"><img src="docs/media/residents/frank-deluca.png" alt="Frank DeLuca" width="72"><br><sub>Frank<br>DeLuca</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/carlos-restrepo.png" alt="Carlos Restrepo" width="72"><br><sub>Carlos<br>Restrepo</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/maria-santos.png" alt="Maria Santos" width="72"><br><sub>Maria<br>Santos</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/miguel-hernandez.png" alt="Miguel Hernandez" width="72"><br><sub>Miguel<br>Hernandez</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/rosa-chen.png" alt="Rosa Chen" width="72"><br><sub>Rosa<br>Chen</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/jordan-williams.png" alt="Jordan Williams" width="72"><br><sub>Jordan<br>Williams</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/vikram-iyer.png" alt="Vikram Iyer" width="72"><br><sub>Vikram<br>Iyer</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/jen-russo.png" alt="Jen Russo" width="72"><br><sub>Jen<br>Russo</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/mike-brennan.png" alt="Mike Brennan" width="72"><br><sub>Mike<br>Brennan</sub></td>
+    <td align="center" valign="bottom"><img src="docs/media/residents/frank-deluca.png" alt="Frank DeLuca" width="72"><br><sub>Frank<br>DeLuca</sub></td>
   </tr>
 </table>
 
@@ -256,41 +245,39 @@ Secrets belong in environment variables and nowhere else.
 
 ## Included scenarios
 
-| Scenario | Who lives there | What ships |
-|---|---:|---|
-| **The Millbrook Surplus** | 8 voices + 30 neighbors · 2 towns | A fictional vote on a one-time $12M surplus: a ten-day town-meeting campaign recorded with Claude Sonnet (the default recording) and a one-day replay on the mock |
-| **NJ-11 Special Election** | 26 voices + 58 neighbors · 4 towns | A retrospective of the certified April 2026 race: a 21-day campaign recorded with Claude Sonnet (the default recording) and a one-day replay on Bedrock, with its published error analysis |
+| Scenario | Who lives there | The question |
+|---|---|---|
+| **The Millbrook Surplus** | 38 people in 2 towns | How to spend a one-time surplus of twelve million dollars. Fictional from end to end. |
+| **The NJ-11 Special Election** | 84 people in 4 towns | Who should represent New Jersey’s 11th Congressional District. A retrospective of the certified race of April 2026, with its real candidates. |
 
-Neighbors are generated composites committed as scenario data
+Eight people in Millbrook and 26 in NJ-11 are written by hand and speak through a
+model. The others are generated neighbors, committed as scenario data
 (`agents/<town>/_neighbors.json`, made from `community.json` by
 `township new-neighbors`).
 
 ### What the shipped recordings are
 
-**The NJ-11 campaign**, 21 days, played by Claude Sonnet through the Claude Code
-CLI on a subscription: **10,868 events** and **1,036 conversations** over **61
-beats**, from **3,367 model calls** and **58,369,460 metered tokens**, which the
-provider prices at an API-equivalent **$216.64** (the run itself cost nothing
-beyond the subscription). Of 84 residents, **64 cast a ballot** (46 Mejia, 17
-Hathaway, 1 Bond) and **20 did not**. On the morning of day 13 a transient CLI
-error cost three to six residents in each town their turn in two beats; the
-engine carried them forward and nobody failed the run.
+| | NJ-11, the campaign | NJ-11, one day | Millbrook, the campaign |
+|---|---|---|---|
+| Days | 21, and the morning after | 1 | 10, and the morning after |
+| Played by | Claude Sonnet, through the Claude Code CLI | Claude Sonnet, on Bedrock | Claude Sonnet, through the Claude Code CLI |
+| Events | 10,868 | 883 | 1,770 |
+| Conversations | 1,036 | 74 | 133 |
+| Model calls | 3,367 | 405 | 447 |
+| Tokens | 58,369,460 | 1,501,405 | 8,025,566 |
+| Cost at API prices | $216.64 | $7.33 | $31.04 |
+| In the end | 64 of 84 voted: 46 for Mejia, 17 for Hathaway, 1 for Bond | Of 26, 19 leaned to Mejia, 5 to Hathaway, and 2 were undecided | 26 of 38 voted: 17 for roads and the bridge, 5 for the greenway, 4 for paying down debt |
 
-**The NJ-11 day**, on Bedrock: **883 events**, **405 model calls**, **1,501,405
-tokens**, **no failed residents**, **$7.33** including the recap. Its 26 people
-ended at 19 Mejia, 5 Hathaway, 0 Bond and 2 undecided.
+The two campaigns cost nothing beyond a Claude subscription. On the morning of
+day 13 of NJ-11 a transient error cost three to six residents in each town their
+turn in two beats, and the engine carried them forward. Millbrook also has a day
+played by the mock.
 
-**The Millbrook campaign**, ten days, recorded like the first: **1,770 events**,
-**133 conversations**, **447 model calls**, **8,025,566 metered tokens** (an
-API-equivalent **$31.04**). At the town meeting 26 of 38 residents voted: 17 for
-roads and the bridge, 5 for the greenway, 4 for paying down debt.
-
-These are **what characters did, not votes, percentages, a sample or a
-forecast**. The [NJ-11 retrospective](docs/nj11-retrospective.md) sets the
-one-day run beside the certified result and documents selection bias, drift
-toward consensus, blindness to turnout, and where the simulation was wrong. Every
-event log is [committed with its scenario](scenarios/), so the claims can be
-checked.
+**This is what characters did. It is not a vote, a sample or a forecast.** The
+[NJ-11 retrospective](docs/nj11-retrospective.md) sets the one-day run beside the
+certified result and documents selection bias, drift toward consensus, blindness
+to turnout, and where the simulation was wrong. Every event log is
+[committed with its scenario](scenarios/), so the claims can be checked.
 
 The recordings predate the current social engine, which was reworked after they
 were made. The candidates in NJ-11 are real people, so every line about them has

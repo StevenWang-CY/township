@@ -8,7 +8,8 @@
  * town every time.
  *
  *   node scripts/capture/live.mjs             everything
- *   node scripts/capture/live.mjs talk        some of it: arrive, talk, ask, run
+ *   node scripts/capture/live.mjs talk        some of it: arrive, talk, ask, run,
+ *                                             details (the two the README shows)
  *
  * Start the zero-key stack first, on a scratch folder:
  *   LLM_PROVIDER=mock TOWNSHIP_RUNS_DIR=/tmp/township/runs \
@@ -21,9 +22,9 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { MEDIA, browser, newPage, shoot } from "./stage.mjs";
+import { MEDIA, boxOf, browser, closeUp, newPage, shoot } from "./stage.mjs";
 
-const PARTS = ["arrive", "talk", "ask", "run"];
+const PARTS = ["arrive", "talk", "ask", "run", "details"];
 const args = process.argv.slice(2);
 if (args.some((a) => !PARTS.includes(a))) {
   console.log(`usage: node scripts/capture/live.mjs [${PARTS.join("|")} ...]`);
@@ -32,7 +33,8 @@ if (args.some((a) => !PARTS.includes(a))) {
 const wanted = new Set(args.length > 0 ? args : PARTS);
 const ORIGIN = process.env.TOWNSHIP_LIVE_ORIGIN ?? "http://localhost:5173";
 const OUT = join(MEDIA, "live");
-mkdirSync(OUT, { recursive: true });
+const DETAILS = join(MEDIA, "details");
+for (const dir of [OUT, DETAILS]) mkdirSync(dir, { recursive: true });
 
 const answering = await fetch(`${ORIGIN}/api/scenario`).then((r) => r.ok, () => false);
 if (!answering) {
@@ -50,7 +52,7 @@ async function open(page, path) {
 }
 
 /** Move in: the page everybody meets first in a live town. */
-async function arrive(page) {
+async function arrive(page, taken = false) {
   await open(page, "/onboarding");
   await page.getByLabel("Your name").fill("Robin Ellis");
   await page.getByRole("radio", { name: /Dover/ }).check();
@@ -58,15 +60,15 @@ async function arrive(page) {
   // Back to the top of the page, and nobody's cursor in it.
   await page.evaluate(() => { document.activeElement?.blur(); document.querySelector("main").scrollTo(0, 0); });
   await page.waitForTimeout(1200);
-  if (wanted.has("arrive")) await shoot(page, join(OUT, "arriving.png"));
+  if (taken) await shoot(page, join(OUT, "arriving.png"));
   await page.getByRole("button", { name: /^Move to / }).click();
   await page.waitForFunction(() => window.__townshipScene?.getPlayerSprite(), null, { timeout: 45_000 });
   await page.waitForTimeout(2600);
-  if (wanted.has("arrive")) await shoot(page, join(OUT, "in-the-street.png"));
+  if (taken) await shoot(page, join(OUT, "in-the-street.png"));
 }
 
-/** Ask somebody the first thing there is to ask them. */
-async function talk(page) {
+/** Ask somebody the first thing there is to ask them, and hear the answer. */
+async function talk(page, picture) {
   await page.getByRole("tab", { name: "Residents" }).click();
   await page.getByRole("button", { name: /Maria Santos/ }).first().click();
   await page.getByRole("button", { name: /^Talk/ }).first().click();
@@ -75,7 +77,7 @@ async function talk(page) {
   await panel.locator(".chat-asks button").first().click();
   await panel.locator(".exchange-theirs").first().waitFor({ timeout: 30_000 });
   await page.waitForTimeout(1600);
-  await shoot(page, join(OUT, "talking.png"));
+  await picture();
   await panel.getByRole("button", { name: "Walk away" }).click();
 }
 
@@ -88,9 +90,29 @@ async function ask(page) {
   await page.getByRole("button", { name: "Ask the residents" }).click();
   await page.locator(".wi-person").first().waitFor({ timeout: 120_000 });
   await page.waitForTimeout(2600);
-  await page.locator(".wi-scene").evaluate((el) => el.closest("main").scrollTo({ top: el.offsetTop - 24, behavior: "instant" }));
+}
+
+const scrollTo = async (page, selector, above) => {
+  await page.locator(selector).evaluate((el, px) => { const main = el.closest("main"); main.scrollTo({ top: main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - px, behavior: "instant" }); }, above);
   await page.waitForTimeout(500);
-  await shoot(page, join(OUT, "asked.png"));
+};
+
+/** Two things near enough to read: what somebody answers, and what everybody makes of the news. */
+async function details(b) {
+  const page = await newPage(b, failures, { scale: 2 });
+  await arrive(page);
+  await talk(page, async () => {
+    const said = await boxOf(page, ".chat-who");
+    await closeUp(page, join(DETAILS, "talking.png"), said.x, said.y, said.width);
+  });
+  await page.context().close();
+  // Narrow, so that the whole crowd and what the rings mean fit in one look.
+  const narrow = await newPage(b, failures, { width: 700, height: 900, scale: 2 });
+  await ask(narrow);
+  await scrollTo(narrow, ".wi-took", 24);
+  const crowd = await boxOf(narrow, ".wi-took");
+  await closeUp(narrow, join(DETAILS, "what-if.png"), 10, crowd.y - 10, 680);
+  await narrow.context().close();
 }
 
 /** A campaign half lived, and its own account of itself once it is over. */
@@ -119,11 +141,15 @@ const failures = [];
 const page = await newPage(b, failures);
 try {
   if ((await fetch(`${ORIGIN}/api/simulation/status`).then((r) => r.json())).is_running) throw new Error("a run is under way; wait for it to finish");
-  if (wanted.has("arrive") || wanted.has("talk")) await arrive(page);
-  if (wanted.has("talk")) await talk(page);
-  if (wanted.has("ask")) await ask(page);
+  if (wanted.has("details")) await details(b);
+  if (wanted.has("arrive") || wanted.has("talk")) await arrive(page, wanted.has("arrive"));
+  if (wanted.has("talk")) await talk(page, () => shoot(page, join(OUT, "talking.png")));
+  if (wanted.has("ask")) {
+    await ask(page);
+    await scrollTo(page, ".wi-scene", 24);
+    await shoot(page, join(OUT, "asked.png"));
+  }
   if (wanted.has("run")) await run(page);
-  await status(page);
 } finally {
   await b.close();
 }

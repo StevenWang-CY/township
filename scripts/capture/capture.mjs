@@ -7,7 +7,7 @@
  * reach it. Anything that goes wrong in the page fails the run.
  *
  *   node scripts/capture/capture.mjs               everything
- *   node scripts/capture/capture.mjs film towns    some of it: film, pages,
+ *   node scripts/capture/capture.mjs film towns    some of it: film, pages, details,
  *                                                  towns, phone, cover, faces
  *
  * Needs `make capture-setup` once and `make demo-build` first.
@@ -21,9 +21,9 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FPS, film } from "./film.mjs";
-import { MEDIA, PYTHON, ROOT, browser, goTo, newPage, openPage, openTown, pause, serve, shoot } from "./stage.mjs";
+import { MEDIA, PYTHON, ROOT, boxOf, browser, closeUp, goTo, newPage, openPage, openTown, pause, serve, shoot } from "./stage.mjs";
 
-const PARTS = ["film", "pages", "towns", "phone", "cover", "faces"];
+const PARTS = ["film", "pages", "details", "towns", "phone", "cover", "faces"];
 const args = process.argv.slice(2);
 if (args.some((a) => !PARTS.includes(a))) {
   console.log(`usage: node scripts/capture/capture.mjs [${PARTS.join("|")} ...]`);
@@ -36,9 +36,10 @@ const TOWNS = {
   "millbrook-budget": ["millbrook-village", "harlow-crossing"],
 };
 const PAGES = join(MEDIA, "demo-player");
+const DETAILS = join(MEDIA, "details");
 const SCENES = join(MEDIA, "scene");
 const PHONE = join(MEDIA, "mobile");
-for (const dir of [PAGES, SCENES, PHONE]) mkdirSync(dir, { recursive: true });
+for (const dir of [PAGES, DETAILS, SCENES, PHONE]) mkdirSync(dir, { recursive: true });
 
 const run = (command, argv) => {
   const { status } = spawnSync(command, argv, { cwd: ROOT, stdio: "inherit" });
@@ -46,6 +47,35 @@ const run = (command, argv) => {
 };
 
 /* ── The pages, as the story goes through them ────────────── */
+
+/** Carlos has just changed his mind, and the page beside the town says why. */
+async function carlosTurns(page) {
+  const turn = await goTo(page, { kind: "turn", who: "carlos-restrepo" });
+  // Until it has happened: the page does not give the end away.
+  await page.waitForFunction((i) => { const { engine, story } = window.__demoPlayer; return engine.view.placed?.index === i && engine.view.position > story.steps[i].at; }, turn, { timeout: 30_000 });
+  await page.waitForTimeout(1600);
+}
+
+/** His own page. */
+async function carlosPage(page) {
+  await page.getByRole("tab", { name: "Residents" }).click();
+  await page.getByRole("button", { name: /Carlos Restrepo/ }).first().click();
+  await page.locator(".person-plate").waitFor();
+}
+
+/** The same document: the ledger as it stands when the count is in. */
+async function ledgerAtTheEnd(page) {
+  await page.getByRole("slider", { name: "Place in the recording" }).press("End");
+  await page.getByRole("link", { name: "Ledger" }).first().click();
+  await page.locator(".lg-river").waitFor();
+  await page.waitForTimeout(1800);
+}
+
+async function map(page, origin, scenario) {
+  await openPage(page, origin, "/map", scenario);
+  await page.locator(".atlas-site").first().waitFor();
+  await page.waitForTimeout(1600);
+}
 
 async function pages(b, origin, failures) {
   const page = await newPage(b, failures);
@@ -66,10 +96,7 @@ async function pages(b, origin, failures) {
   }, null, { timeout: 40_000, polling: 50 });
   await shoot(page, join(PAGES, "02-talk.png"));
 
-  const turn = await goTo(page, { kind: "turn", who: "carlos-restrepo" });
-  // Until it has happened: the page does not give the end away.
-  await page.waitForFunction((i) => { const { engine, story } = window.__demoPlayer; return engine.view.placed?.index === i && engine.view.position > story.steps[i].at; }, turn, { timeout: 30_000 });
-  await page.waitForTimeout(1600);
+  await carlosTurns(page);
   await shoot(page, join(PAGES, "03-turn.png"));
 
   // Everything one day's talk moved, across the town.
@@ -81,10 +108,9 @@ async function pages(b, origin, failures) {
   await shoot(page, join(PAGES, "04-threads.png"));
   await page.getByRole("button", { name: "Put the threads away" }).click();
 
-  // His own page, while he is talking to somebody.
+  // What he is like to know, while he is talking to somebody.
   await goTo(page, { kind: "talk", who: "carlos-restrepo", nth: 2 });
-  await page.getByRole("tab", { name: "Residents" }).click();
-  await page.getByRole("button", { name: /Carlos Restrepo/ }).first().click();
+  await carlosPage(page);
   await page.locator(".say--line").first().waitFor({ timeout: 40_000 });
   await page.waitForTimeout(2600);
   await shoot(page, join(PAGES, "05-person.png"));
@@ -107,28 +133,51 @@ async function pages(b, origin, failures) {
   await shoot(page, join(PAGES, "08-results.png"));
   await page.keyboard.press("Escape");
 
-  // The same document: the ledger as it stands when the count is in.
-  await page.getByRole("slider", { name: "Place in the recording" }).press("End");
-  await page.getByRole("link", { name: "Ledger" }).first().click();
-  await page.locator(".lg-river").waitFor();
-  await page.waitForTimeout(1800);
+  await ledgerAtTheEnd(page);
   await shoot(page, join(PAGES, "10-ledger.png"));
 
-  await openPage(page, origin, "/map");
-  await page.locator(".atlas-site").first().waitFor();
-  await page.waitForTimeout(1600);
+  await map(page, origin);
   await shoot(page, join(PAGES, "09-map.png"));
   await openPage(page, origin, "/gods-view");
   await page.locator(".wi-person").first().waitFor();
   await page.waitForTimeout(1600);
   await shoot(page, join(PAGES, "11-news.png"));
   for (const [scenario, file] of [["nj11-2026", "atlas-nj11.png"], ["millbrook-budget", "atlas-millbrook.png"]]) {
-    await openPage(page, origin, "/map", scenario);
-    await page.locator(".atlas-site").first().waitFor();
-    await page.waitForTimeout(1600);
+    await map(page, origin, scenario);
     await shoot(page.locator(".atlas-spread"), join(SCENES, file));
   }
   await page.context().close();
+}
+
+/* ── The same, near enough to read ────────────────────────── */
+
+async function details(b, origin, failures) {
+  const page = await newPage(b, failures, { scale: 2 });
+  await openTown(page, origin, "dover");
+  await carlosTurns(page);
+  const beside = await boxOf(page, "aside.page"), why = await boxOf(page, "article.now");
+  await closeUp(page, join(DETAILS, "change-of-mind.png"), beside.x, why.y - 6, beside.width);
+
+  await carlosPage(page);
+  await page.waitForTimeout(1200);
+  const plate = await boxOf(page, ".person-plate");
+  await closeUp(page, join(DETAILS, "resident.png"), plate.x, plate.y, plate.width);
+  await page.keyboard.press("Escape");
+
+  await ledgerAtTheEnd(page);
+  const river = await boxOf(page, ".lg-river");
+  await closeUp(page, join(DETAILS, "ledger.png"), river.x - 14, river.y, 450);
+
+  await map(page, origin);
+  const montclair = await boxOf(page, '.atlas-site[aria-label^="Montclair"]');
+  await closeUp(page, join(DETAILS, "map.png"), montclair.x - 256, montclair.y - 124, 500);
+  await page.context().close();
+
+  // The other scenario, from the river down to the town hall.
+  const above = await newPage(b, failures, { width: 1200, height: 800 });
+  await townPicture(above, origin, "millbrook-budget", "millbrook-village", { day: 4, hour: 13 });
+  await shoot(above, join(DETAILS, "millbrook.png"), { clip: { x: 0, y: 0, width: 1200, height: 384 } });
+  await above.context().close();
 }
 
 /* ── The towns, by day and by night ───────────────────────── */
@@ -201,6 +250,7 @@ try {
     else rmSync(frames, { recursive: true, force: true });
   }
   if (wanted.has("pages")) await pages(b, origin, failures);
+  if (wanted.has("details")) await details(b, origin, failures);
   if (wanted.has("towns")) await towns(b, origin, failures);
   if (wanted.has("phone")) await phone(b, origin, failures);
   if (failures.length > 0) throw new Error(`the page reported problems:\n${[...new Set(failures)].join("\n")}`);
