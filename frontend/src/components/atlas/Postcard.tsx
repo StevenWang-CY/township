@@ -8,12 +8,12 @@
 import { memo, useState } from "react";
 import type { Daylight } from "../../game/town/daylight";
 import { useScenario, type ResolvedTownMeta } from "../../hooks/useScenario";
-import { appUrl } from "../../lib/assetUrl";
 import { stanceTier } from "../../lib/stance";
 import { held, named, settled } from "../dashboard/model/lines";
 import Portrait from "../Portrait";
 import LeanRing from "./LeanRing";
 import { leanInWords, type TownMoment } from "./moments";
+import { postcardView } from "./overworld";
 import Picture from "./Picture";
 import { shortTownName } from "./words";
 
@@ -30,7 +30,7 @@ const VIEW = { w: 224, h: 144 };
 function Postcard({ meta, moment, light, onEnter }: PostcardProps) {
   const { optionColor, optionLabel, undecidedId } = useScenario();
   const [noView, setNoView] = useState(false);
-  const view = meta.postcardPath && !noView ? appUrl(meta.postcardPath) : null;
+  const view = noView ? null : postcardView(meta);
   const heading = `postcard-${meta.id}`;
   const told = (text: string) => settled(named(text, moment.faces.map((f) => f.name)));
   return (
@@ -38,8 +38,7 @@ function Postcard({ meta, moment, light, onEnter }: PostcardProps) {
       {view && (
         <Picture
           className="postcard-view"
-          src={view}
-          src2x={view.replace(/\.png$/, "@2x.png")}
+          {...view}
           width={VIEW.w}
           height={VIEW.h}
           light={light}

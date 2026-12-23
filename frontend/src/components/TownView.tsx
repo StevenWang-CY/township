@@ -14,7 +14,6 @@ import { useEngine, usePlayback } from "../demo/DemoPlayerContext";
 import { DEMO_MODE } from "../demo/demoMode";
 import type { EngineView } from "../demo/engine";
 import { markOpened, openingDue } from "../demo/opening";
-import { threadsOf } from "../game/StageDriver";
 import type { TalkHeard } from "../game/TownScene";
 import { useLayerStack } from "../hooks/useLayerStack";
 import { useRelationships } from "../hooks/useRelationships";
@@ -28,7 +27,7 @@ import { useSound } from "../lib/sound/useSound";
 import { shallow } from "../lib/store";
 import { castOf } from "../lib/story/narrate";
 import { list, placePhrase } from "../lib/story/words";
-import { peopleHere, townsfolk } from "../lib/townState";
+import { peopleHere, threadsOf, townsfolk } from "../lib/townState";
 import type { AgentState, TownId } from "../types/messages";
 import BottomSheet from "./BottomSheet";
 import ChatPanel from "./ChatPanel";
@@ -37,6 +36,7 @@ import LandmarkCard from "./LandmarkCard";
 import ResultsOverlay from "./ResultsOverlay";
 import TownSwitcher from "./TownSwitcher";
 import Tutorial from "./Tutorial";
+import { useAhead } from "./atlas/ahead";
 import TownTravel from "./atlas/TownTravel";
 import PersonPage from "./person/PersonPage";
 import { useNames } from "./person/usePerson";
@@ -100,6 +100,7 @@ export default function TownView() {
   const roster = useRoster();
   const { scene, error, retry } = useTownStage(canvas, town, roster);
   useEffect(() => { void engine?.setTown(town); }, [engine, town]);
+  useAhead(scene !== null);
 
   // A player lives in one town and is a guest nowhere else. The hosted
   // replay has no player at all.

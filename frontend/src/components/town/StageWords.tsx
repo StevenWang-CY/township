@@ -1,8 +1,8 @@
-import Phaser from "phaser";
 import { useEffect, useRef } from "react";
 import { usePlayback } from "../../demo/DemoPlayerContext";
 import type { EngineView } from "../../demo/engine";
 import type { TownScene } from "../../game/TownScene";
+import { EACH_FRAME } from "../../game/town/clock";
 import type { StageView } from "../../game/town/stageView";
 import { WordLayer, type Face } from "./wordLayer";
 
@@ -49,9 +49,9 @@ export default function StageWords({ scene, shortName, floor }: StageWordsProps)
     const words = new WordLayer(root.current, shortName, (view) => facesOf(scene, view));
     layer.current = words;
     const draw = () => words.draw(scene.stageView());
-    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, draw);
+    scene.events.on(EACH_FRAME, draw);
     return () => {
-      scene.events.off(Phaser.Scenes.Events.POST_UPDATE, draw);
+      scene.events.off(EACH_FRAME, draw);
       words.destroy();
       layer.current = null;
     };

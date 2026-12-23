@@ -42,7 +42,7 @@ export default function TownSwitcher({ current, onGo, stories }: TownSwitcherPro
   const lean = (id: TownId | null) => {
     if (id === reading) return;
     setReading(id);
-    if (id && atlas) fetchPainting(atlas);
+    if (id && atlas) fetchPainting(atlas.image2xUrl ?? atlas.imageUrl);
   };
   const go = (event: MouseEvent, id: TownId) => {
     // Another tab, another window: leave those to the browser.
@@ -53,7 +53,8 @@ export default function TownSwitcher({ current, onGo, stories }: TownSwitcherPro
   const news = reading ? moments[reading]?.now : null;
 
   return (
-    <nav className="town-switcher" aria-label="Towns">
+    // Not before they know their order: a signpost does not turn round.
+    <nav className="town-switcher" aria-label="Towns" data-unset={status.state === "loading" || undefined}>
       {boards.map(({ id, name, points }) => {
         const { now, live } = moments[id];
         return (

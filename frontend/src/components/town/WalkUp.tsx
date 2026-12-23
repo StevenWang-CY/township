@@ -1,6 +1,6 @@
 /** Close enough to say hello: the card beside whoever is in reach. */
-import Phaser from "phaser";
 import { useEffect, useRef, useState } from "react";
+import { EACH_FRAME } from "../../game/town/clock";
 import type { TownScene } from "../../game/TownScene";
 import type { AgentState } from "../../types/messages";
 import ProximityCard from "../ProximityCard";
@@ -59,8 +59,8 @@ export default function WalkUp({ scene, lookup, onTalk }: {
       el.style.transform = `translate3d(${Math.round(x + w / 2)}px, ${Math.round(y + h)}px, 0)`;
     };
     place();
-    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, place);
-    return () => { scene.events.off(Phaser.Scenes.Events.POST_UPDATE, place); };
+    scene.events.on(EACH_FRAME, place);
+    return () => { scene.events.off(EACH_FRAME, place); };
   }, [scene, near]);
 
   const agent = near ? lookup(near) : undefined;

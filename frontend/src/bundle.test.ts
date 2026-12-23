@@ -3,8 +3,9 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * The game engine is over a megabyte. Only a town needs it, so no other page
- * may reach it, however many files away, except by loading it later.
+ * The game engine is over a megabyte. Only a town needs it, and even there the
+ * title page can be read without it, so no page may reach it, however many
+ * files away, except by loading it later.
  */
 
 const SRC = import.meta.dirname;
@@ -37,9 +38,9 @@ function pathTo(pkg: string, entry: string): string[] | null {
 }
 
 describe("what each page downloads", () => {
-  it.each(["main.tsx", "components/DistrictMap.tsx", "components/Dashboard.tsx", "components/GodsView.tsx", "components/OnboardingView.tsx"])(
+  it.each(["main.tsx", "components/TownView.tsx", "components/DistrictMap.tsx", "components/Dashboard.tsx", "components/GodsView.tsx", "components/OnboardingView.tsx"])(
     "%s does not carry the game engine", (page) => { expect(pathTo("phaser", join(SRC, page))).toBeNull(); },
   );
 
-  it("the town does", () => { expect(pathTo("phaser", join(SRC, "components/TownView.tsx"))).not.toBeNull(); });
+  it("the stage does", () => { expect(pathTo("phaser", join(SRC, "game/stage.ts"))).not.toBeNull(); });
 });

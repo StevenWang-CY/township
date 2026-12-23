@@ -8,6 +8,7 @@
  * the page falls back to its towns by name.
  */
 import { useEffect, useMemo, useState } from "react";
+import type { ResolvedTownMeta } from "../../hooks/useScenario";
 import { appUrl } from "../../lib/assetUrl";
 import type { TownId } from "../../types/messages";
 import type { Rect } from "./glass";
@@ -107,7 +108,15 @@ export function useOverworldAtlas(scenarioId: string, townIds: string[]): Overwo
   }, [atlas]);
 }
 
-/** Have the painting ready before anyone sets off across it. */
-export function fetchPainting(atlas: OverworldAtlas): void {
-  new Image().src = atlas.image2xUrl ?? atlas.imageUrl;
+/** Where a town's view is kept, at its own size and at twice that. */
+export function postcardView(meta: ResolvedTownMeta): { src: string; src2x: string } | null {
+  const src = meta.postcardPath && appUrl(meta.postcardPath);
+  return src ? { src, src2x: src.replace(/\.png$/, "@2x.png") } : null;
+}
+
+/** Have a painting ready before anyone turns to it. */
+export function fetchPainting(url: string): void {
+  const image = new Image();
+  image.fetchPriority = "low";
+  image.src = url;
 }

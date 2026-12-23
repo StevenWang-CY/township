@@ -25,12 +25,11 @@ import { captionForCount, captionForDay, captionForNews, captionForTalk, caption
 import { CAPTION_MAX, TIMES, captionMs, pageMs } from "../lib/story/pace";
 import type { CountStep, NewsStep, TalkStep, TurnStep } from "../lib/story/types";
 import { daysBetween } from "../lib/story/words";
-import { heardToday, peopleHere, planOf, positionsHere, townEnv, townsfolk, type ElectionFrame } from "../lib/townState";
+import { peopleHere, planOf, positionsHere, threadsOf, townEnv, townsfolk, type ElectionFrame } from "../lib/townState";
 import type { AgentState, Conversation, EmotionalResponse, SimulationEvent, TownId, VoteImpact } from "../types/messages";
 import type { TownScene } from "./TownScene";
 import type { Talk } from "./town/Staging";
 import { TalkQueue } from "./town/TalkQueue";
-import type { Thread } from "./town/Threads";
 import { pagesOf } from "./people/pages";
 
 /** Where the record comes from, live or recorded. */
@@ -82,14 +81,6 @@ const NEXT_TALK_MS = 900;
 const MIND_MS = 4300;
 /** A reaction to the news travels down the street one person at a time. */
 const REACT_GAP_MS = 140;
-
-/** Today's influences, as light: each in the colour of whoever spoke. */
-export function threadsOf(state: WsState, colorOf: (optionId: string) => string, undecidedId: string): Thread[] {
-  return heardToday(state).map((e) => {
-    const stance = state.agents[e.from]?.opinion?.candidate;
-    return { ...e, color: stance && stance !== undecidedId ? colorOf(stance) : null };
-  });
-}
 
 type Speech = Extract<SimulationEvent, { type: "agent_speech" }>;
 type MindChanged = Extract<SimulationEvent, { type: "opinion_changed" }>;

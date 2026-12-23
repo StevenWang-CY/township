@@ -9,6 +9,7 @@
   max-width: 100%;
   container-type: inline-size;
 }
+.town-switcher[data-unset] { visibility: hidden; }
 
 .signpost {
   --tip: 9px;
