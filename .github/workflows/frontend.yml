@@ -69,7 +69,7 @@ jobs:
     # `npm run test:visual:update` in the same image (docs/media/README.md).
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    container: mcr.microsoft.com/playwright:v1.61.1-noble
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
     defaults:
       run:
         working-directory: frontend
