@@ -14,6 +14,7 @@ from ..core.artifacts import (
 from ..core.storage import PROJECT_ROOT as APPLICATION_ROOT
 from ..core.storage import load_json, runs_root
 from ..core.wire import agent_state_to_wire, district_summary_to_wire, opinion_to_wire
+from ..simulation.beat_plan import BeatPlan
 from .runs import RUN_ID_RE, resolve_run_dir
 
 logger = logging.getLogger(__name__)
@@ -41,7 +42,8 @@ class StartRequest(BaseModel):
     until_election: bool = False
     speed: float = Field(default=1.0, ge=0.25, le=64.0)
     budget_usd: float | None = Field(default=None, gt=0)
-    # Resume a persisted campaign from its latest day checkpoint.
+    # Go on with a persisted campaign from its checkpoint, on the calendar it
+    # was started with: `preset`, `days` and `until_election` are then not used.
     resume: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,120}$")
 
 
@@ -94,138 +96,94 @@ def _resolve_replay_path(req: ReplayRequest, scenario) -> Path | JSONResponse:
     return _demo_cache_path(scenario)
 
 
-async def _run_reserved_replay(
-    orchestrator,
-    event_bus,
-    cache_path: str,
-    speed: float,
-    operation_token: str,
-) -> None:
-    """Replay under the shared operation reservation and always release it."""
-    from ..simulation.replay import replay
-
-    try:
-        await replay(event_bus, cache_path, speed)
-    finally:
-        orchestrator.release_operation(operation_token)
+def _error(status_code: int, message: str) -> JSONResponse:
+    return JSONResponse({"status": "error", "message": message}, status_code=status_code)
 
 
 @router.post("/start")
 async def start_simulation(req: StartRequest, request: Request, background_tasks: BackgroundTasks):
     """Start simulation as a background task. Returns immediately."""
     orchestrator = request.app.state.orchestrator
-
     scenario = request.app.state.scenario
-    if req.preset == "campaign" and scenario.campaign is None:
-        return JSONResponse(
-            {
-                "status": "error",
-                "message": f"scenario {scenario.id!r} declares no campaign calendar",
-            },
-            status_code=400,
-        )
-    # Resolved for the response body; the orchestrator applies the same
-    # defaults internally.
+    checkpoint = None
+    # The plan is settled here for the response body, and so that a run that
+    # cannot be played is refused now. The orchestrator settles it alike.
     try:
-        plan = scenario.plan_for(req.preset, days=req.days, until_election=req.until_election)
+        if req.resume:
+            if req.town:
+                return _error(400, "resume goes on with the towns the run was started with")
+            run_dir = resolve_run_dir(req.resume)
+            if run_dir is None:
+                return _error(404, "run not found")
+            checkpoint = orchestrator.load_checkpoint(run_dir)
+            plan = BeatPlan.go_on(scenario, checkpoint, req.num_rounds)
+        else:
+            if req.preset == "campaign" and scenario.campaign is None:
+                return _error(400, f"scenario {scenario.id!r} declares no campaign calendar")
+            plan = BeatPlan.choose(
+                scenario,
+                req.preset,
+                days=req.days,
+                until_election=req.until_election,
+                rounds=req.num_rounds,
+            )
+    except FileNotFoundError as exc:
+        return _error(404, str(exc))
     except ValueError as exc:
-        return JSONResponse({"status": "error", "message": str(exc)}, status_code=400)
-    scenario_rounds = len(plan)
-    resolved_rounds = (
-        scenario_rounds if req.num_rounds is None else min(req.num_rounds, scenario_rounds)
-    )
+        return _error(400, str(exc))
+    if req.town and req.town not in orchestrator.agent_states:
+        return _error(
+            404,
+            f"Unknown town: {req.town}. Available: {list(orchestrator.agent_states)}",
+        )
+
+    await orchestrator.make_way()
+    operation_token = orchestrator.try_reserve_operation("simulation")
+    if operation_token is None:
+        return _error(409, "Simulation or replay already running")
     run_kwargs = {
         "preset": req.preset,
         "days": req.days,
         "until_election": req.until_election,
         "speed": req.speed,
         "budget_usd": req.budget_usd,
+        "_operation_token": operation_token,
     }
-    resume_checkpoint = None
-    if req.resume:
+    try:
         if req.town:
-            return JSONResponse(
-                {"status": "error", "message": "resume runs the whole district"}, status_code=400
+            background_tasks.add_task(
+                orchestrator.run_single_town, req.town, req.num_rounds, **run_kwargs
             )
-        if not RUN_ID_RE.fullmatch(req.resume):
-            return JSONResponse({"status": "error", "message": "invalid run id"}, status_code=400)
-        run_dir = resolve_run_dir(req.resume)
-        if run_dir is None:
-            return JSONResponse({"status": "error", "message": "run not found"}, status_code=404)
-        try:
-            resume_checkpoint = orchestrator.load_checkpoint(run_dir)
-        except (FileNotFoundError, ValueError) as exc:
-            return JSONResponse({"status": "error", "message": str(exc)}, status_code=404)
+        else:
+            background_tasks.add_task(
+                orchestrator.run_full_simulation, req.num_rounds, resume=checkpoint, **run_kwargs
+            )
+    except Exception:
+        orchestrator.release_operation(operation_token)
+        raise
 
+    started = {"status": "started", "num_rounds": len(plan.beats), "preset": plan.preset}
     if req.town:
-        if req.town not in orchestrator.agent_states:
-            return JSONResponse(
-                {
-                    "status": "error",
-                    "message": f"Unknown town: {req.town}. Available: {list(orchestrator.agent_states.keys())}",
-                },
-                status_code=404,
-            )
-        operation_token = orchestrator.try_reserve_operation("simulation")
-        if operation_token is None:
-            return JSONResponse(
-                {"status": "error", "message": "Simulation or replay already running"},
-                status_code=409,
-            )
-        try:
-            background_tasks.add_task(
-                orchestrator.run_single_town,
-                req.town,
-                req.num_rounds,
-                _operation_token=operation_token,
-                **run_kwargs,
-            )
-        except Exception:
-            orchestrator.release_operation(operation_token)
-            raise
-        return {
-            "status": "started",
-            "town": req.town,
-            "num_rounds": resolved_rounds,
-            "agents": len(orchestrator.agent_states[req.town]),
-            "preset": req.preset,
-        }
-    else:
-        total_agents = sum(len(v) for v in orchestrator.agent_states.values())
-        operation_token = orchestrator.try_reserve_operation("simulation")
-        if operation_token is None:
-            return JSONResponse(
-                {"status": "error", "message": "Simulation or replay already running"},
-                status_code=409,
-            )
-        try:
-            background_tasks.add_task(
-                orchestrator.run_full_simulation,
-                req.num_rounds,
-                _operation_token=operation_token,
-                resume=resume_checkpoint,
-                **run_kwargs,
-            )
-        except Exception:
-            orchestrator.release_operation(operation_token)
-            raise
-        return {
-            "status": "started",
-            "towns": list(orchestrator.agent_states.keys()),
-            "num_rounds": resolved_rounds,
-            "total_agents": total_agents,
-            "preset": req.preset,
-            "resumed_from": req.resume,
-        }
+        return {**started, "town": req.town, "agents": len(orchestrator.agent_states[req.town])}
+    playing = checkpoint["agent_states"] if checkpoint else orchestrator.agent_states
+    return {
+        **started,
+        "towns": list(playing),
+        "total_agents": sum(len(residents) for residents in playing.values()),
+        "resumed_from": req.resume,
+    }
+
+
+def _idle(orchestrator) -> JSONResponse | None:
+    """The answer to a transport with nothing to move: neither a run nor a replay."""
+    return None if orchestrator.is_playing else _error(409, "No simulation is running")
 
 
 @router.post("/pause")
 async def pause_simulation(request: Request):
     orchestrator = request.app.state.orchestrator
-    if not orchestrator.is_running:
-        return JSONResponse(
-            {"status": "error", "message": "No simulation is running"}, status_code=409
-        )
+    if idle := _idle(orchestrator):
+        return idle
     orchestrator.control.pause("paused")
     return {"status": "paused", **orchestrator.status_dict()}
 
@@ -235,7 +193,7 @@ async def resume_simulation(request: Request):
     orchestrator = request.app.state.orchestrator
     orchestrator.control.resume()
     return {
-        "status": "running" if orchestrator.is_running else "idle",
+        "status": "running" if orchestrator.is_playing else "idle",
         **orchestrator.status_dict(),
     }
 
@@ -250,12 +208,21 @@ async def set_speed(req: SpeedRequest, request: Request):
 @router.post("/skip-day")
 async def skip_day(request: Request):
     orchestrator = request.app.state.orchestrator
-    if not orchestrator.is_running:
-        return JSONResponse(
-            {"status": "error", "message": "No simulation is running"}, status_code=409
-        )
-    orchestrator.control.skip_day(orchestrator.calendar.get("day"))
+    if idle := _idle(orchestrator):
+        return idle
+    orchestrator.control.skip_day(orchestrator.status_dict()["day"])
     return {"status": "skipping", "to_day": orchestrator.control.skip_to_day}
+
+
+@router.post("/stop")
+async def stop(request: Request):
+    """End a run when the beat that is playing is over, or a replay at once.
+    What a run has played is written down, and a campaign can be resumed."""
+    orchestrator = request.app.state.orchestrator
+    if idle := _idle(orchestrator):
+        return idle
+    orchestrator.control.stop()
+    return {"status": "stopping", **orchestrator.status_dict()}
 
 
 @router.get("/status")
@@ -289,8 +256,9 @@ async def simulation_status(request: Request):
     agents_loaded = sum(len(v) for v in orchestrator.agent_states.values())
     has_results = orchestrator.district_summary is not None
 
-    # SimulationStatus-compatible status string for the frontend.
-    if orchestrator.is_running:
+    # SimulationStatus-compatible status string for the frontend. A recording
+    # that is on answers the transport of a run, so it counts as one.
+    if orchestrator.is_playing:
         status = "running"
     elif has_results:
         status = "completed"
@@ -298,7 +266,7 @@ async def simulation_status(request: Request):
         status = "idle"
 
     return {
-        "is_running": orchestrator.is_running,
+        "is_running": orchestrator.is_playing,
         "towns": list(orchestrator.agent_states.keys()),
         "agents": agent_summaries,
         "has_results": has_results,
@@ -366,7 +334,6 @@ async def replay_simulation(
     """
     from ..simulation.replay import load_cache_summary
 
-    event_bus = request.app.state.event_bus
     orchestrator = request.app.state.orchestrator
 
     resolved = _resolve_replay_path(req, request.app.state.scenario)
@@ -388,20 +355,13 @@ async def replay_simulation(
             status_code=409 if error == "legacy_artifact_restricted" else 404,
         )
 
+    await orchestrator.make_way()
     operation_token = orchestrator.try_reserve_operation("replay")
     if operation_token is None:
-        return JSONResponse(
-            {"status": "error", "message": "Simulation or replay already running"},
-            status_code=409,
-        )
+        return _error(409, "Simulation or replay already running")
     try:
         background_tasks.add_task(
-            _run_reserved_replay,
-            orchestrator,
-            event_bus,
-            str(resolved),
-            req.speed,
-            operation_token,
+            orchestrator.play_recording, resolved, req.speed, _operation_token=operation_token
         )
     except Exception:
         orchestrator.release_operation(operation_token)

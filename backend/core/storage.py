@@ -69,7 +69,9 @@ def save_json_atomic(path: Path | str, obj: Any, minify: bool = False) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             if minify:
-                json.dump(obj, f, separators=(",", ":"), default=str)
+                # In one piece: written bit by bit, a long run takes ten times
+                # as long, and the server waits for it.
+                f.write(json.dumps(obj, separators=(",", ":"), default=str))
             else:
                 json.dump(obj, f, indent=2, default=str)
         os.replace(tmp_name, path)

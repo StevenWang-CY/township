@@ -43,6 +43,8 @@ async def _run_reserved_injection(
     orchestrator = request.app.state.orchestrator
     event_bus = request.app.state.event_bus
     scenario = request.app.state.scenario
+    # Where somebody starts is not something this development did to them.
+    await orchestrator.let_everyone_start()
     before_by_agent = {}
     opinion_distribution_before = {stance: 0 for stance in scenario.valid_stance_ids}
     for town_agents in orchestrator.agent_states.values():
@@ -145,8 +147,10 @@ async def inject_god_view(req: GodViewRequest, request: Request):
     The shared mutation reservation remains held through reaction conversion,
     result publication, and summary construction. A new simulation or replay
     therefore cannot capture the tail of this injection as its own history.
+    A replay that is on gives way.
     """
     orchestrator = request.app.state.orchestrator
+    await orchestrator.make_way()
     operation_token = orchestrator.try_reserve_operation("god_view")
     if operation_token is None:
         return JSONResponse(

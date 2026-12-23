@@ -32,6 +32,9 @@ _PERSONA_FRONTMATTER_FIELDS = frozenset(
         "issue_weights",
         "turnout",
         "tier",
+        # their own words, and whether they may vote (optional)
+        "says",
+        "can_vote",
     }
 )
 _REQUIRED_PERSONA_FRONTMATTER_FIELDS = _PERSONA_FRONTMATTER_FIELDS - {
@@ -47,6 +50,8 @@ _REQUIRED_PERSONA_FRONTMATTER_FIELDS = _PERSONA_FRONTMATTER_FIELDS - {
     "issue_weights",
     "turnout",
     "tier",
+    "says",
+    "can_vote",
 }
 
 
@@ -123,6 +128,14 @@ def load_agent(filepath: Path) -> AgentDefinition:
         relationships=post.metadata.get("relationships", []) or [],
         idle_thoughts=post.metadata.get("idle_thoughts", []) or [],
         goals=post.metadata.get("goals", {}) or {},
+        persuadability=post.metadata.get("persuadability"),
+        party_loyalty=post.metadata.get("party_loyalty"),
+        media_diet=post.metadata.get("media_diet"),
+        issue_weights=post.metadata.get("issue_weights", {}),
+        turnout=post.metadata.get("turnout"),
+        tier=post.metadata.get("tier", "voice"),
+        says=post.metadata.get("says") or {},
+        can_vote=post.metadata.get("can_vote", True),
     )
 
 

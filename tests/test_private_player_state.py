@@ -157,17 +157,13 @@ def test_private_mutations_are_durable_before_response_and_survive_immediate_rel
                 json={
                     "user_id": user_id,
                     "agent_id": agent_id,
-                    "transcript": [
-                        {"role": "user", "content": "A durable private journal entry"}
-                    ],
+                    "transcript": [{"role": "user", "content": "A durable private journal entry"}],
                 },
             )
             assert journal_response.status_code == 200
 
             capability_doc = json.loads(state["capability_path"].read_text(encoding="utf-8"))
-            relationship_doc = json.loads(
-                state["relationship_path"].read_text(encoding="utf-8")
-            )
+            relationship_doc = json.loads(state["relationship_path"].read_text(encoding="utf-8"))
             journal_doc = json.loads(state["journal_path"].read_text(encoding="utf-8"))
             assert capability_doc[user_id] == hashlib.sha256(capability.encode("ascii")).hexdigest()
             assert relationship_doc[user_id][agent_id]["encounters"] == 1
@@ -182,9 +178,7 @@ def test_private_mutations_are_durable_before_response_and_survive_immediate_rel
             state["chat"].load_relationship_state()
             state["journal"].load_journal_state()
 
-            relationships = client.get(
-                f"/api/chat/relationships/{user_id}", headers=headers
-            )
+            relationships = client.get(f"/api/chat/relationships/{user_id}", headers=headers)
             journal = client.get(f"/api/journal/{user_id}", headers=headers)
             assert relationships.status_code == journal.status_code == 200
             assert relationships.json()["relationships"][agent_id]["encounters"] == 1
@@ -571,3 +565,43 @@ def test_upgrade_purges_unbound_legacy_private_records_before_tofu(tmp_path):
         _PLAYER_CAPABILITIES.clear()
         _PLAYER_CAPABILITIES.update(original_capabilities)
         player_state._capability_state_valid = original_valid
+
+
+def test_what_a_visitor_writes_about_themselves_is_not_kept(isolated_private_state):
+    """The page says it stays in their browser. A resident is told it for the
+    length of a talk."""
+    user_id = _player_id("private")
+    profile = {
+        "name": "Marisol Vane",
+        "town": "dover",
+        "political_leaning": "leans-somewhere",
+        "top_concerns": ["the culvert on Prospect"],
+        "personality": "I tell jokes at funerals.",
+    }
+    with TestClient(app) as client:
+        said = client.post(
+            f"/api/chat/{_first_agent_id()}",
+            json={"message": "Hello.", "user_id": user_id, "user_profile": profile},
+            headers=_headers("p"),
+        )
+        assert said.status_code == 200
+    kept = "".join(
+        p.read_text() for p in isolated_private_state["relationship_path"].parent.iterdir()
+    )
+    assert user_id in kept, "whom they met is"
+    for word in ("Marisol", "leans-somewhere", "culvert", "funerals"):
+        assert word not in kept
+
+
+def test_profiles_an_earlier_version_kept_are_forgotten(isolated_private_state, monkeypatch):
+    import backend.routes.chat as chat_route
+
+    path = isolated_private_state["relationship_path"]
+    old = {**chat_route._default_rel(), "trust": 10, "player_revealed_to_them": {"name": "Marisol"}}
+    path.write_text(json.dumps({"u1": {"carlos-restrepo": old}}))
+    monkeypatch.setattr(chat_route, "purge_unbound_private_records", lambda saved, **_: saved)
+
+    chat_route.load_relationship_state()
+
+    assert chat_route._RELATIONSHIPS["u1"]["carlos-restrepo"]["trust"] == 10
+    assert "Marisol" not in path.read_text() and '"trust": 10' in path.read_text()

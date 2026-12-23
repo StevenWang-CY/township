@@ -409,10 +409,7 @@ def test_mock_news_reactions_vary_across_personas_and_track_the_story(fast_mock)
     ]
     reasonings = []
     for persona_name, issues in rosters:
-        prompt = (
-            f"You are {persona_name}, a longtime resident of Dover, NJ.\n"
-            f"Top issues: {issues}"
-        )
+        prompt = f"You are {persona_name}, a longtime resident of Dover, NJ.\nTop issues: {issues}"
         result = run(provider.call_agent(prompt, news, tools=[react_to_news_tool]))
         reasonings.append(result["tool_use"]["input"]["reasoning"])
 
@@ -426,10 +423,7 @@ def test_mock_news_reaction_prefers_concern_the_story_touches(fast_mock):
     """When the story hits one of the agent's own issues, the stake line
     speaks to that issue rather than an unrelated one."""
     provider = fast_mock()
-    prompt = (
-        "You are Nadia Osei, a nurse in Morristown, NJ.\n"
-        "Top issues: childcare, transit, wages"
-    )
+    prompt = "You are Nadia Osei, a nurse in Morristown, NJ.\nTop issues: childcare, transit, wages"
     news = [
         {
             "role": "user",

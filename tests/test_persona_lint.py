@@ -14,12 +14,15 @@ For each scenario directory that ships agents, verify:
 New scenarios (e.g. scenarios/millbrook-budget) participate automatically the
 moment they have a scenario.json and an agents/ directory.
 """
+
+import shutil
 from pathlib import Path
 
 import pytest
-from conftest import REPO_ROOT
+from conftest import MILLBROOK_SCENARIO_DIR, REPO_ROOT
 
 from backend.core.agent_loader import agent_id_from_name
+from backend.core.persona import PersonaLines
 from backend.core.scenario import load_scenario
 
 SCENARIOS_ROOT = Path(REPO_ROOT) / "scenarios"
@@ -29,6 +32,7 @@ SCENARIO_DIRS = sorted(
     for p in (SCENARIOS_ROOT.iterdir() if SCENARIOS_ROOT.is_dir() else [])
     if (p / "scenario.json").is_file() and (p / "agents").is_dir()
 )
+
 
 @pytest.fixture(params=SCENARIO_DIRS, ids=lambda p: p.name)
 def scenario(request):
@@ -58,8 +62,7 @@ def test_personas_parse_and_leans_are_valid(scenario):
 def test_agent_town_dirs_match_town_files(scenario):
     orphan_towns = set(scenario.agents) - set(scenario.towns)
     assert not orphan_towns, (
-        f"{scenario.id}: agent town dirs without a towns/*.json file: "
-        f"{sorted(orphan_towns)}"
+        f"{scenario.id}: agent town dirs without a towns/*.json file: {sorted(orphan_towns)}"
     )
 
 
@@ -83,8 +86,7 @@ def test_relationships_resolve_to_real_agents(scenario):
                 elif target.lower() not in known:
                     unresolved.append(f"{d.name} -> {target}")
     assert not unresolved, (
-        f"{scenario.id}: relationships referencing unknown agents:\n  "
-        + "\n  ".join(unresolved)
+        f"{scenario.id}: relationships referencing unknown agents:\n  " + "\n  ".join(unresolved)
     )
 
 
@@ -94,8 +96,7 @@ def test_routine_locations_mostly_resolve_to_landmarks(scenario):
     misses: list[str] = []
     for town, defs in scenario.agents.items():
         landmark_names = {
-            lm.get("name")
-            for lm in scenario.towns.get(town, {}).get("landmarks", [])
+            lm.get("name") for lm in scenario.towns.get(town, {}).get("landmarks", [])
         }
         for d in defs:
             for entry in d.routine:
@@ -112,6 +113,27 @@ def test_routine_locations_mostly_resolve_to_landmarks(scenario):
     ratio = resolved / total
     assert ratio >= 0.8, (
         f"{scenario.id}: only {resolved}/{total} ({ratio:.0%}) routine locations "
-        f"resolve to town landmarks (need >=80%). Misses:\n  "
-        + "\n  ".join(misses)
+        f"resolve to town landmarks (need >=80%). Misses:\n  " + "\n  ".join(misses)
     )
+
+
+def test_the_persona_template_is_a_resident_who_loads(tmp_path):
+    """docs/persona-template.md says so, and shows every field an author has."""
+    package = tmp_path / "millbrook-budget"
+    shutil.copytree(MILLBROOK_SCENARIO_DIR, package, ignore=shutil.ignore_patterns("demo"))
+    shutil.copy(
+        Path(REPO_ROOT) / "docs" / "persona-template.md",
+        package / "agents" / "harlow-crossing" / "night-shift-nurse.md",
+    )
+    scenario = load_scenario(package)
+    priya = next(d for d in scenario.agents["harlow-crossing"] if d.name == "Priya Nair")
+    landmarks = {lm["name"] for lm in scenario.towns["harlow-crossing"]["landmarks"]}
+    assert sum(stop["location"] in landmarks for stop in priya.routine) >= 0.8 * len(priya.routine)
+    assert priya.can_vote and priya.persuadability and priya.party_loyalty
+    assert len(priya.says.arguments) >= 3 and set(priya.says.errands) <= set(priya.goals)
+
+
+def test_a_line_said_to_nobody_has_no_name_in_it():
+    PersonaLines(moves={"disagree": ["No, {first}."]})
+    with pytest.raises(ValueError, match="may be said to nobody"):
+        PersonaLines(moves={"won": ["We did it, {first}."]})

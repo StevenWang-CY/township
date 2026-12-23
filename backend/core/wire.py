@@ -152,6 +152,8 @@ def agent_state_to_wire(
         # ── additive: voices speak through the model, neighbors live in the ledger ──
         "tier": getattr(s.definition, "tier", "voice"),
         "home_town": town,
+        # False for a resident whose own story says they cannot vote.
+        "can_vote": s.definition.can_vote,
     }
 
 

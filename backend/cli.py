@@ -1,5 +1,6 @@
 """
-Township CLI — `township serve | run | replay | scenarios | new-scenario | new-agent`.
+Township CLI — `township serve | run | replay | scenarios | new-scenario | new-agent |
+new-neighbors`.
 
 Plain terminal output, no TUI. Heavy imports happen inside commands so
 `township --help` stays instant.
@@ -11,7 +12,6 @@ import asyncio
 import json
 import os
 import re
-import tempfile
 from pathlib import Path
 
 import typer
@@ -102,12 +102,18 @@ def serve(
         )
     import uvicorn
 
-    uvicorn.run("backend.main:app", host=host, port=port, reload=reload)
+    # A run in progress would keep the server, and its model calls, going long
+    # after Ctrl-C.
+    uvicorn.run(
+        "backend.main:app", host=host, port=port, reload=reload, timeout_graceful_shutdown=3
+    )
 
 
 @app.command()
 def run(
-    scenario: str = typer.Option(None, help="Scenario id (default: SCENARIO env or nj11-2026)."),
+    scenario: str = typer.Option(
+        None, help="Scenario id (default: SCENARIO env or nj11-2026; a resumed run knows its own)."
+    ),
     town: str = typer.Option(None, help="Run a single town instead of the whole district."),
     rounds: int = typer.Option(None, help="Cap the run at the first N rounds of the plan."),
     provider: str = typer.Option(None, help="LLM provider (sets LLM_PROVIDER)."),
@@ -133,7 +139,7 @@ def run(
     resume: str = typer.Option(
         None,
         "--resume",
-        help="Resume a persisted campaign run from its latest day checkpoint (runs/<run_id>).",
+        help="Go on with a persisted campaign run (runs/<run_id>) where it stopped, on the calendar it was started with.",
     ),
 ):
     """Run a headless simulation, then print the recap and the run directory."""
@@ -146,9 +152,24 @@ def run(
     from .core.scenario import load_scenario_with_fallback
     from .core.storage import runs_root
     from .providers import create_provider
+    from .simulation.beat_plan import BeatPlan
+    from .simulation.budget import BudgetGuard, usual_cost
     from .simulation.orchestrator import SimulationOrchestrator
 
-    scenario_id = scenario or os.environ.get("SCENARIO", "nj11-2026")
+    checkpoint: dict = {}
+    if resume:
+        if town:
+            raise typer.BadParameter(
+                "a run goes on with the towns it was started with; leave out --town"
+            )
+        try:
+            checkpoint = SimulationOrchestrator.load_checkpoint(runs_root() / resume)
+        except (OSError, ValueError) as exc:
+            raise typer.BadParameter(str(exc)) from exc
+
+    scenario_id = (
+        scenario or checkpoint.get("scenario_id") or os.environ.get("SCENARIO", "nj11-2026")
+    )
     sc = load_scenario_with_fallback(scenario_id)
     llm = create_provider(max_concurrent=10)
     bus = EventBus()
@@ -159,50 +180,49 @@ def run(
         raise typer.BadParameter(
             f"scenario {sc.id!r} has presets {sc.presets}, not {chosen_preset!r}"
         )
-    plan = sc.plan_for(chosen_preset, days=days, until_election=until_election)
-    if rounds:
-        plan = plan[:rounds]
+    try:
+        plan = (
+            BeatPlan.go_on(sc, checkpoint, rounds)
+            if checkpoint
+            else BeatPlan.choose(
+                sc, chosen_preset, days=days, until_election=until_election, rounds=rounds
+            )
+        )
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
-    n_agents = sum(len(v) for v in orch.agent_states.values())
+    playing = [town] if town in orch.agent_states else list(orch.agent_states)
+    if checkpoint:
+        playing = checkpoint.get("towns") or list(checkpoint["agent_states"])
+    residents = [a for t in playing for a in orch.agent_states[t]]
+    voices = sum(a.definition.tier == "voice" for a in residents)
     usage0 = llm.get_usage_report()
     provider_name = usage0.get("provider", "?")
     typer.echo(f"Scenario: {sc.id} — {sc.title}")
     typer.echo(
-        f"Provider: {provider_name} | {n_agents} agents | towns: {', '.join(orch.agent_states)}"
+        f"Provider: {provider_name} | {len(residents)} residents, {voices} of them written voices | "
+        f"towns: {', '.join(playing)}"
     )
-    plan_days = sorted({r.day for r in plan if r.day is not None})
+    beats = plan.beats
+    plan_days = sorted({r.day for r in beats if r.day is not None})
     typer.echo(
-        f"Preset: {chosen_preset} | {len(plan)} rounds"
-        + (f" over {len(plan_days)} days ({plan[0].date} → {plan[-1].date})" if plan_days else "")
+        f"Preset: {plan.preset} | {len(beats)} rounds"
+        + (f" over {len(plan_days)} days ({beats[0].date} → {beats[-1].date})" if plan_days else "")
     )
+    if checkpoint:
+        typer.echo(f"Resuming {resume} from day {checkpoint['day']}: {len(plan.left)} rounds to go")
 
-    # Paid providers confirm a campaign's rough cost first; the mock and the
-    # subscription CLI bill nothing at the margin.
-    if chosen_preset == "campaign" and provider_name not in ("mock", "claude-cli") and not yes:
-        from .simulation.budget import DEFAULT_MEAN_COST_USD
-
-        voices = n_agents if not town else len(orch.agent_states.get(town, []))
-        calls = sum(
-            (voices if "seed" in r.phases else 0)
-            + (max(1, voices // 2) * 3 if "converse" in r.phases else 0)
-            + (voices * len(r.news_ids) if "news" in r.phases else 0)
-            + (voices if any(p in r.phases for p in ("opinion", "reflect", "aftermath")) else 0)
-            for r in plan
-        )
-        est = calls * DEFAULT_MEAN_COST_USD
-        typer.echo(
-            f"Estimated {calls} model calls ≈ ${est:.2f} at ~${DEFAULT_MEAN_COST_USD:.3f}/call."
-        )
+    # Paid providers confirm a campaign's rough cost first. The mock, the
+    # subscription CLI and a model on this machine bill nothing at the margin.
+    if plan.preset == "campaign" and not BudgetGuard(budget, llm).free and not yes:
+        # Only the written voices ever reach the model; the neighbors cost nothing.
+        calls = round(sum(orch.planned_calls(spec, playing) for spec in plan.left))
+        each = usual_cost(usage0.get("default_model"))
+        typer.echo(f"Estimated {calls} model calls ≈ ${calls * each:.2f} at ~${each:.3f}/call.")
         if budget is None:
             typer.confirm("Continue?", abort=True)
         else:
             typer.echo(f"Budget guard armed at ${budget:.2f}.")
-
-    resume_checkpoint = None
-    if resume:
-        run_dir = runs_root() / resume
-        resume_checkpoint = SimulationOrchestrator.load_checkpoint(run_dir)
-        typer.echo(f"Resuming {resume} from day {resume_checkpoint.get('day')}")
 
     async def _on_round_started(e):
         where = f" [{e.town}]" if getattr(e, "town", None) else ""
@@ -224,24 +244,40 @@ def run(
     )
     if town:
         summary = asyncio.run(orch.run_single_town(town, rounds, **run_kwargs))
+    else:
+        district = asyncio.run(
+            orch.run_full_simulation(rounds, resume=checkpoint or None, **run_kwargs)
+        )
+    if orch.stopped_reason and not orch.stopped_at:
+        typer.echo(
+            f"${orch.budget.limit:.2f} does not cover the first beat. Nothing was played.", err=True
+        )
+        raise typer.Exit(code=1)
+    if town:
         typer.echo(
             f"\n{town}: {summary.total_conversations} conversations, "
             f"distribution {summary.opinion_distribution}"
         )
     else:
-        district = asyncio.run(
-            orch.run_full_simulation(rounds, resume=resume_checkpoint, **run_kwargs)
+        label = sc.option_label.get
+        stands = ", ".join(
+            f"{label(k, k)} {v:g}%"
+            for k, v in district.prediction.items()
+            if v or k in sc.option_ids
         )
-        typer.echo(f"\nDistrict prediction: {district.prediction}")
-        if district.election and district.election.get("district"):
-            d = district.election["district"]
-            typer.echo(
-                f"Election ({district.election['mode']}): {d['tally']} — winner {d['winner']}, turnout {d['turnout']:.0%}"
-            )
+        typer.echo(f"\nWhere residents stand: {stands}")
+        election = district.election or {}
+        count = election.get("district") or {}
+        if election.get("mode") == "ballots" and any(count["tally"].values()):
+            ballots = ", ".join(f"{label(k, k)} {n}" for k, n in count["tally"].items())
+            ahead = f"{label(count['winner'], count['winner'])} won" if count["winner"] else "a tie"
+            typer.echo(f"The count: {ballots} ({ahead}, {count['turnout']:.0%} of residents voted)")
     if orch.stopped_reason:
         typer.echo(f"Stopped early: {orch.stopped_reason} at {orch.stopped_at}")
+    if orch.stopped_reason == "signed_out":
+        typer.echo("Run `claude` and sign in, then go on with --resume and the run's id.")
     if demo_out:
-        asyncio.run(orch.save_cache(demo_out, usage=llm.get_usage_report()))
+        asyncio.run(orch.save_cache(demo_out))
         typer.echo(f"Demo cache written to: {demo_out}")
 
     usage = llm.get_usage_report()
@@ -261,7 +297,10 @@ def new_neighbors(
     per_town: int = typer.Option(None, "--per-town", help="Override the population-scaled count."),
     force: bool = typer.Option(False, "--force", help="Overwrite existing _neighbors.json files."),
 ):
-    """Generate each town's background population (agents/<town>/_neighbors.json)."""
+    """Generate each town's background population (agents/<town>/_neighbors.json).
+
+    With --force whoever lived there before is gone, and so are their looks in
+    cast.json. A package that would not load with the new ones is left as it was."""
     from .community.neighbors import write_neighbors
     from .core.scenario import load_scenario_with_fallback
 
@@ -270,8 +309,18 @@ def new_neighbors(
         paths = write_neighbors(sc, seed=seed, per_town=per_town, force=force)
     except FileExistsError as exc:
         raise typer.BadParameter(str(exc)) from exc
+    except Exception as exc:
+        typer.echo(
+            f"Nothing was changed. With new neighbors the package would not load: {exc}", err=True
+        )
+        raise typer.Exit(code=1) from exc
     for path in paths:
         typer.echo(f"wrote {path}")
+    if any(path.name == "cast.json" for path in paths):
+        typer.echo(
+            "cast.json no longer describes the neighbors who are gone. The new ones have an "
+            "ordinary look until you write them one."
+        )
     typer.echo(
         "Neighbors are fictional composites; review the files, then commit them with the scenario."
     )
@@ -346,7 +395,7 @@ def replay(
 
 @app.command()
 def scenarios():
-    """List every scenario package under scenarios/."""
+    """List every scenario package, and check how evenly each treats its options."""
     from .core.scenario import load_scenario, scenario_search_roots
 
     by_id: dict[str, Path] = {}
@@ -363,170 +412,38 @@ def scenarios():
     for path in found:
         try:
             sc = load_scenario(path)
-            n_agents = sum(len(v) for v in sc.agents.values())
-            typer.echo(
-                f"{sc.id:<20} {sc.title} — {len(sc.towns)} towns, "
-                f"{n_agents} agents, {sc.total_rounds} rounds"
-            )
+            report = _evenness(sc)
         except Exception as e:
             typer.echo(f"{path.name:<20} INVALID: {e}")
+            continue
+        people = [d for residents in sc.agents.values() for d in residents]
+        voices = sum(d.tier == "voice" for d in people)
+        typer.echo(
+            f"{sc.id:<20} {sc.title}: {len(sc.towns)} towns, {len(people)} residents "
+            f"({voices} written voices), {sc.total_rounds} rounds"
+        )
+        for line in report:
+            typer.echo(f"{'':<20} {line}")
 
 
-# ─── Scaffolding templates ─────────────────────────────────────
+def _evenness(sc) -> list[str]:
+    """What the package itself hands each option, before anyone says a word:
+    how many reasons for and against, and which way its headlines push."""
+    from .simulation.arguments import ArgumentLibrary, balance, headline_push, imbalances
+    from .simulation.influence import InfluenceModel
 
-
-def _template_scenario_json(scenario_id: str) -> dict:
-    return {
-        "id": scenario_id,
-        "title": scenario_id.replace("-", " ").title(),
-        "question": "What should the town decide? (Edit scenario.json to frame your question.)",
-        "kind": "vote",
-        "options": [
-            {"id": "option-a", "name": "Option A", "label": "Option A", "color": "#4A8FBF"},
-            {"id": "option-b", "name": "Option B", "label": "Option B", "color": "#C0792A"},
-        ],
-        "undecided": {"id": "undecided", "label": "Undecided", "color": "#D1D5DB"},
-        "dates": {
-            "decision_day": "2026-12-01",
-            "prose": "The town decides on December 1, 2026.",
-        },
-        "context_md": (
-            "You are a resident of Townsville. The community faces a decision "
-            "between Option A and Option B on December 1, 2026."
-        ),
-        "context_short_md": "Townsville decides between Option A and Option B on December 1, 2026.",
-        "responsible_use": {
-            "core_notice": (
-                "Township is a simulation, not a poll. Its outputs do not measure "
-                "real public opinion and must never be presented as if they do."
-            ),
-            "residents_notice": (
-                "Residents in this scaffold are fictional characters created for simulation."
-            ),
-            "subjects_notice": (
-                "Replace this scaffold notice with accurate context and sourcing for any "
-                "people, places, or institutions your scenario references."
-            ),
-            "outputs_notice": (
-                "Outputs are synthetic scenario results, not measurements, predictions, "
-                "or evidence about real people."
-            ),
-        },
-        "round_plan": [
-            {"round": 0, "phases": ["seed"], "clock": "08:00"},
-            {"round": 1, "phases": ["converse", "opinion"], "clock": "12:00"},
-            {"round": 2, "phases": ["converse", "opinion", "decide"], "clock": "18:00"},
-        ],
-        "news": [],
-        "weather_schedule": ["clear", "cloudy", "clear"],
-        "gossip_rounds": [],
-        "town_order": ["townsville"],
-    }
-
-
-_TEMPLATE_TOWN = {
-    "name": "Townsville",
-    "tagline": "A town deciding together",
-    "accent_color": "#7A9E7E",
-    "demographics": {"population": 1000},
-    "character": "A small template town. Replace with your own texture.",
-    "landmarks": [
-        {
-            "name": "Town Hall",
-            "x": 500,
-            "y": 300,
-            "width": 200,
-            "height": 150,
-            "color": "#8B7355",
-            "type": "civic",
-            "description": "Where the decision happens.",
-        },
-        {
-            "name": "Main Street Cafe",
-            "x": 200,
-            "y": 500,
-            "width": 150,
-            "height": 100,
-            "color": "#C9A66B",
-            "type": "commercial",
-            "description": "Where people actually talk.",
-        },
-    ],
-}
-
-
-def _persona_md(
-    name: str,
-    town: str,
-    lean: str,
-    description: str,
-    occupation: str,
-    counterpart: str | None = None,
-    routine_locations: tuple[str, str] = ("Main Street Cafe", "Town Hall"),
-) -> str:
-    import frontmatter
-
-    metadata = {
-        "name": name,
-        "town": town,
-        "description": description,
-        "age": 45,
-        "occupation": occupation,
-        "household": "Lives locally.",
-        "income_bracket": "~$60k",
-        "language": "English",
-        "political_registration": "unaffiliated",
-        "initial_lean": lean,
-        "top_concerns": ["the town's future", "keeping taxes reasonable"],
-        "routine": [
-            {
-                "time": "09:00",
-                "location": routine_locations[0],
-                "activity": "Morning coffee and talk",
-            },
-            {
-                "time": "14:00",
-                "location": routine_locations[1],
-                "activity": "Errands and gossip",
-            },
-        ],
-        "relationships": (
-            [
-                {
-                    "agent": counterpart,
-                    "type": "neighbor",
-                    "strength": 0.5,
-                    "context": "They talk over the fence most mornings",
-                }
-            ]
-            if counterpart
-            else []
-        ),
-        "idle_thoughts": ["I keep going back and forth on this decision."],
-    }
-    content = (
-        f"You are {name}, a resident of the town. Write this persona in second person: "
-        "their history, voice, worries, and what would change their mind. "
-        "The richer this file, the better the deliberation."
+    library = ArgumentLibrary(sc, InfluenceModel(sc))
+    counts = ", ".join(
+        f"{sc.option_label[option]} {row['for']} for and {row['against']} against"
+        for option, row in balance(library).items()
     )
-    return frontmatter.dumps(frontmatter.Post(content, **metadata)) + "\n"
-
-
-def _publish_new_text(path: Path, text: str) -> None:
-    """Atomically create a complete new file without overwriting a race winner."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(text)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.link(temporary, path)
-    finally:
-        try:
-            os.unlink(temporary)
-        except FileNotFoundError:
-            pass
+    lines = [f"Reasons: {counts}"]
+    for preset in sc.presets:
+        push = headline_push(sc, sc.plan_for(preset))
+        if any(push.values()):
+            told = ", ".join(f"{sc.option_label[o]} {n:+.2f}" for o, n in push.items())
+            lines.append(f"Headlines ({preset}): {told}")
+    return [*lines, *(f"Uneven {problem}" for problem in imbalances(library))]
 
 
 @app.command("new-scenario")
@@ -535,6 +452,8 @@ def new_scenario(
     dest: Path = _DEST_DIR_OPTION,
 ):
     """Scaffold a minimal scenario package that loads and lints out of the box."""
+    from .scaffold import write_scenario
+
     root = dest or _authoring_scenarios_dir()
     try:
         target = _scenario_child(root, scenario_id)
@@ -545,45 +464,17 @@ def new_scenario(
         typer.echo(f"{target} already exists — refusing to overwrite.", err=True)
         raise typer.Exit(code=1)
 
-    (target / "towns").mkdir(parents=True)
-    (target / "agents" / "townsville").mkdir(parents=True)
-    (target / "options").mkdir()
-
-    (target / "scenario.json").write_text(
-        json.dumps(_template_scenario_json(scenario_id), indent=2) + "\n", encoding="utf-8"
-    )
-    (target / "towns" / "townsville.json").write_text(
-        json.dumps(_TEMPLATE_TOWN, indent=2) + "\n", encoding="utf-8"
-    )
-    (target / "agents" / "townsville" / "first-resident.md").write_text(
-        _persona_md(
-            "Alex Morgan",
-            "townsville",
-            "option-a",
-            "Longtime resident who backs Option A.",
-            "Shop owner",
-            counterpart="Riley Chen",
-        ),
-        encoding="utf-8",
-    )
-    (target / "agents" / "townsville" / "second-resident.md").write_text(
-        _persona_md(
-            "Riley Chen",
-            "townsville",
-            "undecided",
-            "Newer arrival still weighing both options.",
-            "Teacher",
-            counterpart="Alex Morgan",
-        ),
-        encoding="utf-8",
-    )
+    write_scenario(target, scenario_id)
 
     # Prove the scaffold actually loads before declaring success.
     from .core.scenario import load_scenario
 
     sc = load_scenario(target)
     typer.echo(f"Created scenario {sc.id!r} at {target}")
-    typer.echo("Next: edit scenario.json, add towns/, and write personas in agents/<town>/.")
+    typer.echo(
+        "Next: edit scenario.json, add towns/, write the reasons in options/ "
+        "and the personas in agents/<town>/."
+    )
     typer.echo(f"Try it: township run --scenario {scenario_id} --provider mock")
 
 
@@ -597,6 +488,7 @@ def new_agent(
     """Add a persona skeleton with valid frontmatter for the scenario's stances."""
     from .core.agent_loader import agent_id_from_name
     from .core.scenario import load_scenario
+    from .scaffold import persona_md, publish_new_text
 
     root = dest or _authoring_scenarios_dir()
     try:
@@ -633,24 +525,18 @@ def new_agent(
     path.parent.mkdir(parents=True, exist_ok=True)
 
     landmarks = [lm.get("name") for lm in sc.towns[town].get("landmarks", []) if lm.get("name")]
-    routine_locations = (
-        (
-            landmarks[0],
-            landmarks[min(1, len(landmarks) - 1)],
-        )
-        if landmarks
-        else ("Town Center", "Town Center")
-    )
-    body = _persona_md(
+    body = persona_md(
         name,
         town,
         sc.undecided_id,
         f"A resident of {town} with a view worth hearing.",
         "Resident",
-        routine_locations=routine_locations,
+        stops=(landmarks[0], landmarks[min(1, len(landmarks) - 1)])
+        if landmarks
+        else ("Town Center", "Town Center"),
     )
     try:
-        _publish_new_text(path, body)
+        publish_new_text(path, body)
         load_scenario(scenario_dir)
     except FileExistsError as exc:
         typer.echo(f"{path} already exists — refusing to overwrite.", err=True)
@@ -662,6 +548,11 @@ def new_agent(
 
     typer.echo(f"Created {path}")
     typer.echo(f"Valid stances for initial_lean: {', '.join(sc.valid_stance_ids)}")
+    if (scenario_dir / "cast.json").is_file():
+        typer.echo(
+            f"Say what they look like in {scenario_dir / 'cast.json'}, under {new_agent_id!r}. "
+            "Until then they have an ordinary look."
+        )
 
 
 if __name__ == "__main__":

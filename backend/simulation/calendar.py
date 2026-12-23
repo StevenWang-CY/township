@@ -62,9 +62,9 @@ def expand_campaign(
         start = election - timedelta(days=days - 1)
     end = election if until_election else election + timedelta(days=campaign.aftermath_days)
 
-    news_by_day: dict[tuple[int, str | None], list[tuple[str, list[str]]]] = {}
+    news_by_day: dict[tuple[int, str | None], list[str]] = {}
     for item in campaign.news_schedule:
-        news_by_day.setdefault((item.day, item.beat), []).append((item.news_id, list(item.towns)))
+        news_by_day.setdefault((item.day, item.beat), []).append(item.news_id)
     events_by_day: dict[tuple[int, str | None], list] = {}
     for ev in campaign.events:
         events_by_day.setdefault((ev.day, ev.beat), []).append(ev)
@@ -82,23 +82,21 @@ def expand_campaign(
         if campaign.weather:
             weather = campaign.weather[(day_num - 1) % len(campaign.weather)]
         first_of_day = True
+        # Something scheduled for a moment this kind of day does not have (a
+        # Sunday has no midday), or for no moment at all, still happens that
+        # day: an event on the first beat that is free, a headline with the
+        # day's other news, or first thing if no beat carries any.
+        held = {beat.beat for beat in beats}
+        first = beats[0].beat if beats else None
+        with_the_news = next((b.beat for b in beats if "news" in b.phases), first)
+        for schedule, instead in ((news_by_day, with_the_news), (events_by_day, None)):
+            for key in [k for k in schedule if k[0] == day_num and k[1] not in held | {instead}]:
+                schedule.setdefault((day_num, instead), []).extend(schedule.pop(key))
         for beat in beats:
             phases = list(beat.phases)
-            news_ids: list[str] = []
-            for key in ((day_num, beat.beat), (day_num, None)):
-                for news_id, _towns in news_by_day.get(key, []):
-                    if news_id not in news_ids:
-                        news_ids.append(news_id)
-            # A day-level news item lands on the first beat that carries news,
-            # else on the first beat of the day.
-            if (day_num, None) in news_by_day and "news" in phases:
-                news_by_day.pop((day_num, None))
-            elif (day_num, None) in news_by_day and first_of_day:
-                for news_id, _towns in news_by_day.pop((day_num, None)):
-                    if news_id not in news_ids:
-                        news_ids.append(news_id)
-                if "news" not in phases:
-                    phases.insert(0, "news")
+            news_ids = list(dict.fromkeys(news_by_day.get((day_num, beat.beat), [])))
+            if news_ids and "news" not in phases:
+                phases.insert(0, "news")  # a headline brings its phase with it
             event = None
             label = None
             for key in ((day_num, beat.beat), (day_num, None)):

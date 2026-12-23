@@ -1,6 +1,8 @@
 import asyncio
 import json
 import logging
+import time
+from collections import Counter
 from pathlib import Path
 
 from ..core.artifacts import (
@@ -31,6 +33,7 @@ from ..core.types import (
     WeatherChangedEvent,
     WorldClockTickEvent,
 )
+from .control import RunControl, where_it_is
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +64,8 @@ EVENT_TYPE_MAP = {
 EVENT_DELAYS = {
     "round_started": 1.0,
     "round_ended": 0.4,
-    "agent_moved": 0.3,
+    # A whole town changes places when the hour does: they set off together.
+    "agent_moved": 0.04,
     "agent_speech": 1.5,
     "conversation_started": 0.5,
     "conversation_ended": 0.3,
@@ -96,46 +100,100 @@ def _deserialize_event(event_data: dict):
         return None
 
 
-async def replay(event_bus: EventBus, cache_path: str, speed: float = 1.0):
-    """
-    Load cached simulation from JSON, emit events through event_bus at controlled speed.
+class Recording:
+    """A recorded run on its way through the bus again. It answers the same
+    transport as a live one: pause, speed, on to the next day, stop."""
 
-    Args:
-        event_bus: The EventBus to publish replay events to.
-        cache_path: Path to the simulation_cache.json file.
-        speed: Playback speed multiplier. 1.0 = real-time, 2.0 = double speed, 0.5 = half speed.
-    """
-    path = Path(cache_path)
-    if not path.exists():
-        logger.error(f"Cache file not found: {cache_path}")
+    def __init__(self, event_bus: EventBus, events: list[dict], control: RunControl) -> None:
+        self.bus, self.events, self.control = event_bus, events, control
+        # How the run opened, the beat that is on, and what each town came to
+        # at the end of its last one.
+        self._opening: dict = {}
+        self._beat: dict = {}
+        self._towns: dict[str, dict] = {}
+        self._over = True
+
+    @classmethod
+    def load(cls, event_bus: EventBus, path: str | Path, control: RunControl) -> "Recording":
+        document = json.loads(Path(path).read_text(encoding="utf-8"))
+        return cls(event_bus, require_replay_artifact(document), control)
+
+    def status(self) -> dict:
+        """Where it is, the way a run says where it is."""
+        status = {key: self._opening.get(key) for key in ("preset", "run_id")}
+        if not self._beat:
+            return status
+        rounds = self._beat["total_rounds"]
+        return {
+            **status,
+            **where_it_is(self._beat, self._opening.get("plan") or [], rounds),
+            "current_round": self._beat["round"],
+            "total_rounds": rounds,
+        }
+
+    async def play(self) -> None:
+        for row in self.events:
+            kind = row.get("type", "unknown")
+            if kind in PRIVATE_EVENT_TYPES:
+                logger.warning("Skipping private event type during replay: %s", kind)
+                continue
+            event = _deserialize_event(row)
+            if event is None:
+                continue
+            await self.control.wait()
+            if self.control.stopping:
+                break
+            self._keep_up_with(row)
+            began = time.monotonic()
+            await self.bus.publish(event)
+            await self.control.rest(self._beat.get("day"), EVENT_DELAYS.get(kind, 0.5), began)
+            # However fast it goes, nobody watching is left behind: a recording
+            # is only a show, and can wait for them.
+            await asyncio.sleep(0)
+            await self.bus.let_them_catch_up()
+        if not self._over:
+            await self.bus.publish(SimulationEndedEvent(summary=self._as_far_as_it_got()))
+
+    def _keep_up_with(self, row: dict) -> None:
+        kind = row["type"]
+        if kind == "simulation_started":
+            self._opening, self._beat, self._towns, self._over = row, {}, {}, False
+        elif kind == "round_started":
+            self._beat = row
+            self.control.begin_beat(row.get("day"))
+        elif kind == "round_ended":
+            self._towns.update({town["town"]: town for town in row.get("summary") or []})
+        elif kind == "simulation_ended":
+            self._over = True
+
+    def _as_far_as_it_got(self) -> dict:
+        """The end of a recording that was cut short: where the towns stood by
+        then, and nothing of what came after."""
+        opinions: Counter[str] = Counter()
+        for town in self._towns.values():
+            opinions.update(town.get("opinions") or {})
+        return {
+            "round": self._beat.get("round", 0),
+            "town_summaries": list(self._towns.values()),
+            "overall_opinions": dict(opinions),
+            "cross_town_themes": [],
+            "consensus_zones": [],
+            "fault_lines": [],
+            "stopped_reason": "stopped",
+        }
+
+
+async def replay(event_bus: EventBus, cache_path: str, speed: float = 1.0) -> None:
+    """Play a recording through ``event_bus`` from beginning to end, ``speed``
+    times as fast as people talk."""
+    if not Path(cache_path).exists():
+        logger.error("Cache file not found: %s", cache_path)
         return
-
-    with open(path) as f:
-        cache_data = json.load(f)
-    events = require_replay_artifact(cache_data)
-    logger.info(f"Replaying {len(events)} events at {speed}x speed from {cache_path}")
-
-    speed = max(0.1, speed)  # Minimum 0.1x to prevent division issues
-
-    for event_data in events:
-        event_type = event_data.get("type", "unknown")
-        if event_type in PRIVATE_EVENT_TYPES:
-            logger.warning("Skipping private event type during replay: %s", event_type)
-            continue
-        event = _deserialize_event(event_data)
-        if event is None:
-            continue
-
-        # Publish the event
-        await event_bus.publish(event)
-
-        # Wait based on event type and speed
-        base_delay = EVENT_DELAYS.get(event_type, 0.5)
-        actual_delay = base_delay / speed
-
-        if actual_delay > 0:
-            await asyncio.sleep(actual_delay)
-
+    control = RunControl()
+    control.set_speed(speed)
+    recording = Recording.load(event_bus, cache_path, control)
+    logger.info("Replaying %d events at %gx from %s", len(recording.events), speed, cache_path)
+    await recording.play()
     logger.info("Replay complete")
 
 

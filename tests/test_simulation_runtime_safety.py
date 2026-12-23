@@ -10,19 +10,17 @@ import pytest
 from starlette.requests import Request
 from starlette.testclient import TestClient
 
+from backend.core.agent_loader import agent_id_from_name
 from backend.core.event_bus import EventBus
 from backend.core.scenario import load_scenario
 from backend.core.storage import PROJECT_ROOT as APPLICATION_ROOT
-from backend.core.types import NewsReaction, Opinion
+from backend.core.types import AgentSpeechEvent, NewsReaction, Opinion, SimulationStartedEvent
 from backend.main import app
 from backend.providers.mock import MockProvider
 from backend.routes.gods_view import GodViewRequest, inject_god_view
 from backend.routes.simulation import PROJECT_ROOT as REPLAY_ROOT
-from backend.simulation.orchestrator import (
-    DEFAULT_CACHE_PATH,
-    SimulationOrchestrator,
-)
-from backend.simulation.round_manager import RoundManager
+from backend.simulation import run_record
+from backend.simulation.orchestrator import SimulationOrchestrator
 
 MILLBROOK_DIR = Path(__file__).resolve().parents[1] / "scenarios" / "millbrook-budget"
 
@@ -43,7 +41,7 @@ def _run_events(orchestrator: SimulationOrchestrator):
     return list(orchestrator._last_run_events)
 
 
-def test_round_barriers_weather_caps_and_gossip_order(runtime):
+def test_round_barriers_weather_caps_and_visits(runtime):
     orchestrator, _, bus, scenario = runtime
     observed_rounds: list[tuple[int, int]] = []
 
@@ -73,47 +71,31 @@ def test_round_barriers_weather_caps_and_gossip_order(runtime):
         )
         assert last_end < first_next_start
 
-    agent_towns = {
-        agent.agent_id: town
-        for town, agents in orchestrator.agent_states.items()
-        for agent in agents
-    }
-    cross_town_starts = [
-        (index, event)
-        for index, event in enumerate(events)
-        if event.type == "conversation_started"
-        and len({agent_towns[agent_id] for agent_id in event.conversation.participants}) > 1
+    # On the visiting rounds the package's old friends go and see each other:
+    # the guest crosses the river first, and the talk is inside the round.
+    visits = [
+        event.conversation
+        for event in events
+        if event.type == "conversation_started" and event.conversation.why.kind == "visit"
     ]
-    assert cross_town_starts
-    assert {event.conversation.round for _, event in cross_town_starts} == {2, 3}
-
-    round_2_end = max(
-        index
-        for index, event in enumerate(events)
-        if event.type == "round_ended" and event.round == 2
-    )
-    round_3_start = min(
-        index
-        for index, event in enumerate(events)
-        if event.type == "round_started" and event.round == 3
-    )
-    round_2_gossip = [index for index, event in cross_town_starts if event.conversation.round == 2]
-    assert round_2_end < min(round_2_gossip) < round_3_start
-
-    round_3_end = max(
-        index
-        for index, event in enumerate(events)
-        if event.type == "round_ended" and event.round == 3
-    )
-    simulation_end = next(
-        index for index, event in enumerate(events) if event.type == "simulation_ended"
-    )
-    round_3_gossip = [index for index, event in cross_town_starts if event.conversation.round == 3]
-    assert round_3_end < min(round_3_gossip) < simulation_end
+    assert [talk.round for talk in visits] == [2, 3]
+    pairs = [set(map(agent_id_from_name, p.agents)) for p in scenario.config.cross_town_pairs]
+    assert [set(talk.participants[:2]) for talk in visits] == pairs
+    for talk in visits:
+        guest = orchestrator.get_agent_state(talk.participants[0])
+        assert guest.definition.town != talk.town
+        crossed = [
+            event.type
+            for event in events
+            if (event.type == "agent_moved" and event.agent_id == guest.agent_id)
+            or (event.type == "conversation_started" and event.conversation.id == talk.id)
+            if getattr(event, "town", talk.town) == talk.town
+        ]
+        assert "agent_moved" in crossed[: crossed.index("conversation_started")]
     assert orchestrator.current_round == 3
 
 
-def test_one_round_cap_emits_one_weather_and_no_gossip(runtime):
+def test_one_round_cap_emits_one_weather_and_no_visits(runtime):
     orchestrator, _, _, scenario = runtime
     asyncio.run(orchestrator.run_full_simulation(num_rounds=1))
     events = _run_events(orchestrator)
@@ -147,7 +129,7 @@ def test_sequential_runs_have_fresh_state_events_summaries_and_usage(runtime):
     first_dir, second_dir, third_dir, first_shape, second_shape = asyncio.run(run_three())
     assert first_dir and second_dir and third_dir
     assert first_shape == second_shape
-    assert all(shape == (1, 2, 0) for shape in second_shape)
+    assert all(shape == (1, 1, 0) for shape in second_shape)
 
     summaries = [
         json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
@@ -287,6 +269,41 @@ def test_slow_late_join_replay_times_out_and_is_evicted(monkeypatch):
     assert socket not in bus._ws_connections
 
 
+def test_a_newcomer_is_told_a_resumed_run_from_its_first_beginning():
+    class Told:
+        def __init__(self):
+            self.messages: list[dict] = []
+
+        async def send_text(self, message):
+            self.messages.append(json.loads(message))
+
+    async def newcomer(bus) -> list[str]:
+        socket = Told()
+        await bus.subscribe_ws(socket)
+        return [m["type"] if m["type"] != "agent_speech" else m["text"] for m in socket.messages]
+
+    def line(text: str) -> AgentSpeechEvent:
+        return AgentSpeechEvent(
+            agent_id="ana", agent_name="Ana", text=text, town="dover", location="Park"
+        )
+
+    async def exercise():
+        bus = EventBus()
+        # Another process played the first days; only the record knows them.
+        earlier = [SimulationStartedEvent(run_id="r1").model_dump(), line("day one").model_dump()]
+        await bus.recall(earlier)
+        await bus.publish(SimulationStartedEvent(run_id="r1", resumed_from_day=1))
+        await bus.publish(line("day two"))
+        resumed = await newcomer(bus)
+        # A new run starts the telling again.
+        await bus.publish(SimulationStartedEvent(run_id="r2"))
+        return resumed, await newcomer(bus)
+
+    resumed, fresh = asyncio.run(exercise())
+    assert resumed == ["simulation_started", "day one", "simulation_started", "day two"]
+    assert fresh == ["simulation_started"]
+
+
 def test_late_join_replay_is_atomic_with_concurrent_publish():
     bus = EventBus()
 
@@ -380,6 +397,38 @@ def test_hydration_future_resolves_when_live_backlog_evicts_socket(monkeypatch):
 
     socket = asyncio.run(exercise())
     assert socket not in bus._ws_connections
+
+
+@pytest.mark.parametrize("trouble", ["reads nothing", "breaks"])
+def test_a_page_that_falls_behind_is_hung_up_on(monkeypatch, trouble):
+    """It connects anew when its line closes, and is told the whole run then.
+    Left on an open line it would never hear another word."""
+    bus = EventBus()
+    monkeypatch.setattr(bus, "WS_LIVE_BACKLOG_LIMIT", 2)
+
+    class Page:
+        closed_with = None
+
+        async def send_text(self, _message):
+            if trouble == "breaks":
+                raise RuntimeError("the line broke")
+            await asyncio.Event().wait()
+
+        async def close(self, code):
+            self.closed_with = code
+
+    async def exercise():
+        page = Page()
+        assert await bus.subscribe_ws(page)
+        for i in range(6):
+            await bus.publish(SimpleNamespace(type=f"event-{i}"))
+        await asyncio.sleep(0.01)
+        return page
+
+    page = asyncio.run(exercise())
+    assert page not in bus._ws_connections
+    assert page.closed_with == 1013
+    assert not bus._ws_closing
 
 
 def test_operation_reservation_is_atomic_and_shared_by_replay(runtime):
@@ -572,38 +621,29 @@ def test_god_view_holds_external_reservation_and_uses_exact_opinion_snapshots(
     }
 
 
-def test_conversation_movement_preserves_origin(runtime, monkeypatch):
-    orchestrator, provider, bus, scenario = runtime
-    town = "harlow-crossing"
-    agent_a, agent_b = orchestrator.agent_states[town][:2]
-    origin_a = agent_a.current_location
-    origin_b = agent_b.current_location
-    destination = scenario.towns[town]["landmarks"][1]["name"]
-    manager = RoundManager(provider, bus, scenario)
-    # Conversations now meet where the pair's routines put them; pin the
-    # meeting place so the test asserts the movement contract, not the map.
-    monkeypatch.setattr(manager, "_meeting_place", lambda *_args, **_kw: destination)
-
-    asyncio.run(manager._run_conversation(agent_a, agent_b, round_num=1))
-    moved = [event for event in bus.get_event_log() if event.type == "agent_moved"]
-    by_agent = {event.agent_id: event for event in moved}
-    assert by_agent[agent_a.agent_id].from_location == origin_a
-    assert by_agent[agent_b.agent_id].from_location == origin_b
-    assert by_agent[agent_a.agent_id].to_location == destination
-    assert by_agent[agent_b.agent_id].to_location == destination
+def test_every_move_starts_where_the_last_one_ended(runtime):
+    orchestrator, _, _, _ = runtime
+    asyncio.run(orchestrator.run_full_simulation(num_rounds=4))
+    events = _run_events(orchestrator)
+    at = {agent["id"]: agent["location"] for agent in events[0].agents}
+    moves = [event for event in events if event.type == "agent_moved"]
+    assert moves
+    for move in moves:
+        assert move.from_location == at[move.agent_id], move.agent_name
+        at[move.agent_id] = move.to_location
+    for agents in orchestrator.agent_states.values():
+        for agent in agents:
+            assert agent.current_location == at[agent.agent_id]
 
 
 def test_default_cache_path_uses_application_root_and_supports_override(monkeypatch, tmp_path):
     monkeypatch.delenv("TOWNSHIP_CACHE_PATH", raising=False)
-    assert DEFAULT_CACHE_PATH == APPLICATION_ROOT / "data" / "simulation_cache.json"
+    assert run_record.DEFAULT_CACHE_PATH == APPLICATION_ROOT / "data" / "simulation_cache.json"
     assert REPLAY_ROOT == APPLICATION_ROOT
-    assert SimulationOrchestrator._default_cache_path() == DEFAULT_CACHE_PATH
+    assert run_record.default_cache_path() == run_record.DEFAULT_CACHE_PATH
 
     monkeypatch.setenv("TOWNSHIP_CACHE_PATH", "var/township-cache.json")
-    assert (
-        SimulationOrchestrator._default_cache_path()
-        == APPLICATION_ROOT / "var" / "township-cache.json"
-    )
+    assert run_record.default_cache_path() == APPLICATION_ROOT / "var" / "township-cache.json"
     absolute = tmp_path / "absolute-cache.json"
     monkeypatch.setenv("TOWNSHIP_CACHE_PATH", str(absolute))
-    assert SimulationOrchestrator._default_cache_path() == absolute
+    assert run_record.default_cache_path() == absolute

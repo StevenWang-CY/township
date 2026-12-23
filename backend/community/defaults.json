@@ -35,30 +35,126 @@
     }
   },
   "occupations": [
-    {"title": "Warehouse shift supervisor", "template": "shift_worker", "workplace": ["building"], "income": "~$52k", "concerns": ["cost-of-living", "jobs", "healthcare"]},
-    {"title": "Hospital unit clerk", "template": "shift_worker", "workplace": ["building"], "income": "~$48k", "concerns": ["healthcare", "cost-of-living"]},
-    {"title": "Line cook", "template": "shift_worker", "workplace": ["food", "building"], "income": "~$34k", "concerns": ["cost-of-living", "immigration", "jobs"]},
-    {"title": "Home health aide", "template": "shift_worker", "workplace": ["housing", "building"], "income": "~$36k", "concerns": ["healthcare", "cost-of-living", "seniors"]},
-    {"title": "Accounts payable specialist", "template": "office_commuter", "workplace": ["commute"], "income": "~$68k", "concerns": ["taxes", "transit", "cost-of-living"]},
-    {"title": "IT project manager", "template": "office_commuter", "workplace": ["commute"], "income": "~$135k", "concerns": ["taxes", "transit", "education"]},
-    {"title": "Pharmaceutical QA analyst", "template": "office_commuter", "workplace": ["commute", "building"], "income": "~$98k", "concerns": ["jobs", "healthcare", "taxes"]},
-    {"title": "Paralegal", "template": "office_commuter", "workplace": ["commute"], "income": "~$72k", "concerns": ["trust", "taxes", "transit"]},
-    {"title": "Retired postal worker", "template": "retiree", "workplace": [], "income": "pension + Social Security", "concerns": ["seniors", "healthcare", "taxes"]},
-    {"title": "Retired teacher", "template": "retiree", "workplace": [], "income": "pension", "concerns": ["education", "seniors", "trust"]},
-    {"title": "Retired electrician", "template": "retiree", "workplace": [], "income": "~$40k retirement", "concerns": ["taxes", "seniors", "cost-of-living"]},
-    {"title": "Stay-at-home parent of three", "template": "parent", "workplace": [], "income": "single earner household", "concerns": ["education", "cost-of-living", "safety"]},
-    {"title": "School crossing guard and parent", "template": "parent", "workplace": ["building"], "income": "~$22k part-time", "concerns": ["education", "safety", "cost-of-living"]},
-    {"title": "Community college student", "template": "student", "workplace": ["building", "civic"], "income": "part-time wages", "concerns": ["education", "cost-of-living", "transit"]},
-    {"title": "Nursing student", "template": "student", "workplace": ["building"], "income": "part-time wages", "concerns": ["healthcare", "education", "cost-of-living"]},
-    {"title": "Barber", "template": "shop_owner", "workplace": ["building", "food"], "income": "~$45k", "concerns": ["cost-of-living", "jobs", "safety"]},
-    {"title": "Dry cleaner owner", "template": "shop_owner", "workplace": ["building"], "income": "~$60k", "concerns": ["taxes", "cost-of-living", "jobs"]},
-    {"title": "Bakery owner", "template": "shop_owner", "workplace": ["food", "building"], "income": "~$58k", "concerns": ["cost-of-living", "jobs", "taxes"]},
-    {"title": "Freelance graphic designer", "template": "remote", "workplace": ["food"], "income": "~$61k", "concerns": ["healthcare", "cost-of-living", "development"]},
-    {"title": "Insurance claims adjuster (remote)", "template": "remote", "workplace": ["food", "park"], "income": "~$70k", "concerns": ["healthcare", "taxes", "trust"]},
-    {"title": "Landscaping crew lead", "template": "shift_worker", "workplace": ["park", "housing"], "income": "~$44k", "concerns": ["immigration", "jobs", "cost-of-living"]},
-    {"title": "Bus driver", "template": "shift_worker", "workplace": ["transport"], "income": "~$55k", "concerns": ["transit", "cost-of-living", "safety"]},
-    {"title": "Library assistant", "template": "shift_worker", "workplace": ["civic", "building"], "income": "~$38k", "concerns": ["education", "trust", "cost-of-living"]},
-    {"title": "Real estate agent", "template": "shop_owner", "workplace": ["building"], "income": "commission, ~$85k", "concerns": ["taxes", "development", "cost-of-living"]}
+    {"title": "Warehouse shift supervisor", "template": "shift_worker", "workplace": ["building"], "income": "~$52k", "concerns": ["cost-of-living", "jobs", "healthcare"], "small_talk": [
+      ["Somebody stacked forty boxes upside down today. Every arrow pointing at the floor.", ["Well, they were consistent."]],
+      ["We lost the forklift key for two hours. It was in the forklift.", ["Where else would it be?"]],
+      ["They sent the new kid to find the box stretcher.", ["Did he find it?", "Is he still looking?"]]
+    ]},
+    {"title": "Hospital unit clerk", "template": "shift_worker", "workplace": ["building"], "income": "~$48k", "concerns": ["healthcare", "cost-of-living"], "small_talk": [
+      ["A man brought us a whole cake today. His wife got to go home.", ["That’s the best kind of cake."]],
+      ["I answered four phones at once today. One of them was mine.", ["What did you say?"]],
+      ["Somebody’s grandmother has the whole third floor crocheting.", ["Bring me back a hat."]]
+    ]},
+    {"title": "Line cook", "template": "shift_worker", "workplace": ["food", "building"], "income": "~$34k", "concerns": ["cost-of-living", "immigration", "jobs"], "small_talk": [
+      ["Eleven orders of eggs at once this morning.", ["Over easy?"]],
+      ["A man sent back his ice water. It was too cold.", ["Did you warm it up?"]],
+      ["I burned one piece of toast and the whole room turned around.", ["I’d have turned around."]]
+    ]},
+    {"title": "Home health aide", "template": "shift_worker", "workplace": ["housing", "building"], "income": "~$36k", "concerns": ["healthcare", "cost-of-living", "seniors"], "small_talk": [
+      ["My Tuesday lady turned ninety-four. She had two slices of cake.", ["Good for her."]],
+      ["I keep losing at checkers to a man who’s eighty-eight.", ["Are you letting him?"]],
+      ["One of my ladies has a cat that thinks I work for it.", ["You do."]]
+    ]},
+    {"title": "Accounts payable specialist", "template": "office_commuter", "workplace": ["commute"], "income": "~$68k", "concerns": ["taxes", "transit", "cost-of-living"], "small_talk": [
+      ["I found a four-cent mistake. It took me the whole morning.", ["Was it worth it?"]],
+      ["Somebody sent us a bill on a napkin. We paid it.", ["I’ve got napkins."]],
+      ["My whole office is one long email about the refrigerator.", ["Whose lunch was it?"]]
+    ]},
+    {"title": "IT project manager", "template": "office_commuter", "workplace": ["commute"], "income": "~$135k", "concerns": ["taxes", "transit", "education"], "small_talk": [
+      ["I fixed my boss’s computer today. I plugged it in.", ["Did you say so?"]],
+      ["My password expired. So did the one I use to change it.", ["Mine’s on a sticky note. Don’t tell anybody."]],
+      ["I was on mute for ten minutes. It was some of my best work.", ["And nobody said anything?"]]
+    ]},
+    {"title": "Pharmaceutical QA analyst", "template": "office_commuter", "workplace": ["commute", "building"], "income": "~$98k", "concerns": ["jobs", "healthcare", "taxes"], "small_talk": [
+      ["I check labels all day. I read my cereal box twice this morning.", ["How was it?"]],
+      ["We count everything twice. I counted the steps on the way over.", ["How many?"]],
+      ["I wear a hairnet for a living.", ["It suits you."]]
+    ]},
+    {"title": "Paralegal", "template": "office_commuter", "workplace": ["commute"], "income": "~$72k", "concerns": ["trust", "taxes", "transit"], "small_talk": [
+      ["I looked for one page for three days. It was in the copier.", ["Of course it was."]],
+      ["I typed ‘whereas’ in a birthday card.", ["Did they sign it?"]],
+      ["The case I’m on is almost over. It’s been almost over since I started.", ["Which one of you retires first?"]]
+    ]},
+    {"title": "Retired postal worker", "template": "retiree", "workplace": [], "income": "pension + Social Security", "concerns": ["seniors", "healthcare", "taxes"], "small_talk": [
+      ["I still know everybody’s address. I don’t always know the name.", ["What’s mine?"]],
+      ["A dog barked at me today, and I wasn’t even carrying anything.", ["They remember."]],
+      ["I still wake up at four. Nobody’s waiting on me.", ["The birds are."]]
+    ]},
+    {"title": "Retired teacher", "template": "retiree", "workplace": [], "income": "pension", "concerns": ["education", "seniors", "trust"], "small_talk": [
+      ["I ran into a boy I taught. He’s fifty.", ["Did he stand up straight?"]],
+      ["I corrected a menu today. In pen.", ["Did they thank you?"]],
+      ["Somebody’s little girl asked me why the sky’s so far up. I said, ask your teacher.", ["That’s cheating."]]
+    ]},
+    {"title": "Retired electrician", "template": "retiree", "workplace": [], "income": "~$40k retirement", "concerns": ["taxes", "seniors", "cost-of-living"], "small_talk": [
+      ["I changed one bulb for my neighbor, and I got the whole house.", ["That’s how it starts."]],
+      ["My own porch light’s out. Don’t tell anybody.", ["I noticed. I wasn’t going to say."]],
+      ["I can hear a bad outlet from the street.", ["Don’t walk past my house."]]
+    ]},
+    {"title": "Stay-at-home parent of three", "template": "parent", "workplace": [], "income": "single earner household", "concerns": ["education", "cost-of-living", "safety"], "small_talk": [
+      ["I found a sandwich in the piano.", ["Was it any good?"]],
+      ["Three kids, five shoes. We left anyway.", ["That’s a good morning."]],
+      ["The little one says she’s retired from naps.", ["I’d take hers."]]
+    ]},
+    {"title": "School crossing guard and parent", "template": "parent", "workplace": ["building"], "income": "~$22k part-time", "concerns": ["education", "safety", "cost-of-living"], "small_talk": [
+      ["A kid gave me a rock today, for my collection. I have a collection now.", ["Is it a good rock?"]],
+      ["Everybody waves in the morning. Nobody waves at three.", ["I’ll wave."]],
+      ["I stopped a truck today for one duck.", ["Did it say thank you?"]]
+    ]},
+    {"title": "Community college student", "template": "student", "workplace": ["building", "civic"], "income": "part-time wages", "concerns": ["education", "cost-of-living", "transit"], "small_talk": [
+      ["I wrote the whole paper on the wrong chapter. It’s pretty good, though.", ["Hand it in anyway."]],
+      ["My professor’s younger than my car.", ["How’s the car?"]],
+      ["I fell asleep in the library. Somebody put a coat on me.", ["Did you give it back?"]]
+    ]},
+    {"title": "Nursing student", "template": "student", "workplace": ["building"], "income": "part-time wages", "concerns": ["healthcare", "education", "cost-of-living"], "small_talk": [
+      ["I took eleven blood pressures today. Nine of them were mine.", ["And?"]],
+      ["We practice on oranges. I can’t eat an orange any more.", ["I don’t blame you."]],
+      ["I know all the bones now. I say them on the bus.", ["Out loud?"]]
+    ]},
+    {"title": "Barber", "template": "shop_owner", "workplace": ["building", "food"], "income": "~$45k", "concerns": ["cost-of-living", "jobs", "safety"], "small_talk": [
+      ["A man fell asleep in my chair today. I let him.", ["I’d pay extra for that."]],
+      ["Somebody asked for the same haircut as his dog.", ["Which one came out better?"]],
+      ["I gave a first haircut today. I was more nervous than he was.", ["Who cried?"]]
+    ]},
+    {"title": "Dry cleaner owner", "template": "shop_owner", "workplace": ["building"], "income": "~$60k", "concerns": ["taxes", "cost-of-living", "jobs"], "small_talk": [
+      ["I found a wedding ring in a coat pocket. You should have seen the man’s face.", ["I hope he tipped."]],
+      ["There’s been a tuxedo on my rack for three years.", ["Maybe he changed his mind."]],
+      ["One man, eleven white shirts, every Monday. I’ve never asked.", ["I’d ask."]]
+    ]},
+    {"title": "Bakery owner", "template": "shop_owner", "workplace": ["food", "building"], "income": "~$58k", "concerns": ["cost-of-living", "jobs", "taxes"], "small_talk": [
+      ["I dropped a whole tray of rolls out back this morning. The birds know.", ["I wondered why they looked so happy."]],
+      ["A boy took ten minutes to pick one cookie.", ["Did he get the right one?"]],
+      ["I’ve been up since three, and I smell like butter.", ["There are worse things to smell like."]]
+    ]},
+    {"title": "Freelance graphic designer", "template": "remote", "workplace": ["food"], "income": "~$61k", "concerns": ["healthcare", "cost-of-living", "development"], "small_talk": [
+      ["A client asked me for a quieter yellow.", ["Did you tell it to keep it down?"]],
+      ["I spent three weeks moving a logo to the left. Then they moved it back.", ["How’d it look?"]],
+      ["I worked all day in my slippers. I went to the store in them, too.", ["Good for you."]]
+    ]},
+    {"title": "Insurance claims adjuster (remote)", "template": "remote", "workplace": ["food", "park"], "income": "~$70k", "concerns": ["healthcare", "taxes", "trust"], "small_talk": [
+      ["I had a claim today for a canoe. In a tree.", ["How’d it get up there?"]],
+      ["A man told me the deer hit him.", ["What did the deer say?"]],
+      ["I was on hold so long today, I know the harmony.", ["Sing it."]]
+    ]},
+    {"title": "Landscaping crew lead", "template": "shift_worker", "workplace": ["park", "housing"], "income": "~$44k", "concerns": ["immigration", "jobs", "cost-of-living"], "small_talk": [
+      ["We planted forty shrubs. The lady came out and said, other side.", ["Other side of what?"]],
+      ["The mower quit in the middle of the job. There’s a stripe now.", ["Tell them it’s modern."]],
+      ["I found dirt in my sandwich today. I ate it.", ["It’s good dirt."]]
+    ]},
+    {"title": "Bus driver", "template": "shift_worker", "workplace": ["transport"], "income": "~$55k", "concerns": ["transit", "cost-of-living", "safety"], "small_talk": [
+      ["A kid paid his fare in nickels today. I counted every one.", ["Was he short?"]],
+      ["Somebody left a ham on my bus.", ["A whole ham?"]],
+      ["A man got on, said it was the wrong bus, and stayed for the ride.", ["Where’d he get off?"]]
+    ]},
+    {"title": "Library assistant", "template": "shift_worker", "workplace": ["civic", "building"], "income": "~$38k", "concerns": ["education", "trust", "cost-of-living"], "small_talk": [
+      ["Somebody used a slice of cheese for a bookmark.", ["What was the book?"]],
+      ["A little girl returned a book and told me how it should have ended.", ["Was she right?"]],
+      ["Somebody asked me for that blue book. You know the one.", ["The blue one. Sure."]]
+    ]},
+    {"title": "Real estate agent", "template": "shop_owner", "workplace": ["building"], "income": "commission, ~$85k", "concerns": ["taxes", "development", "cost-of-living"], "small_talk": [
+      ["I showed a house today with eleven clocks in it. No two of them agreed.", ["Do the clocks come with it?"]],
+      ["The ad said cozy. I couldn’t open the door all the way.", ["That’s cozy."]],
+      ["A couple asked me if the house was haunted. I said, not that I’ve been told.", ["Did they take it?"]]
+    ]}
   ],
   "templates": {
     "shift_worker": [["06:30", "home", "Up early, coffee, out the door"], ["07:30", "work", "Clocks in for the morning shift"], ["12:30", "food", "Lunch break"], ["15:30", "work", "Back on the floor"], ["18:30", "park", "Walk before dinner"], ["20:30", "home", "Home, dinner, the news"]],
@@ -69,14 +165,58 @@
     "shop_owner": [["06:30", "home", "Coffee, then opens up"], ["07:30", "work", "Opens the shop"], ["12:30", "work", "Lunch rush at the counter"], ["16:00", "food", "Break next door"], ["18:30", "work", "Closes out the register"], ["20:00", "home", "Home late"]],
     "remote": [["08:00", "home", "Logs on from the kitchen table"], ["10:30", "food", "Coffee shop for a change of scene"], ["12:30", "park", "Lunch walk"], ["14:00", "home", "Afternoon calls"], ["17:30", "civic", "Library or an errand"], ["19:30", "home", "Dinner"]]
   },
+  "partings": {
+    "Up early, coffee, out the door": ["I haven’t had my coffee yet."],
+    "Clocks in for the morning shift": ["I’ve got to clock in.", "My shift’s starting.", "They’ll dock me if I stand here."],
+    "Lunch break": ["My break’s about up.", "I’ve got six minutes left and half a sandwich.", "I have to get back before they miss me."],
+    "Back on the floor": ["I’ve got to get back in there."],
+    "Walk before dinner": ["I’m going to go home and sit down. That’s my whole plan.", "My feet are done for the day.", "I haven’t eaten since noon."],
+    "Home, dinner, the news": ["There’s something on the stove."],
+    "Coffee and the train schedule": ["I’m going to miss my ride."],
+    "Catches the train": ["That’s my ride.", "If I miss this one, I’m late.", "I can’t be late again."],
+    "At the office": ["I’m supposed to be at my desk.", "I’ve got a one o’clock.", "Somebody’s going to come looking for me."],
+    "Off the train": ["I’ve been up since five. I’m going home."],
+    "Picks up dinner": ["I came out for dinner, and it’s getting cold.", "I’m starving. I’ll see you.", "They’re calling my order."],
+    "Home; emails; bed": ["I’ve still got email."],
+    "Slow morning with the paper": ["I haven’t read the paper yet.", "My coffee’s getting cold.", "I’ve got a whole day of nothing to get to."],
+    "Coffee with the regulars": ["They’re saving my chair.", "My coffee’s getting cold."],
+    "Walk around the park": ["If I stop, my knees find out.", "I’ve got one more lap in me. Don’t quote me.", "I promised myself twice around."],
+    "Lunch and a nap": ["I’ve got a nap with my name on it."],
+    "Errands, the library": ["I’ve got a book due."],
+    "Dinner and the evening news": ["I eat at six. I’m not sorry about it.", "I’m going in while it’s light.", "My show’s on."],
+    "Lunches packed, everyone out the door": ["I’ve still got lunches to pack."],
+    "School drop-off": ["I’ve got to get them in the door before the bell."],
+    "Groceries and a coffee": ["The ice cream’s melting."],
+    "Pick-up line": ["I’ve got to get in the pick-up line."],
+    "Playground until dinner": ["Somebody’s on top of the slide again."],
+    "Dinner, homework, bed": ["There’s homework. There’s always homework."],
+    "Breakfast between chapters": ["I’ve got forty pages to read.", "I’ve got a quiz, and I’m not ready."],
+    "Classes and the library": ["I’ve got class.", "I’m late for class, and it’s the one where they notice."],
+    "Lunch with friends": ["They’re saving me a seat."],
+    "Part-time shift": ["I’m on till eight.", "My manager’s looking at me.", "I’ve got to get back to the register."],
+    "Decompresses outside": ["I’m going to go lie on the grass."],
+    "Late study": ["I’ve got forty pages to read."],
+    "Coffee, then opens up": ["I’ve got to open up."],
+    "Opens the shop": ["I’ve got to open up.", "There’s somebody at my door already.", "My sign still says closed."],
+    "Lunch rush at the counter": ["There’s a line. I have to go.", "I left the counter with nobody on it.", "That’s my bell."],
+    "Break next door": ["That’s my break."],
+    "Closes out the register": ["I still have to count the drawer.", "I’ve got to lock up.", "I left the lights on over there."],
+    "Home late": ["I’m going home. My feet left ten minutes ago."],
+    "Logs on from the kitchen table": ["I’m supposed to be online."],
+    "Coffee shop for a change of scene": ["I left my laptop on the table."],
+    "Lunch walk": ["I’ve got a call at one.", "I’ve been offline for twenty minutes. They’ll send somebody.", "I should walk back."],
+    "Afternoon calls": ["I’ve got a call."],
+    "Library or an errand": ["I’ve got to get this in the mail.", "They close soon. I’d better go in.", "I came out for stamps. I should get stamps."],
+    "Dinner": ["There’s something on the stove."]
+  },
   "concern_phrases": {
     "healthcare": ["health insurance premiums", "the cost of prescriptions", "keeping the clinic open"],
-    "immigration": ["how ICE enforcement is landing on neighbours", "families afraid to open the door", "the paperwork that never ends"],
+    "immigration": ["how ICE enforcement is landing on neighbors", "families afraid to open the door", "the paperwork that never ends"],
     "taxes": ["the property tax bill", "the next reassessment", "what the town does with our taxes"],
     "cost-of-living": ["rent going up again", "grocery prices", "making the paycheck stretch"],
     "jobs": ["steady work close to home", "whether the plant keeps hiring", "small businesses hanging on"],
     "transit": ["the morning train", "traffic on the highway", "getting to work without a car"],
-    "education": ["the schools", "college costs for the kids", "class sizes"],
+    "education": ["the schools", "what college costs now", "class sizes"],
     "trust": ["whether anyone follows through", "politicians who say one thing and do another", "honesty in public office"],
     "national": ["what Washington is doing to us", "the national mood", "the party line"],
     "safety": ["the roads at night", "the fire department's response times", "the kids walking to school"],
@@ -97,10 +237,20 @@
     "That pothole is going to eat a tire.",
     "Wonder if the rain holds off.",
     "The bus was late again.",
-    "Have to remember the school form.",
+    "Have to remember that form.",
     "Coffee. Then everything else.",
     "Someone left a flyer on the porch."
   ],
-  "households": ["Lives alone", "Married, two kids", "Married, no kids", "Lives with parents", "Single parent of one", "Roommates", "Married, kids grown", "Widowed, lives alone", "Multigenerational household"],
+  "households": [
+    {"text": "Lives alone", "ages": [22, 99]},
+    {"text": "Married, two kids", "ages": [28, 56]},
+    {"text": "Married, no kids", "ages": [24, 99]},
+    {"text": "Lives with parents", "ages": [18, 34]},
+    {"text": "Single parent of one", "ages": [23, 54]},
+    {"text": "Roommates", "ages": [19, 38]},
+    {"text": "Married, kids grown", "ages": [48, 99]},
+    {"text": "Widowed, lives alone", "ages": [58, 99]},
+    {"text": "Multigenerational household", "ages": [18, 99]}
+  ],
   "languages": {"hispanic": ["Spanish and English", "English and Spanish", "English"], "south_asian": ["English and Gujarati", "English and Hindi", "English"], "east_asian": ["English and Mandarin", "English and Korean", "English"], "default": ["English"]}
 }

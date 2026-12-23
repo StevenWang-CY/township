@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/runs", tags=["runs"])
 
 # YYYYMMDD-HHMMSS-<slug>-<unique suffix>, all lowercase alnum/hyphen (no dots
-# or slashes) — matches orchestrator._persist_run.
+# or slashes) — matches RunRecord.new_id.
 RUN_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z0-9][a-z0-9-]{0,80}$")
 
 

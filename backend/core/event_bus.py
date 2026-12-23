@@ -14,27 +14,32 @@ logger = logging.getLogger(__name__)
 class EventBus:
     """Async event bus for simulation events. Supports typed subscriptions and WebSocket forwarding."""
 
-    # A browser that stops reading must not hold a simulation hostage. This
-    # Each actual write is bounded, and each socket may accumulate only this
-    # many live messages behind its replay. Publishers enqueue in O(1); a slow
-    # browser can therefore lose its own connection but never stall a run.
+    # A browser that stops reading must not hold a simulation hostage: each
+    # write is bounded, and each socket may accumulate only this many live
+    # messages behind its replay. Publishers enqueue in O(1); a slow browser
+    # can lose its own connection but never stall a run.
     WS_SEND_TIMEOUT_SECONDS = 2.0
     WS_LIVE_BACKLOG_LIMIT = 256
+    # "Try again later": the page that hears it connects anew and is told the
+    # run from the beginning.
+    WS_FELL_BEHIND = 1013
 
     def __init__(self):
         self._subscribers: dict[str, list[Callable[[Any], Awaitable[None]]]] = defaultdict(list)
         self._ws_connections: list[Any] = []  # WebSocket connections to forward events to
         self._ws_queues: dict[Any, asyncio.Queue] = {}
         self._ws_writer_tasks: dict[Any, asyncio.Task] = {}
+        self._ws_closing: set[asyncio.Task] = set()
         # Serializes the point where an event joins WebSocket history and the
         # set of sockets eligible for its live broadcast is captured.  A late
         # subscriber therefore receives an event either in its replay or as a
         # live message, never both (and never neither).
         self._ws_state_lock = asyncio.Lock()
         # Complete wire messages for the current/latest run.  Unlike the
-        # diagnostic tail below, this resets on ``simulation_started`` and is
+        # diagnostic tail below, this resets when a run starts and is
         # intentionally not capped so late joiners can reconstruct a run from
-        # its authoritative envelope.
+        # its authoritative envelope.  A run picked up again goes on: see
+        # ``recall``.
         self._ws_run_history: list[str] = []
         # A bounded diagnostic tail for status/debugging. Persisted runs use an
         # explicit recorder so long simulations never lose their early events.
@@ -113,6 +118,26 @@ class EventBus:
             if task is not current:
                 task.cancel()
 
+    def _evict_ws(self, ws) -> None:
+        """Let go of a client that cannot keep up, and hang up on it: left on
+        an open line it would wait for ever for the rest of the run."""
+        self.unregister_ws(ws)
+        close = getattr(ws, "close", None)
+        if close is None:
+            return
+
+        async def hang_up() -> None:
+            try:
+                await asyncio.wait_for(
+                    close(code=self.WS_FELL_BEHIND), timeout=self.WS_SEND_TIMEOUT_SECONDS
+                )
+            except Exception:  # it had already gone
+                pass
+
+        task = asyncio.create_task(hang_up())
+        self._ws_closing.add(task)
+        task.add_done_callback(self._ws_closing.discard)
+
     def _ensure_ws_writer(self, ws) -> None:
         task = self._ws_writer_tasks.get(ws)
         if task is None or task.done():
@@ -135,7 +160,7 @@ class EventBus:
                 except Exception:
                     if completion is not None and not completion.done():
                         completion.set_result(False)
-                    self.unregister_ws(ws)
+                    self._evict_ws(ws)
                     return
                 if completion is not None and not completion.done():
                     completion.set_result(True)
@@ -158,12 +183,19 @@ class EventBus:
             queue.put_nowait((message, completion))
         except asyncio.QueueFull:
             logger.warning("Evicting a WebSocket client whose live backlog is full")
-            self.unregister_ws(ws)
+            self._evict_ws(ws)
             if completion is not None and not completion.done():
                 completion.set_result(False)
             return False
         self._ensure_ws_writer(ws)
         return True
+
+    async def let_them_catch_up(self) -> None:
+        """For a publisher in no hurry: wait until nobody watching is far
+        behind. Whoever has stopped reading is let go of by their own writer,
+        so this is never a wait for good."""
+        while any(q.qsize() > self.WS_LIVE_BACKLOG_LIMIT // 4 for q in self._ws_queues.values()):
+            await asyncio.sleep(0.002)
 
     def start_recording(self) -> str:
         """Start an unbounded, run-scoped event capture and return its token."""
@@ -201,9 +233,10 @@ class EventBus:
                 # Drop oldest events while keeping the tail.
                 self._event_log = self._event_log[-self.EVENT_LOG_LIMIT :]
 
-            if event_type == "simulation_started":
+            starts = event_type == "simulation_started"
+            if starts and getattr(event, "resumed_from_day", None) is None:
                 self._ws_run_history = [message]
-            elif self._ws_run_history:
+            elif starts or self._ws_run_history:
                 self._ws_run_history.append(message)
 
             # This recipient snapshot is part of the same atomic commit as the
@@ -234,6 +267,12 @@ class EventBus:
         else:
             data = {"type": "unknown", "data": str(event)}
         return json.dumps(data, default=str)
+
+    async def recall(self, events: list[dict]) -> None:
+        """Take up a run where it stopped, perhaps in another process: what has
+        already happened in it belongs to what a newcomer is told."""
+        async with self._ws_state_lock:
+            self._ws_run_history = [json.dumps(e, default=str) for e in events]
 
     async def _broadcast_ws(self, message: str, recipients: list[Any]) -> None:
         """Compatibility helper: enqueue an ordered event without network wait."""
