@@ -259,8 +259,8 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: safe center;
   justify-items: center;
-  gap: clamp(12px, 2.7vh, 34px);
-  padding: 16px 24px;
+  gap: clamp(10px, 2vh, 34px);
+  padding: 12px 24px;
   overflow: auto;
   /* Paper where there is something to read; the town, not yet awake, round it. */
   --paper: 53% 72%;
@@ -467,8 +467,50 @@ p.stage-slip { padding: 9px 16px; gap: 6px; }
 }
 
 @media (width < 768px) and (height < 700px) {
+  .title-page { gap: 10px; padding-block: 6px; }
+  .title-page-town { font: var(--type-display); letter-spacing: var(--track-display); }
+  .title-page-premise { margin-top: 6px !important; }
   .title-page-cast li { flex-basis: 84px; }
+  .title-page-cast li span, .title-page-towns > span { display: none; }
+}
+
+/* A low window: a smaller name, so that the whole of the cover is in it. */
+@media (width >= 768px) and (height < 700px) {
+  .title-page { gap: 10px; padding-block: 6px; }
+  .title-page-town { font: var(--type-display); letter-spacing: var(--track-display); }
+  .title-page-premise { margin-top: 6px !important; }
+}
+@media (width >= 768px) and (height < 680px) {
   .title-page-cast li span { display: none; }
+}
+
+/* A phone on its side is an open book: what it is about on one page, and on
+   the other the people and the way in. */
+@media (orientation: landscape) and (height < 500px) {
+  .title-page {
+    grid-template: "words people" "words begin" "words other" / minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 28px;
+    padding: 6px 24px;
+  }
+  .title-page-text { grid-area: words; justify-self: end; text-align: start; }
+  .title-page-town { font: var(--type-display); letter-spacing: var(--track-display); }
+  .title-page-premise { margin: 5px 0 0 !important; font: var(--type-line); }
+  /* Everybody has as much room as their name, so that no name takes two lines. */
+  .title-page-cast { grid-area: people; gap: clamp(8px, 1.6vw, 18px); }
+  .title-page-cast li { flex: none; }
+  .title-page-cast strong { white-space: nowrap; }
+  .title-page-cast li span { display: none; }
+  .title-page-begin { grid-area: begin; flex-wrap: nowrap; }
+  .title-page-begin .btn { flex: none; }
+  .title-page-foot { grid-area: other; gap: 4px; }
+  .title-page--blank { display: block; }
+}
+/* With hardly any height the other towns are left to the map. */
+@media (width < 768px) and (height < 500px) {
+  .title-page { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .title-page-towns { display: none; }
+  .btn--begin { min-width: 112px; }
 }
 
 /* ── For whoever works on the scene (press `) ───────────────── */

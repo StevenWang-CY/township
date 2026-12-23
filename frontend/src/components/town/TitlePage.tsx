@@ -32,7 +32,7 @@ const rosterOf = (s: WsState) => s.agentRoster;
 const LOOK_MS = 9000;
 /** A stage with no room for people at full height, and one with hardly any. */
 const LOW = "(height < 820px)";
-const TINY = "(height < 700px) and (width < 768px)";
+const TINY = "(height < 700px) and (width < 768px), (height < 500px)";
 
 /** "about 14 minutes" */
 function length(ms: number): string {
@@ -74,7 +74,7 @@ export default function TitlePage({ town, names, standing, soundOffered, onBegin
     // Another town's cover is looked at for as long as the first.
   }, [counting, onBegin, town]);
 
-  const leads = (fits?.leads ?? Object.values(roster).filter((a) => a.town === town && a.tier !== "neighbor").map((a) => a.id)).slice(0, phone ? 4 : 6);
+  const leads = (fits?.leads ?? Object.values(roster).filter((a) => a.town === town && a.tier !== "neighbor").map((a) => a.id)).slice(0, phone || tiny ? 4 : 6);
   const premise = fits?.premise ?? scen.question;
   const minutes = fits ? length(fits.ms) : engine?.view.ms ? length(engine.view.ms) : null;
   const days = fits?.days.length ?? 0;
