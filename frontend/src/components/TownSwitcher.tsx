@@ -1,51 +1,86 @@
-/* ── TownSwitcher ────────────────────────────────────────────
- * Segmented control for hopping between towns, living inside the canvas
- * chrome instead of a bar above it. One item per town: accent dot, name,
- * resident count. Scroll-snaps on narrow screens.
- * ─────────────────────────────────────────────────────────── */
-
-import type { CSSProperties } from "react";
+/**
+ * TownSwitcher — the signpost at the edge of town.
+ *
+ * One board for each of the other towns, pointing the way it lies on the
+ * district map and standing in that order, west to east. A lamp hangs on a
+ * board while something is happening there, and the board says what when you
+ * lean in to read it.
+ */
+import { useMemo, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { useScenario } from "../hooks/useScenario";
+import type { TownId } from "../types/messages";
+import { fetchPainting, useOverworldAtlas } from "./atlas/overworld";
+import { pointsTo } from "./atlas/route";
+import { useMoments, type TownStories } from "./atlas/useMoments";
+import { shortTownName } from "./atlas/words";
+import "./atlas/signpost.css";
 
-interface TownSwitcherProps {
-  current: string;
-  counts: Record<string, number>;
-  className?: string;
+export interface TownSwitcherProps {
+  current: TownId;
+  /** Play the journey there. Follows the link when not given. */
+  onGo?: (town: TownId) => void;
+  stories?: TownStories;
 }
 
-/** "Parsippany-Troy Hills" → "Parsippany" once a name stops fitting a chip. */
-export function shortTownName(name: string): string {
-  if (name.length <= 14) return name;
-  const head = name.split(/[-–—]/)[0].trim();
-  return head.length >= 4 ? head : name;
-}
+export default function TownSwitcher({ current, onGo, stories }: TownSwitcherProps) {
+  const { scenario } = useScenario();
+  const towns = useMemo(() => scenario.towns.map((t) => t.id), [scenario]);
+  const status = useOverworldAtlas(scenario.id, towns);
+  const moments = useMoments(stories);
+  const [reading, setReading] = useState<TownId | null>(null);
+  const atlas = status.state === "ready" ? status.atlas : null;
 
-export default function TownSwitcher({ current, counts, className }: TownSwitcherProps) {
-  const scen = useScenario();
+  const boards = useMemo(() => {
+    const eastward = (id: TownId) => atlas?.sites.find((s) => s.id === id)?.pad.x ?? 0;
+    return scenario.towns
+      .filter((t) => t.id !== current)
+      .sort((a, b) => eastward(a.id) - eastward(b.id))
+      .map((t) => ({ id: t.id, name: t.name, points: atlas ? pointsTo(atlas, current, t.id) : "right" }));
+  }, [scenario, current, atlas]);
+
+  const lean = (id: TownId | null) => {
+    if (id === reading) return;
+    setReading(id);
+    if (id && atlas) fetchPainting(atlas);
+  };
+  const go = (event: MouseEvent, id: TownId) => {
+    // Another tab, another window: leave those to the browser.
+    if (!onGo || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onGo(id);
+  };
+  const news = reading ? moments[reading]?.now : null;
+
   return (
-    <nav className={`town-switcher${className ? ` ${className}` : ""}`} aria-label="Towns">
-      {scen.scenario.towns.map((t) => {
-        const m = scen.townMeta(t.id);
-        const active = t.id === current;
-        const count = counts[t.id] ?? 0;
+    <nav className="town-switcher" aria-label="Towns">
+      {boards.map(({ id, name, points }) => {
+        const { now, live } = moments[id];
         return (
           <Link
-            key={t.id}
-            to={`/town/${t.id}`}
-            className={`town-switcher-item${active ? " town-switcher-item--active" : ""}`}
-            aria-current={active ? "page" : undefined}
-            title={[m.name, m.tagline, m.county].filter(Boolean).join(" — ")}
-            style={{ "--town-accent": m.color } as CSSProperties}
+            key={id}
+            to={`/town/${id}`}
+            className={`signpost signpost--${points}`}
+            aria-label={[name, now && [now.who, now.what].filter(Boolean).join(", ")].filter(Boolean).join(": ")}
+            onClick={(event) => go(event, id)}
+            // Moving, not entering: arriving in a new town puts another board
+            // under a pointer that has not stirred.
+            onPointerMove={() => lean(id)}
+            onPointerLeave={() => lean(null)}
+            onFocus={() => lean(id)}
+            onBlur={() => lean(null)}
           >
-            <span className="town-switcher-dot" aria-hidden="true" />
-            <span className="town-switcher-name">{shortTownName(m.name)}</span>
-            {count > 0 && (
-              <span className="town-switcher-count" aria-label={`${count} residents`}>{count}</span>
-            )}
+            {live && <i className="signpost-lamp" aria-hidden="true" />}
+            <span>{shortTownName(name)}</span>
           </Link>
         );
       })}
+      {news && (
+        <span className="signpost-note" aria-hidden="true">
+          {news.who && <span>{news.who}</span>}
+          <span>{news.what}</span>
+        </span>
+      )}
     </nav>
   );
 }

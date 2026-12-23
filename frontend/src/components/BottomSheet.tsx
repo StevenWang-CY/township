@@ -6,6 +6,7 @@
  * ─────────────────────────────────────────────────────────── */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useMediaQuery } from "../lib/breakpoints";
 
 export type SheetSnap = 0 | 1 | 2;
 
@@ -17,10 +18,21 @@ interface BottomSheetProps {
   label: string;
   /** Called after the sheet settles on a snap. */
   onSnap?: (snap: SheetSnap) => void;
+  /** How much of its container the settled sheet covers, in pixels. */
+  onHeight?: (px: number) => void;
+  /** Something new to read: a sheet that is only peeking comes up for it. */
+  raiseFor?: string | null;
   className?: string;
 }
 
-const DEFAULT_SNAPS: [string, string, string] = ["96px", "50%", "92%"];
+const DEFAULT_SNAPS: [string, string, string] = ["132px", "54%", "94%"];
+/** A phone on its side, or a page enlarged to twice its size: the name and the
+ *  hour are enough to pull it up by, and the picture needs the room. */
+const LOW = "(height < 560px)";
+const LOW_SNAPS: [string, string, string] = ["80px", "80%", "94%"];
+/** Where the hour and what is left of the campaign take a line each. */
+const NARROW = "(width < 360px)";
+const NARROW_SNAPS: [string, string, string] = ["146px", "54%", "94%"];
 
 function reducedMotion(): boolean {
   try {
@@ -28,17 +40,27 @@ function reducedMotion(): boolean {
   } catch { return false; }
 }
 
-export default function BottomSheet({ children, snaps = DEFAULT_SNAPS, initial = 0, label, onSnap, className }: BottomSheetProps) {
+export default function BottomSheet({ children, snaps: given, initial = 0, label, onSnap, onHeight, raiseFor = null, className }: BottomSheetProps) {
+  const low = useMediaQuery(LOW);
+  const narrow = useMediaQuery(NARROW);
+  const snaps = given ?? (low ? LOW_SNAPS : narrow ? NARROW_SNAPS : DEFAULT_SNAPS);
   const [snap, setSnap] = useState<SheetSnap>(initial);
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const drag = useRef<{ startY: number; startH: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
 
   const settle = useCallback((next: SheetSnap) => {
     setSnap(next);
     setDragHeight(null);
     onSnap?.(next);
   }, [onSnap]);
+
+  const [raised, setRaised] = useState<string | null>(null);
+  if (raiseFor !== raised) {
+    setRaised(raiseFor);
+    if (raiseFor !== null && snap === 0) setSnap(1);
+  }
 
   const snapPx = useCallback((): number[] => {
     const host = sheetRef.current?.parentElement;
@@ -47,8 +69,10 @@ export default function BottomSheet({ children, snaps = DEFAULT_SNAPS, initial =
   }, [snaps]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
     const el = sheetRef.current;
     if (!el) return;
+    suppressClick.current = false;
     drag.current = { startY: e.clientY, startH: el.getBoundingClientRect().height, moved: false };
     (e.currentTarget as HTMLButtonElement).setPointerCapture(e.pointerId);
   };
@@ -64,13 +88,29 @@ export default function BottomSheet({ children, snaps = DEFAULT_SNAPS, initial =
     drag.current = null;
     try { (e.currentTarget as HTMLButtonElement).releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     if (!d) return;
-    if (!d.moved) { settle(((snap + 1) % 3) as SheetSnap); return; }
+    // Native click owns activation, including Enter, Space and AT clicks.
+    if (!d.moved) { setDragHeight(null); return; }
+    suppressClick.current = true;
     const h = sheetRef.current?.getBoundingClientRect().height ?? 0;
     const px = snapPx();
     let best: SheetSnap = 0;
     px.forEach((p, i) => { if (Math.abs(p - h) < Math.abs(px[best] - h)) best = i as SheetSnap; });
     settle(best);
   };
+  const onPointerCancel = () => {
+    drag.current = null;
+    suppressClick.current = true;
+    setDragHeight(null);
+  };
+
+  // The picture above keeps its subject clear of the sheet.
+  useEffect(() => {
+    if (!onHeight) return;
+    const tell = () => onHeight(Math.round(snapPx()[snap]));
+    tell();
+    window.addEventListener("resize", tell);
+    return () => window.removeEventListener("resize", tell);
+  }, [onHeight, snap, snapPx]);
 
   useEffect(() => {
     // Escape from anywhere inside the sheet drops it back to the peek.
@@ -92,11 +132,17 @@ export default function BottomSheet({ children, snaps = DEFAULT_SNAPS, initial =
       <button
         type="button"
         className="bottom-sheet-handle"
-        aria-label={`${label}: ${["peek", "half", "tall"][snap]} — tap to expand`}
+        aria-label={["Open the page", "Open the page all the way", "Fold the page down"][snap]}
+        aria-expanded={snap !== 0}
+        onClick={(e) => {
+          if (suppressClick.current && e.detail !== 0) { suppressClick.current = false; return; }
+          suppressClick.current = false;
+          settle(((snap + 1) % 3) as SheetSnap);
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp") { e.preventDefault(); settle(Math.min(2, snap + 1) as SheetSnap); }
           if (e.key === "ArrowDown") { e.preventDefault(); settle(Math.max(0, snap - 1) as SheetSnap); }
@@ -104,7 +150,13 @@ export default function BottomSheet({ children, snaps = DEFAULT_SNAPS, initial =
       >
         <span className="bottom-sheet-grip" aria-hidden="true" />
       </button>
-      <div className="bottom-sheet-body">{children}</div>
+      <div
+        className="bottom-sheet-body"
+        onFocusCapture={() => { if (snap === 0) settle(1); }}
+        onClickCapture={(event) => {
+          if (snap === 0 && event.target instanceof Element && event.target.closest('[role="tab"]')) settle(1);
+        }}
+      >{children}</div>
     </section>
   );
 }

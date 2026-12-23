@@ -10,9 +10,27 @@ export type IconName =
   | "menu" | "close" | "journal" | "settings" | "sun" | "moon" | "star"
   | "play" | "pause" | "replay" | "arrow-right" | "check" | "map"
   | "chevron-down" | "external" | "info" | "people" | "clock" | "feed"
-  | "calendar" | "ballot" | "news" | "talk" | "walk" | "gossip";
+  | "calendar" | "ballot" | "news" | "talk" | "walk" | "gossip"
+  | "search" | "plus" | "minus" | "frame"
+  | "cloud" | "rain" | "snow" | "fog" | "next" | "previous" | "page" | "more"
+  | "sound" | "sound-off" | "mic";
 
 const STROKES: Partial<Record<IconName, React.ReactNode>> = {
+  sound: <><path d="M8.6 3.6L5 6.6H2.4v4.8H5l3.6 3z" /><path d="M11.3 6.6a3.4 3.4 0 0 1 0 4.8M13.6 4.5a6.4 6.4 0 0 1 0 9" /></>,
+  "sound-off": <><path d="M8.6 3.6L5 6.6H2.4v4.8H5l3.6 3z" /><path d="M11.8 7.1l3.8 3.8M15.6 7.1l-3.8 3.8" /></>,
+  mic: <><rect x="6.8" y="2" width="4.4" height="8.4" rx="2.2" /><path d="M4 8.6a5 5 0 0 0 10 0M9 13.6V16" /></>,
+  cloud: <path d="M5.2 13.5a3 3 0 0 1-.4-6 4.2 4.2 0 0 1 8-.6 3.3 3.3 0 0 1-.3 6.6z" />,
+  rain: <><path d="M5.2 10.5a3 3 0 0 1-.4-6 4.2 4.2 0 0 1 8-.6 3.3 3.3 0 0 1-.3 6.6z" /><path d="M6 13l-.8 2M9.4 13l-.8 2M12.8 13l-.8 2" /></>,
+  snow: <><path d="M9 2v14M3 5.5l12 7M15 5.5l-12 7" /><path d="M7.2 3.2L9 4.8l1.8-1.6M7.2 14.8L9 13.2l1.8 1.6" /></>,
+  fog: <><path d="M3 6.5h9M6 9.5h9M3 12.5h8" /></>,
+  next: <><path d="M4 4l6.5 5L4 14z" fill="currentColor" /><path d="M13.5 4v10" /></>,
+  previous: <><path d="M14 4l-6.5 5L14 14z" fill="currentColor" /><path d="M4.5 4v10" /></>,
+  page: <><rect x="2.5" y="3" width="13" height="12" rx="1.2" /><path d="M10.5 3v12" /></>,
+  more: <><path d="M4 9h.01M9 9h.01M14 9h.01" strokeWidth="2.4" /></>,
+  search: <><circle cx="7.5" cy="7.5" r="4.5" /><path d="m11 11 4 4" /></>,
+  plus: <path d="M9 3v12M3 9h12" />,
+  minus: <path d="M3 9h12" />,
+  frame: <><path d="M6 2.5H2.5V6M12 2.5h3.5V6M15.5 12v3.5H12M6 15.5H2.5V12" /><circle cx="9" cy="9" r="2" /></>,
   menu: <><path d="M3 4.5h12" /><path d="M3 9h12" /><path d="M3 13.5h12" /></>,
   close: <><path d="M4.5 4.5l9 9" /><path d="M13.5 4.5l-9 9" /></>,
   journal: <><path d="M3 3v12a1 1 0 0 0 1 1h11" /><path d="M6 3h9a1 1 0 0 1 1 1v11" /><path d="M9 6h4M9 9h4M9 12h4" /></>,
@@ -39,7 +57,7 @@ const STROKES: Partial<Record<IconName, React.ReactNode>> = {
 
 const FILLS: Partial<Record<IconName, React.ReactNode>> = {
   star: <path d="M9 1.8l2.2 4.7 5.1.6-3.8 3.4 1.1 5L9 13l-4.6 2.5 1.1-5L1.7 7.1l5.1-.6z" />,
-  play: <path d="M4 3h2v12H4zM6 4h2v10H6zM8 5h2v8H8zM10 6h2v6h-2zM12 7h2v4h-2zM14 8h1v2h-1z" />,
+  play: <path d="M5 3.2v11.6a.5.5 0 0 0 .77.42l8.9-5.8a.5.5 0 0 0 0-.84l-8.9-5.8A.5.5 0 0 0 5 3.2z" />,
   pause: <><rect x="4" y="3" width="3.5" height="12" /><rect x="10.5" y="3" width="3.5" height="12" /></>,
 };
 

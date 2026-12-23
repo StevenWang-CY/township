@@ -13,14 +13,23 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { ScenarioData, ScenarioOption, ScenarioRoundPlanEntry, ScenarioTownInfo, TownMapInfo } from "../types/messages";
-import { DEMO_MODE, demoUrl, resolveDemoFeed, resolveDemoScenarioId } from "../demo/demoMode";
+import { DEMO_MODE, demoUrl, nameScenario, requestedScenarioId, resolveDemoFeed, resolveDemoScenarioId } from "../demo/demoMode";
+import { fetchJson } from "../lib/fetchJson";
+import { inSentence } from "../lib/calendar";
+import { typeset } from "../lib/story/cut";
+import { shortTownName } from "../lib/story/words";
+import Mark from "../components/Mark";
 import type { DemoFeedInfo, DemoManifest } from "../demo/demoMode";
+import { createCast, type Cast } from "../game/people/cast";
 
 /* ── Context shape ─────────────────────────────────────────── */
 
 export interface ResolvedTownMeta {
   id: string;
+  /** The whole name, for the town's own title. */
   name: string;
+  /** What people call it: in a sentence, on a button, in a list. */
+  short: string;
   tagline: string;
   color: string;
   county?: string;
@@ -34,6 +43,8 @@ export interface ResolvedTownMeta {
 
 export interface ScenarioContextValue {
   scenario: ScenarioData;
+  /** What everybody looks like, in the street and in every portrait. */
+  cast: Cast;
   /** Retained for consumers that coordinate secondary staged payloads. */
   loading: boolean;
   decisionKind: "election" | "vote";
@@ -48,6 +59,9 @@ export interface ScenarioContextValue {
   optionColor: (id?: string | null) => string;
   optionLabel: (id?: string | null) => string;
   optionName: (id?: string | null) => string;
+  /** A subject people argue about, as it reads in the middle of a sentence
+   *  ("healthcare and the ACA"), when the package names its issues. */
+  issueLabel: (id: string) => string | null;
   townMeta: (id?: string | null) => ResolvedTownMeta;
   /** "candidate(s)" for elections, "option(s)" for votes. */
   optionNoun: (plural?: boolean) => string;
@@ -108,12 +122,17 @@ export function buildScenarioValue(
     return o?.name ?? o?.label ?? deslug(id);
   };
 
+  const issues = new Map((scenario.issues ?? []).map((i) => [i.id, inSentence(typeset(i.label))]));
+  const issueLabel = (id: string): string | null => issues.get(id) ?? null;
+
   const townMeta = (id?: string | null): ResolvedTownMeta => {
     const t = id ? townById.get(id) : undefined;
     if (!t) {
+      const name = id ? deslug(id) : "Unknown town";
       return {
         id: id ?? "",
-        name: id ? deslug(id) : "Unknown Town",
+        name,
+        short: name,
         tagline: "",
         color: UNKNOWN_INK,
       };
@@ -122,6 +141,7 @@ export function buildScenarioValue(
     return {
       id: t.id,
       name: t.name,
+      short: shortTownName(t.name),
       tagline: t.tagline ?? "",
       color: t.color || UNKNOWN_INK,
       county: t.county || undefined,
@@ -142,6 +162,7 @@ export function buildScenarioValue(
     demoFeeds: [],
     demoFeed: null,
     scenario,
+    cast: createCast(scenario.cast),
     loading,
     decisionKind,
     title: scenario.title,
@@ -153,6 +174,7 @@ export function buildScenarioValue(
     optionColor,
     optionLabel,
     optionName,
+    issueLabel,
     townMeta,
     optionNoun,
     roundPlan: scenario.round_plan ?? [],
@@ -248,32 +270,38 @@ function looksLikeScenario(d: unknown): d is ScenarioData {
   );
 }
 
+/** After this long, say that it is slow. */
+const LATE_MS = 8000;
+
+const INCOMPLETE = "Something is missing from this town, so it is not shown. Nothing has been made up in its place.";
+const NO_ANSWER = DEMO_MODE ? "The recording did not arrive. Check your connection, then try again."
+  : "The town’s server is not answering. Check that it is running, then try again.";
+
 export function ScenarioProvider({ children }: { children: ReactNode }) {
   const [scenario, setScenario] = useState<ScenarioData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [late, setLate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [demoFeeds, setDemoFeeds] = useState<{ feeds: DemoFeedInfo[]; feed: DemoFeedInfo | null }>({ feeds: [], feed: null });
 
   useEffect(() => {
     let cancelled = false;
     const ctrl = new AbortController();
-    const timeout = window.setTimeout(() => ctrl.abort(), 5000);
+    const { signal } = ctrl;
+    const slow = window.setTimeout(() => setLate(true), LATE_MS);
 
     // Demo mode (GitHub Pages, zero backend): bootstrap from the STAGED
     // scenario files instead of /api/scenario. stage-demo.mjs writes a
     // manifest listing every staged scenario plus one <id>-scenario.json per
     // scenario in the exact /api/scenario shape.
     const source: Promise<unknown> = DEMO_MODE
-      ? fetch(demoUrl("manifest.json"), { signal: ctrl.signal })
-          .then((r) => (r.ok ? (r.json() as Promise<DemoManifest>) : Promise.reject(new Error(`HTTP ${r.status}`))))
-          .then((m) => {
-            const id = resolveDemoScenarioId(m);
-            if (!cancelled) setDemoFeeds({ feeds: m.feeds?.[id] ?? [], feed: resolveDemoFeed(m, id) });
-            return fetch(demoUrl(`${id}-scenario.json`), { signal: ctrl.signal });
-          })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      : fetch("/api/scenario", { signal: ctrl.signal })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))));
+      ? fetchJson<DemoManifest>(demoUrl("manifest.json"), { signal }).then((m) => {
+          const id = resolveDemoScenarioId(m);
+          if (id !== m.default && id !== requestedScenarioId()) nameScenario(id);
+          if (!cancelled) setDemoFeeds({ feeds: m.feeds?.[id] ?? [], feed: resolveDemoFeed(m, id) });
+          return fetchJson(demoUrl(`${id}-scenario.json`), { signal });
+        })
+      : fetchJson("/api/scenario", { signal });
 
     source
       .then((d) => {
@@ -281,43 +309,40 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
         if (looksLikeScenario(d)) {
           setScenario(d);
         } else {
-          throw new Error("Scenario payload is incomplete");
+          throw new Error(INCOMPLETE);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!cancelled) {
           setScenario(null);
-          setError(
-            DEMO_MODE
-              ? "The recorded scenario could not be loaded."
-              : "The server did not provide a valid scenario package.",
-          );
+          setError(err instanceof Error && err.message === INCOMPLETE ? INCOMPLETE : NO_ANSWER);
         }
       })
       .finally(() => {
-        window.clearTimeout(timeout);
+        window.clearTimeout(slow);
         if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timeout);
+      window.clearTimeout(slow);
       ctrl.abort();
     };
   }, []);
 
+  const base = useMemo(() => (scenario ? buildScenarioValue(scenario, false) : null), [scenario]);
   const value = useMemo(
-    () => (scenario ? { ...buildScenarioValue(scenario, false), demoFeeds: demoFeeds.feeds, demoFeed: demoFeeds.feed } : null),
-    [scenario, demoFeeds],
+    () => (base ? { ...base, demoFeeds: demoFeeds.feeds, demoFeed: demoFeeds.feed } : null),
+    [base, demoFeeds],
   );
 
   if (loading) {
     return (
       <main className="scenario-bootstrap-state" aria-busy="true">
         <div role="status" aria-live="polite">
-          <span className="route-loading-mark" aria-hidden="true" />
+          <Mark height={56} talking />
           <h1>Opening Township</h1>
-          <p>Loading the active civic scenario…</p>
+          <p>{late ? "It is taking longer than usual. Still trying." : "The town will be here in a moment."}</p>
         </div>
       </main>
     );
@@ -327,13 +352,9 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
     return (
       <main className="scenario-bootstrap-state">
         <div role="alert">
-          <p className="scenario-bootstrap-eyebrow">Scenario unavailable</p>
-          <h1>Township could not open this civic world.</h1>
-          <p>{error ?? "The scenario package is incomplete."}</p>
-          <p>No candidate, town, or policy data has been substituted.</p>
-          <button type="button" onClick={() => window.location.reload()}>
-            Try again
-          </button>
+          <h1>Township could not open</h1>
+          <p>{error ?? INCOMPLETE}</p>
+          <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>Try again</button>
         </div>
       </main>
     );

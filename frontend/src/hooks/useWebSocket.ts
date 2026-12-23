@@ -1,13 +1,9 @@
-import { useReducer, useEffect, useRef, useCallback } from "react";
 import type {
   SimulationEvent,
   AgentState,
   Conversation,
-  TownSummary,
   DistrictSummary,
   WeatherKind,
-  Relationship,
-  NewsReaction,
   ElectionResultEvent,
   ElectionTally,
   RunPlanEntry,
@@ -19,7 +15,8 @@ import {
   type OpinionPoint,
   type PendingCauses,
 } from "../lib/attribution";
-import { dayOrdinal, normalizeWeekday, totalDaysOf, type CalendarState } from "../lib/calendar";
+import { clockTime, dayOrdinal, normalizeWeekday, totalDaysOf, type CalendarState } from "../lib/calendar";
+import { goesOn } from "../lib/run";
 
 /** Raw per-town phase signals for the current round. The scene decides what
  *  they mean against the scenario's round plan (see TownView.resolvePhase);
@@ -40,6 +37,8 @@ export interface Headline {
   round: number;
   headline: string;
   description: string;
+  /** The towns it reached; none named is all of them. */
+  towns: readonly string[];
 }
 
 function signalRound(
@@ -84,16 +83,11 @@ export interface WsState {
   /** Additive (Community II): the town each resident is in right now — home
    *  until an agent_moved says otherwise (commuters, event visitors). */
   agentTowns: Record<string, string>;
-  /** Keyed lazily by town id as round_ended events stream in — no scenario
-   *  town roster is assumed here. */
-  townSummaries: Record<string, TownSummary>;
   currentRound: number;
   totalRounds: number;
   simulationRunning: boolean;
   worldClock: { hour: number; minute: number };
   weather: WeatherKind;
-  relationships: Record<string, Relationship>;
-  newsReactions: NewsReaction[];
   /** Per-town phase triggers for the town's current round. */
   roundSignals: Record<string, RoundSignals>;
   /** Every headline injected so far, in order, deduped by round + text. */
@@ -107,6 +101,8 @@ export interface WsState {
   calendar: CalendarState | null;
   /** The run's own plan from simulation_started (empty for old recordings). */
   runPlan: RunPlanEntry[];
+  /** Which run this is, when the server says so. */
+  runId: string | null;
   /** The district roll-up once the count is in (election night). */
   electionResult: ElectionResultEvent | null;
   /** Each town's count as it reports, keyed by town id. */
@@ -131,20 +127,18 @@ export const initialState: WsState = {
   eventHistoryStart: 0,
   agentPositions: {},
   agentTowns: {},
-  townSummaries: {},
   currentRound: 0,
   totalRounds: 0,
   simulationRunning: false,
   worldClock: { hour: 8, minute: 0 },
   weather: "clear",
-  relationships: {},
-  newsReactions: [],
   roundSignals: {},
   headlines: [],
   finalSummary: null,
   ballots: {},
   calendar: null,
   runPlan: [],
+  runId: null,
   electionResult: null,
   townResults: {},
   opinionHistory: {},
@@ -159,12 +153,13 @@ export type WsAction =
   | { type: "DISCONNECTED" }
   | { type: "EVENT"; payload: SimulationEvent };
 
-/** A live socket can run indefinitely, so history-bearing collections must
- *  have hard ceilings. A staged replay is already a finite, loaded artifact
- *  and uses the same reducer with complete event retention. */
-export const LIVE_EVENT_HISTORY_LIMIT = 500;
-const LIVE_CONVERSATION_HISTORY_LIMIT = 200;
-export const LIVE_INFLUENCE_EDGE_LIMIT = 400;
+/** A live run is remembered whole: the longest campaign is some eleven
+ *  thousand events, and each new run starts the book again. The ceilings are
+ *  for a server that never stops talking. A staged replay is finite already
+ *  and uses the same reducer with none. */
+export const LIVE_EVENT_HISTORY_LIMIT = 20_000;
+const LIVE_CONVERSATION_HISTORY_LIMIT = 4_000;
+export const LIVE_INFLUENCE_EDGE_LIMIT = 4_000;
 
 function withPending(
   pending: Record<string, PendingCauses>,
@@ -209,6 +204,12 @@ function reduceWithEventLimit(
           for (const a of evt.agents) agentsMap[a.id] = a;
           const agentTowns: Record<string, string> = {};
           for (const a of evt.agents) agentTowns[a.id] = a.town;
+          if (goesOn(evt, state.runId)) {
+            return {
+              ...base, agents: agentsMap, agentRoster: agentsMap, agentTowns, agentPositions: {},
+              runPlan: evt.plan?.length ? evt.plan : state.runPlan, simulationRunning: true, finalSummary: null,
+            };
+          }
           return {
             ...base,
             agents: agentsMap,
@@ -221,13 +222,12 @@ function reduceWithEventLimit(
             opinionHistory: {},
             influenceEdges: [],
             pendingCauses: {},
-            townSummaries: {},
             currentRound: 0,
             totalRounds: 0,
             simulationRunning: true,
-            worldClock: initialState.worldClock,
+            // The hour the plan opens on, before anybody has said what time it is.
+            worldClock: clockTime(evt.plan?.[0]?.clock) ?? initialState.worldClock,
             weather: initialState.weather,
-            newsReactions: [],
             roundSignals: {},
             headlines: [],
             finalSummary: null,
@@ -236,6 +236,7 @@ function reduceWithEventLimit(
             // A run that carries no plan (older recordings) keeps none.
             calendar: null,
             runPlan: Array.isArray(evt.plan) ? evt.plan : [],
+            runId: evt.run_id ?? null,
             electionResult: null,
             townResults: {},
           };
@@ -279,8 +280,6 @@ function reduceWithEventLimit(
         }
 
         case "round_ended": {
-          const summaries = { ...state.townSummaries };
-          for (const s of evt.summary) summaries[s.town] = s;
           let agents = state.agents;
           if (evt.decided_agent_ids && evt.decided_agent_ids.length > 0) {
             agents = { ...state.agents };
@@ -288,7 +287,7 @@ function reduceWithEventLimit(
               if (agents[id]) agents[id] = { ...agents[id], decided: true };
             }
           }
-          return { ...base, townSummaries: summaries, agents, roundSignals: signalRound(state, evt.town, "ended") };
+          return { ...base, agents, roundSignals: signalRound(state, evt.town, "ended") };
         }
 
         case "agent_moved": {
@@ -406,23 +405,19 @@ function reduceWithEventLimit(
               agents[pid] = { ...agents[pid], activity: "talking" };
             }
           }
-          // Each side heard the other: attribution fodder for their next opinion.
+          // Everybody there, listeners too, heard the two who did the talking:
+          // attribution fodder for their next opinion.
           let pendingCauses = state.pendingCauses;
-          const [a, b] = conv.participants;
-          const [an, bn] = conv.participant_names;
-          if (a && b) {
-            pendingCauses = withPending(pendingCauses, a, (p) => ({
-              ...p,
-              conversations: tail(p.conversations, {
-                id: conv.id, partnerId: b, partnerName: bn ?? b, topic: conv.topic, round: conv.round ?? null,
-              }),
-            }));
-            pendingCauses = withPending(pendingCauses, b, (p) => ({
-              ...p,
-              conversations: tail(p.conversations, {
-                id: conv.id, partnerId: a, partnerName: an ?? a, topic: conv.topic, round: conv.round ?? null,
-              }),
-            }));
+          for (const id of conv.participants) {
+            conv.participants.slice(0, 2).forEach((partnerId, i) => {
+              if (partnerId === id) return;
+              pendingCauses = withPending(pendingCauses, id, (p) => ({
+                ...p,
+                conversations: tail(p.conversations, {
+                  id: conv.id, partnerId, partnerName: conv.participant_names[i] ?? partnerId, topic: conv.topic, round: conv.round ?? null,
+                }),
+              }));
+            });
           }
           return {
             ...base,
@@ -491,7 +486,6 @@ function reduceWithEventLimit(
           return {
             ...base,
             agents,
-            newsReactions: [...state.newsReactions, evt.reaction].slice(-50),
             roundSignals: signalRound(state, r.town, "news"),
           };
         }
@@ -540,11 +534,12 @@ function reduceWithEventLimit(
           return base;
 
         case "news_injected": {
-          const key = `${evt.round}:${evt.headline}`;
-          const seen = state.headlines.some((h) => `${h.round}:${h.headline}` === key);
-          const headlines = seen
-            ? state.headlines
-            : [...state.headlines, { round: evt.round, headline: evt.headline, description: evt.description }];
+          // Each town is told in its own time; it is one headline all the same.
+          const known = state.headlines.find((h) => h.round === evt.round && h.headline === evt.headline);
+          const reached = known && (known.towns.length === 0 || !evt.towns?.length) ? [] : [...new Set([...(known?.towns ?? []), ...(evt.towns ?? [])])];
+          const headlines = known
+            ? state.headlines.map((h) => (h === known ? { ...h, towns: reached } : h))
+            : [...state.headlines, { round: evt.round, headline: evt.headline, description: evt.description, towns: reached }];
           // District-level news lands in every town currently on that round.
           const roundSignals = { ...state.roundSignals };
           for (const [town, sig] of Object.entries(roundSignals)) {
@@ -579,108 +574,159 @@ export function reducer(state: WsState, action: WsAction): WsState {
 }
 
 /** Reducer for a finite staged replay. Keeping its complete applied prefix is
- *  intentional: activity panels and dashboards must describe the selected
- *  playhead, even beyond the live transport's 500-event memory ceiling. */
+ *  intentional: every page describes the selected playhead. */
 export function replayReducer(state: WsState, action: WsAction): WsState {
   return reduceWithEventLimit(state, action, Number.POSITIVE_INFINITY);
 }
 
-export interface EventDelta {
-  direction: "forward" | "backward" | "same";
-  /** Applied events available since `previousCursor`; empty for backward. */
-  events: SimulationEvent[];
-  /** True when live-history trimming removed part of the requested interval. */
-  historyGap: boolean;
-}
+/* ── The live connection ────────────────────────────────────── */
 
-/** Translate an absolute consumer cursor into the state's current event
- *  window. This is the only safe way to consume incremental events: array
- *  lengths stop being cursors as soon as a live window trims or replay seeks. */
-export function eventsSince(state: WsState, previousCursor: number): EventDelta {
-  if (state.eventCursor < previousCursor) {
-    return { direction: "backward", events: [], historyGap: false };
-  }
-  if (state.eventCursor === previousCursor) {
-    return { direction: "same", events: [], historyGap: false };
-  }
-  const historyGap = previousCursor < state.eventHistoryStart;
-  const start = Math.max(previousCursor, state.eventHistoryStart) - state.eventHistoryStart;
-  return {
-    direction: "forward",
-    events: state.events.slice(start),
-    historyGap,
+/** A page is told about new events at most this often. The stage hears
+ *  each one as it arrives. */
+const PUBLISH_MS = 100;
+const RETRY_MS = 3000;
+/** A server tells every newcomer the run so far, all in one breath. It is over
+ *  when nothing more has come for this long. */
+const BREATH_MS = 180;
+const LONGEST_BREATH_MS = 6000;
+
+/**
+ * LiveFeed — a running simulation, as it happens.
+ *
+ * One socket and one state for the whole app. It is the live twin of the
+ * replay's engine: `state` is exact, `onEvent` is immediate, and `subscribe`
+ * is for rendering. What happened before we came is taken in quietly, and
+ * announced as a jump to now: nobody acts out a week they missed.
+ */
+export class LiveFeed {
+  state: WsState = initialState;
+  private shown: WsState = initialState;
+  private socket: WebSocket | null = null;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  private pending: ReturnType<typeof setTimeout> | undefined;
+  /** Set while the run so far is still coming in. */
+  private catching: { since: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  private active = false;
+  /** This connection has told us of something. */
+  private told = false;
+  /** The run we asked to be told from its beginning. */
+  private askedFor: string | null = null;
+  private readonly subscribers = new Set<() => void>();
+  private readonly watchers = new Set<(event: SimulationEvent, index: number) => void>();
+  private readonly jumpers = new Set<() => void>();
+
+  get = (): WsState => this.shown;
+
+  subscribe = (fn: () => void): (() => void) => {
+    this.subscribers.add(fn);
+    return () => { this.subscribers.delete(fn); };
   };
-}
 
-/* ── Hook ───────────────────────────────────────────────────── */
+  onEvent(fn: (event: SimulationEvent, index: number) => void): () => void {
+    this.watchers.add(fn);
+    return () => { this.watchers.delete(fn); };
+  }
 
-export function useWebSocket() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const activeRef = useRef(false);
+  onJump(fn: () => void): () => void {
+    this.jumpers.add(fn);
+    return () => { this.jumpers.delete(fn); };
+  }
 
-  const connect = useCallback(() => {
-    if (!activeRef.current) return;
-    if (
-      wsRef.current?.readyState === WebSocket.OPEN ||
-      wsRef.current?.readyState === WebSocket.CONNECTING
-    ) return;
+  private apply(action: WsAction): void {
+    if (action.type === "EVENT") this.told = true;
+    this.state = reducer(this.state, action);
+    if (action.type === "EVENT" && this.catching) return this.listen(this.catching.since);
+    if (action.type === "EVENT") for (const fn of this.watchers) fn(action.payload, this.state.eventCursor - 1);
+    if (action.type !== "EVENT") this.publish();
+    else this.pending ??= setTimeout(() => this.publish(), PUBLISH_MS);
+  }
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const host = window.location.host;
-    const ws = new WebSocket(`${protocol}//${host}/ws`);
-    wsRef.current = ws;
+  private publish(): void {
+    clearTimeout(this.pending);
+    this.pending = undefined;
+    this.shown = this.state;
+    for (const fn of this.subscribers) fn();
+  }
 
+  /** Wait for the telling to be over, and then be there. */
+  private listen(since = Date.now()): void {
+    clearTimeout(this.catching?.timer);
+    const wait = Math.min(BREATH_MS, Math.max(0, since + LONGEST_BREATH_MS - Date.now()));
+    this.catching = { since, timer: setTimeout(() => {
+      this.catching = null;
+      // A server with nothing to tell has started afresh: that run is not
+      // going on any more. What we saw of it can still be read.
+      if (!this.told && this.state.simulationRunning) this.state = { ...this.state, simulationRunning: false };
+      for (const fn of this.jumpers) fn();
+      this.publish();
+    }, wait) };
+  }
+
+  /** A run picked up again whose first days we were not here for. The server
+   *  knows them, and tells whoever comes in. */
+  private missed(event: SimulationEvent): boolean {
+    if (event.type !== "simulation_started" || event.resumed_from_day == null || !event.run_id) return false;
+    if (goesOn(event, this.state.runId) || event.run_id === this.askedFor) return false;
+    this.askedFor = event.run_id;
+    return true;
+  }
+
+  private deafen(): void {
+    clearTimeout(this.catching?.timer);
+    this.catching = null;
+  }
+
+  open = (): void => {
+    this.active = true;
+    if (this.socket && this.socket.readyState <= WebSocket.OPEN) return;
+    const { protocol, host } = window.location;
+    const ws = new WebSocket(`${protocol === "https:" ? "wss:" : "ws:"}//${host}/ws`);
+    this.socket = ws;
     ws.onopen = () => {
-      if (!activeRef.current || wsRef.current !== ws) return;
-      dispatch({ type: "CONNECTED" });
+      if (!this.active || this.socket !== ws) return;
+      this.told = false;
+      this.apply({ type: "CONNECTED" });
+      this.listen();
       if (import.meta.env.DEV) console.log("[Township] WebSocket connected");
     };
-
     ws.onmessage = (e) => {
-      if (!activeRef.current || wsRef.current !== ws) return;
+      if (!this.active || this.socket !== ws) return;
+      let event: SimulationEvent;
       try {
-        const event: SimulationEvent = JSON.parse(e.data);
-        dispatch({ type: "EVENT", payload: event });
+        event = JSON.parse(e.data);
       } catch (err) {
         console.warn("[Township] Failed to parse WS message:", err);
+        return;
       }
-    };
-
-    ws.onclose = () => {
-      if (wsRef.current !== ws) return;
-      wsRef.current = null;
-      if (!activeRef.current) return;
-      dispatch({ type: "DISCONNECTED" });
-      if (import.meta.env.DEV) console.log("[Township] WebSocket disconnected, reconnecting in 3s...");
-      clearTimeout(reconnectTimer.current);
-      reconnectTimer.current = setTimeout(connect, 3000);
-    };
-
-    ws.onerror = (err) => {
-      console.error("[Township] WebSocket error:", err);
-      ws.close();
-    };
-  }, []);
-
-  useEffect(() => {
-    activeRef.current = true;
-    connect();
-    return () => {
-      activeRef.current = false;
-      clearTimeout(reconnectTimer.current);
-      const ws = wsRef.current;
-      wsRef.current = null;
-      if (ws) {
-        ws.onopen = null;
-        ws.onmessage = null;
-        ws.onclose = null;
-        ws.onerror = null;
+      if (this.missed(event)) {
+        this.socket = null;
         ws.close();
+        return this.open();
       }
+      this.apply({ type: "EVENT", payload: event });
     };
-  }, [connect]);
+    ws.onclose = () => {
+      if (this.socket !== ws) return;
+      this.socket = null;
+      this.deafen();
+      if (!this.active) return;
+      this.apply({ type: "DISCONNECTED" });
+      clearTimeout(this.retry);
+      this.retry = setTimeout(this.open, RETRY_MS);
+    };
+    ws.onerror = () => ws.close();
+  };
 
-  return state;
+  close = (): void => {
+    this.active = false;
+    clearTimeout(this.retry);
+    clearTimeout(this.pending);
+    this.pending = undefined;
+    this.deafen();
+    const ws = this.socket;
+    this.socket = null;
+    if (!ws) return;
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    ws.close();
+  };
 }

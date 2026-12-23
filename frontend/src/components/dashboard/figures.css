@@ -1,0 +1,216 @@
+/* ── The ledger's drawings: faces, the river, the line-ups, the towns. ── */
+
+/* ── People ─────────────────────────────────────────────────── */
+
+.lg-face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.lg-face > i {
+  display: block;
+  border-radius: 1px;
+  background: var(--color-parchment-2) var(--faces) no-repeat;
+  image-rendering: pixelated;
+}
+
+.lg-face--ring { background: var(--color-surface-3); box-shadow: inset 0 0 0 2px var(--stance); }
+.lg-face--undecided { background: var(--color-surface-3); }
+.lg-face--undecided::after { content: ""; position: absolute; inset: 0; border: 2px dotted var(--color-ink-3); border-radius: var(--radius-sm); }
+
+.lg-standee { position: relative; display: grid; justify-items: center; }
+.lg-standee > i { position: relative; display: block; background: var(--figures) no-repeat; image-rendering: pixelated; }
+
+/* The ring they stand on in town. */
+.lg-standee::before {
+  content: "";
+  position: absolute;
+  bottom: calc(-1 * var(--texel));
+  width: calc(18 * var(--texel));
+  height: calc(7 * var(--texel));
+  border: 2px solid var(--stance);
+  border-radius: 50%;
+}
+
+.lg-standee--undecided::before { border: 2px dotted var(--color-ink-3); }
+
+/* ── The river ──────────────────────────────────────────────── */
+
+.ledger-band {
+  padding: 12px max(var(--ledger-gutter), calc((100% - var(--ledger-width)) / 2)) 6px;
+  border-block: 1px solid var(--color-line);
+  background: var(--color-surface-3);
+}
+
+.lg-river-figure { margin: 0; }
+.lg-river-key { margin: 0 0 6px; font: var(--type-note); color: var(--color-ink-2); text-wrap: balance; }
+.lg-river { position: relative; }
+.lg-river-water { position: absolute; inset: 0; display: block; overflow: visible; }
+
+.lg-thread { fill: none; stroke-linejoin: round; }
+/* Not yet dyed: a dotted line, like the ring of somebody who has not said. */
+.lg-thread--undecided { stroke: var(--color-ink-3); stroke-width: 1.5px; stroke-linecap: round; stroke-dasharray: 0 4.2; }
+.lg-river-alone .lg-thread--undecided { stroke: var(--color-ink); stroke-width: 2.8px; stroke-dasharray: 0 5.2; }
+.lg-thread-halo { fill: none; stroke: var(--color-surface-3); }
+.lg-river-others { opacity: 0.2; }
+.lg-river-knot { fill: var(--color-surface-3); stroke-width: 2; }
+.lg-river-knot--undecided { stroke: var(--color-ink-3); stroke-dasharray: 1.6 1.4; }
+.lg-river-tie { stroke: var(--color-ink-3); stroke-width: 1; }
+.lg-river-reading { stroke: var(--color-ink); stroke-width: 1; }
+
+/* The dates and names below the water are part of the handle, and the line
+   around it when it has the focus goes round them. */
+.lg-river-surface { position: absolute; inset: 0 0 -45px; border-radius: var(--radius-sm); }
+.lg-river-surface--live { cursor: ew-resize; touch-action: pan-y; }
+
+.lg-river-face {
+  position: absolute;
+  z-index: var(--z-raised);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: 0 0 0 1.5px var(--color-surface-3);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.lg-river-face { transition: opacity var(--duration-base); }
+.is-reading .lg-river-face:not(.is-today) { opacity: 0.28; }
+
+.lg-river-label {
+  position: absolute;
+  padding-right: 4px;
+  transform: translateY(-50%);
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Over the figures, once there are ballots to mistake them for. */
+.lg-river-everyone { margin: 0 0 6px; font: var(--type-note); color: var(--color-ink-2); }
+.lg-river-everyone--margin { position: absolute; right: 0; margin: 0; }
+
+.lg-river-label b, .lg-river-tally b { font-weight: var(--strong-note); color: var(--color-ink); }
+.lg-river-label--reading { z-index: var(--z-raised); margin-left: -6px; padding: 0 5px; border-radius: var(--radius-sm); background: var(--color-surface-3); }
+
+.lg-river-tally { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lg-river-tally b { min-width: 2ch; text-align: right; }
+
+.lg-river-blank { position: absolute; inset: 0 auto 0 0; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+.lg-river-blank p { max-width: 24ch; margin: 0; font: var(--type-text); color: var(--color-ink-2); text-wrap: balance; }
+.lg-river-blank .btn { position: relative; z-index: var(--z-raised); }
+
+.lg-river-days { position: relative; top: 100%; height: 0; font: var(--type-tick); font-variant-numeric: tabular-nums; color: var(--color-ink-2); pointer-events: none; }
+.lg-river-days ol { margin: 0; padding: 0; list-style: none; }
+.lg-river-days li, .lg-river-named { position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; }
+.lg-river-days .is-now { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-ink); color: var(--color-on-overlay); font-weight: var(--strong-note); text-align: center; }
+.lg-river-named { top: 25px; font: var(--type-note); }
+
+/* A date and three lines, so that the page below holds still while somebody
+   reads along the river. */
+.lg-river-caption {
+  min-height: 92px;
+  margin-top: 58px;
+  font: var(--type-line);
+}
+
+.lg-river-caption > :not(.lg-face) { display: block; max-width: 62ch; text-wrap: balance; }
+.lg-river-caption--person { display: flex; align-items: flex-start; gap: 14px; }
+.lg-river-caption-when { display: block; font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── Who moved whom ─────────────────────────────────────────── */
+
+.lg-lineups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 36px 48px; }
+.lg-lineup { min-width: 0; margin: 0; }
+.lg-lineup[data-long] { grid-column: 1 / -1; }
+.lg-lineup figcaption { font: var(--type-line); font-weight: var(--strong-text); }
+.lg-lineup figcaption b { font-weight: inherit; }
+/* Names are wider than the people at either end, so the line starts inside. */
+/* A little past the column on both sides, for the feet of whoever is last in
+   line, and never past the edge of the page. */
+.lg-lineup-scroll { --past: min(36px, var(--ledger-gutter)); margin-inline: calc(-1 * var(--past)); padding-inline: var(--past); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.lg-lineup-stage { position: relative; }
+.lg-lineup-stage > svg { position: absolute; inset: 0 auto auto 0; overflow: visible; }
+
+.lg-tie { transition: opacity var(--duration-base); }
+.lg-tie--dim { opacity: 0.1; }
+.lg-tie-line { fill: none; stroke: currentColor; stroke-linecap: round; }
+.lg-tie-line--undecided { stroke-dasharray: 0 5; }
+
+.lg-lineup-person {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 100%;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-ink);
+  transform: translateX(-50%);
+  cursor: pointer;
+  transition: opacity var(--duration-base);
+}
+
+.lg-lineup-person.is-dim { opacity: 0.3; }
+/* Names are wider than the people under them. */
+.lg-lineup-name { position: absolute; left: 50%; transform: translateX(-50%); font: var(--type-note); white-space: nowrap; }
+.lg-lineup-stem { position: absolute; left: 50%; width: 1px; background: var(--color-line-strong); }
+
+.lg-lineup-told { max-width: 62ch; min-height: 66px; margin: 8px 0 0; padding: 0; list-style: none; font: var(--type-note); text-wrap: pretty; }
+.lg-lineup-told li + li { margin-top: 5px; }
+.lg-lineup-told .where { margin-right: 3px; }
+.lg-lineup-told .lg-told-note { color: var(--color-ink-2); }
+
+/* ── Towns ──────────────────────────────────────────────────── */
+
+.lg-towns { margin: 0; padding: 0; list-style: none; }
+.lg-town { display: grid; grid-template-columns: 236px minmax(0, 1fr) 136px; align-items: center; gap: 0 28px; padding: 18px 0; border-top: 1px solid var(--color-line); }
+.lg-town h3 { margin: 0; font: var(--type-line); font-weight: var(--strong-text); }
+.lg-town h3 a { color: inherit; text-decoration: none; }
+.lg-town h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lg-town .where { margin: 0; }
+.lg-town-restless { display: flex; align-items: center; gap: 9px; margin: 8px 0 0; font: var(--type-note); text-wrap: balance; }
+.lg-town-river { min-width: 0; }
+.lg-town-river svg { display: block; overflow: visible; }
+.lg-town-river .lg-thread-halo { stroke: var(--color-surface-1); }
+.lg-town-counts { margin: 0; padding: 0; list-style: none; font: var(--type-note); color: var(--color-ink-2); }
+.lg-town-counts li { white-space: nowrap; }
+.lg-town-counts b { display: inline-block; min-width: 2ch; font-weight: var(--strong-note); color: var(--color-ink); text-align: right; }
+.lg-towns-days { display: grid; grid-template-columns: 236px minmax(0, 1fr) 136px; gap: 0 28px; }
+.lg-towns-days ol { position: relative; grid-column: 2; height: 20px; margin: 0; padding: 0; list-style: none; font: var(--type-tick); font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
+.lg-towns-days li { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lg-towns-days .is-first { left: 0; transform: none; }
+
+@media (width < 1024px) {
+  .lg-town, .lg-towns-days { grid-template-columns: 204px minmax(0, 1fr) 136px; gap: 0 20px; }
+}
+
+@media (width < 768px) {
+  .ledger-band { padding-block: 14px 8px; }
+  .lg-river-key { display: none; }
+  .lg-lineups { gap: 26px; }
+  .lg-lineup-scroll { margin-inline: calc(-1 * var(--ledger-gutter)); padding-inline: 30px; }
+  /* The counts of every town share an edge, whatever the longest answer. */
+  .lg-towns { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; }
+  .lg-town { grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 10px; }
+  .lg-town-river { grid-column: 1 / -1; order: 3; }
+  .lg-town-counts { text-align: left; }
+  .lg-towns-days { grid-template-columns: minmax(0, 1fr); }
+  .lg-towns-days ol { grid-column: 1; }
+}
+
+@media (width < 480px) {
+  /* Two and two, rather than three and a straggler. */
+  .lg-river-tally { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 28px; }
+  /* A date and four lines: a narrow page needs one more to hold still. Lines
+     this short are filled, not evened out. */
+  .lg-river-caption { min-height: calc(18px + 4lh); }
+  .lg-river-caption > :not(.lg-face) { text-wrap: pretty; }
+}

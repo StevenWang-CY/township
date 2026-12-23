@@ -49,7 +49,7 @@ function releaseListenerIfIdle() {
  */
 export function useLayerStack(active: boolean, close: () => void) {
   const closeRef = useRef(close);
-  closeRef.current = close;
+  useEffect(() => { closeRef.current = close; }, [close]);
 
   useEffect(() => {
     if (!active) return;
@@ -64,7 +64,3 @@ export function useLayerStack(active: boolean, close: () => void) {
   }, [active]);
 }
 
-/** Test/diagnostic hook: current stack depth. */
-export function layerStackDepth(): number {
-  return stack.length;
-}

@@ -1,0 +1,178 @@
+/* ── What if — a cutting, the people it reached, and what they said. ──
+   Shares its names, answers and headings with ledger.css. */
+
+.wi-head, .wi-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 60px; align-items: start; }
+.wi-head { align-items: first baseline; padding: 34px 0 36px; }
+.wi-empty { padding-block: 24px 60px; font: var(--type-text); color: var(--color-ink-2); }
+
+/* ── The shelf ──────────────────────────────────────────────── */
+
+.wi-shelf ul { margin: 0; padding: 0; list-style: none; }
+.wi-shelf li { border-top: 1px solid var(--color-line); }
+.wi-shelf li:last-child { border-bottom: 1px solid var(--color-line); }
+
+.wi-shelf button {
+  display: block;
+  width: 100%;
+  padding: 10px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wi-shelf-when { display: flex; justify-content: space-between; font: var(--type-note); font-variant-numeric: tabular-nums; }
+.wi-shelf-headline { display: block; margin-top: 1px; font: var(--type-line); text-wrap: balance; }
+/* A question can run to a page; its first lines are enough to find it by. */
+.wi-shelf-headline.is-asked { display: -webkit-box; overflow: hidden; text-wrap: wrap; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.wi-shelf button:hover .wi-shelf-headline { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wi-shelf [aria-current] { color: var(--color-ink); }
+.wi-shelf [aria-current] .wi-shelf-headline { font-weight: var(--strong-text); text-decoration: none; }
+.wi-shelf-more { margin: 12px 0 0; font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── The cutting ────────────────────────────────────────────── */
+
+/* Cut from the paper along its rule: thick, then thin. As wide as a column of
+   it, and not as wide as the page. */
+.wi-cutting { max-width: 592px; padding: 12px 28px 24px; background: var(--color-surface-3); box-shadow: var(--shadow-soft); }
+.wi-cutting::before { content: ""; display: block; height: 6px; margin-bottom: 11px; border: solid var(--color-ink); border-width: 3px 0 1px; }
+.wi-cutting .title { max-width: 24em; margin-top: 5px; }
+/* A question of several sentences is read, not glanced at. */
+.wi-cutting .wi-cutting-long { max-width: 56ch; margin-top: 6px; font: var(--type-line); letter-spacing: 0; text-wrap: pretty; }
+.wi-cutting-text { max-width: 56ch; margin: 10px 0 0; font: var(--type-text); color: var(--color-ink-2); text-wrap: pretty; }
+.wi-took { max-width: 58ch; margin: 26px 0 0; font: var(--type-text); text-wrap: pretty; }
+
+/* ── The crowd ──────────────────────────────────────────────── */
+
+.wi-crowd { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 30px; margin-top: 8px; }
+.wi-group-name { margin: 5px 0 0; text-align: center; font: var(--type-note); color: var(--color-ink-2); }
+.wi-group-name b { font-weight: var(--strong-note); color: var(--color-ink); }
+/* Over the middle of their count, when that is the wider of the two. */
+.wi-group-people { position: relative; max-width: 100%; margin-inline: auto; }
+
+.wi-person {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: wi-arrive 380ms var(--ease-out-soft) backwards;
+}
+
+@keyframes wi-arrive { from { opacity: 0; transform: translate(-50%, 7px); } }
+
+/* The one speaking has the lamp. */
+.wi-person[aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 50% -7px;
+  width: 58px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-accent), transparent);
+  opacity: 0.62;
+  transform: translateX(-50%);
+}
+
+.wi-person-name {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  z-index: var(--z-canvas);
+  padding: 1px 6px 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  box-shadow: 0 0 0 1px var(--color-line);
+  color: var(--color-ink);
+  font: var(--type-note);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wi-person--front .wi-person-name { top: calc(100% + 4px); bottom: auto; }
+.wi-person[aria-checked="true"] .wi-person-name, .wi-person:hover .wi-person-name, .wi-person:focus-visible .wi-person-name { opacity: 1; }
+.wi-person:hover .wi-person-name { z-index: var(--z-hud); }
+
+.wi-key { margin: 14px 0 0; font: var(--type-note); color: var(--color-ink-2); text-wrap: pretty; }
+
+/* ── What one of them said ──────────────────────────────────── */
+
+.wi-said { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 30px; min-height: 260px; margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--color-line); }
+/* Raised by the air a figure has over its head: hair and hats stand level with
+   the name. */
+.wi-said-figure { align-content: start; height: 152px; margin-top: -12px; }
+.wi-said-figure .figure { position: relative; image-rendering: pixelated; }
+.wi-said-who { margin: 0; }
+.wi-said-who b { display: block; font: var(--type-line); font-weight: var(--strong-text); }
+.wi-said-who span { display: block; font: var(--type-note); color: var(--color-ink-2); text-wrap: balance; }
+.wi-said-words { max-width: 54ch; margin: 12px 0 0; font: var(--type-text); text-indent: -0.42em; text-wrap: pretty; }
+.wi-said-effect { margin: 14px 0 0; font: var(--type-note); color: var(--color-ink-2); text-wrap: pretty; }
+/* The second sentence goes to the next line whole. */
+.wi-said-effect > span:last-child { display: inline-block; }
+/* At their feet, where the length of what they said cannot move it from under
+   the pointer. */
+.wi-said-steps { position: absolute; top: 186px; left: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 6px; width: 96px; font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── What came of it ────────────────────────────────────────── */
+
+.wi-after { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--color-line); }
+.wi-after ul { display: grid; gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.wi-after li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; }
+.wi-after li p { max-width: 56ch; margin: 0; font: var(--type-text); align-self: center; text-wrap: balance; }
+.wi-after-note { color: var(--color-ink-2); }
+
+.wi-next { display: flex; flex-wrap: wrap; gap: 8px; margin: 34px 0 0; }
+
+/* ── What never happened ────────────────────────────────────── */
+
+.wi-imagined { columns: 2; column-gap: 60px; margin: 0; padding: 0; list-style: none; }
+.wi-imagined li { break-inside: avoid; border-top: 1px dashed var(--color-line-strong); }
+.wi-imagined summary { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; font: var(--type-line); text-wrap: balance; cursor: pointer; list-style: none; }
+.wi-imagined summary::-webkit-details-marker { display: none; }
+.wi-imagined summary::after { content: "+"; margin-left: auto; font: var(--type-line); color: var(--color-ink-2); }
+.wi-imagined [open] summary::after { content: "–"; }
+.wi-imagined summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wi-imagined details p { max-width: 62ch; margin: 0 40px 0 0; padding-bottom: 14px; font: var(--type-text); color: var(--color-ink-2); text-wrap: pretty; }
+.wi-imagined .btn { margin-bottom: 16px; }
+
+/* ── Asking a live town ─────────────────────────────────────── */
+
+.wi-ask { max-width: 720px; margin-top: 26px; }
+.wi-ask label { display: block; margin-bottom: 6px; font: var(--type-ui); }
+.wi-ask textarea { display: block; }
+.wi-ask > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.wi-ask .where { margin: 0; text-wrap: balance; }
+.wi-ask-trouble { margin: 12px 0 0; font: var(--type-note); color: var(--color-danger); text-wrap: balance; }
+
+@media (width < 1024px) {
+  .wi-head, .wi-body { grid-template-columns: 216px minmax(0, 1fr); gap: 0 36px; }
+}
+
+@media (width < 768px) {
+  .wi-head { padding: 22px 0 26px; }
+  .wi-head, .wi-body { display: block; }
+  .wi-head .lg-section-lede { margin-top: 10px; }
+  .wi-cutting { margin-inline: calc(-1 * var(--ledger-gutter)); padding-inline: var(--ledger-gutter); }
+  /* The shelf becomes a row to leaf through, and runs off the page. */
+  .wi-shelf { display: flex; margin: 0 calc(-1 * var(--ledger-gutter)) 26px; overflow-x: auto; scrollbar-width: none; }
+  .wi-shelf ul { display: flex; flex: none; gap: 18px; padding-inline: var(--ledger-gutter); }
+  .wi-shelf li, .wi-shelf li:last-child { width: 204px; border-bottom: 0; }
+  .wi-shelf li:has([aria-current]) { border-top-color: var(--color-ink); }
+  /* One headline is nothing to choose from, and it is set in full below. */
+  .wi-shelf:not(:has(li + li)) { display: none; }
+  /* At the end of the row, where they will be, so nothing below moves when
+     they come. */
+  .wi-shelf-more { flex: none; margin: 11px 0 0; padding-right: var(--ledger-gutter); }
+  .wi-took { margin-top: 24px; }
+  .wi-crowd { justify-content: center; gap: 14px 22px; }
+  /* Their words run around them. */
+  .wi-said { display: block; }
+  .wi-said-figure { float: left; margin: -12px 16px 8px -8px; }
+  .wi-said-steps { position: static; flex-wrap: nowrap; justify-content: flex-start; width: auto; margin-top: 18px; }
+  .wi-said-steps .num { margin-left: 8px; }
+  .wi-imagined { columns: 1; }
+}

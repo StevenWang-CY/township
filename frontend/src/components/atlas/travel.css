@@ -1,0 +1,85 @@
+/* ── The journey ──────────────────────────────────────────────
+   A chapter opening laid over the stage: a corner of the map with the way
+   being drawn across it, and the next town's name on the paper below. */
+
+.travel {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-panel) + 1);
+  display: grid;
+  /* The picture gives way first when the window is short. */
+  grid-template-rows: minmax(0, 520px) auto;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  padding: 16px 20px 40px;
+  background: var(--paper);
+  color: var(--letter);
+  cursor: pointer;
+  --letter: var(--color-ink);
+  animation: travel-cover var(--cover) ease-out backwards;
+}
+
+.travel--night { --letter: var(--color-on-overlay); }
+
+@keyframes travel-cover { from { opacity: 0; } }
+
+.travel--lifting { opacity: 0; transition: opacity var(--lift) ease-in; }
+
+.travel-frame {
+  display: grid;
+  place-items: center;
+  width: min(100%, 980px);
+}
+
+/* It has been fetched by the time anyone sets off. */
+.travel .picture img { transition-duration: 160ms; }
+
+.travel-view {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask: var(--edge) center / 100% 100% no-repeat;
+  mask: var(--edge) center / 100% 100% no-repeat;
+}
+
+.travel--closed .travel-frame,
+.travel--lifting .travel-frame { opacity: 0; transition: opacity 260ms ease-in; }
+
+.travel-map { position: absolute; }
+.travel-way { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.travel-way path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Pen and ink over the painting: paper under the line so it always reads,
+   dots for the way still to go, a solid line for the way behind. */
+.travel-way-bed { stroke: var(--color-surface-3); stroke-width: calc(8px * var(--pen, 1)); opacity: 0.84; }
+.travel-way-ahead { stroke: var(--color-ink-3); stroke-width: calc(2.4px * var(--pen, 1)); stroke-dasharray: 0.1px calc(8px * var(--pen, 1)); }
+.travel-way-done { stroke: var(--color-ink); stroke-width: calc(2.8px * var(--pen, 1)); stroke-dasharray: 1; }
+
+.travel-cars rect { fill: var(--color-surface-card); stroke: var(--color-ink); stroke-width: 1.8; }
+.travel-cars path { stroke: var(--color-ink); stroke-width: 1.6; }
+.travel-lamp { fill: var(--color-accent-light); opacity: 0.85; filter: blur(4px); }
+
+.travel-to {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  max-width: min(100%, 34rem);
+  text-align: center;
+}
+
+/* On plain paper a name needs no casing. */
+.travel-to .atlas-lettering { padding: 0; text-shadow: none; }
+.travel-to .atlas-name { letter-spacing: var(--track-display); white-space: normal; font: var(--type-display); }
+.travel-to .atlas-who,
+.travel-to .atlas-what,
+.travel-last { max-width: none; font: var(--type-line); }
+.travel-to .atlas-who { margin-top: 6px; }
+.travel-last { text-wrap: balance; }
+
+@media (width < 768px) {
+  /* The signpost is in the sheet, and touching the sheet opens it half way:
+     the page is set in what is left above it. */
+  .travel { grid-template-rows: minmax(0, 260px) auto; gap: 8px; padding: 12px 0 calc(16px + 45dvh); }
+  .travel-to { padding: 0 20px; }
+}

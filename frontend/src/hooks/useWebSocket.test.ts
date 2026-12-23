@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { initialState, LIVE_INFLUENCE_EDGE_LIMIT, reducer, replayReducer, type WsState } from "./useWebSocket";
@@ -74,6 +75,47 @@ describe("reducer: opinion history and attribution", () => {
     expect(again.opinionHistory).toEqual({});
     expect(again.influenceEdges).toEqual([]);
     expect(again.pendingCauses).toEqual({});
+  });
+
+  it("keeps what has happened when the same run is picked up again, and only then", () => {
+    const first = { ...started, run_id: "r1" } as SimulationEvent;
+    const again = { ...started, run_id: "r1", resumed_from_day: 3 } as SimulationEvent;
+    const end = { type: "simulation_ended", summary: { by_town: {} } } as unknown as SimulationEvent;
+    const s = reduceAll([first, talk, news, tomFlips, end, again]);
+    expect(s).toMatchObject({ simulationRunning: true, finalSummary: null, runId: "r1", eventCursor: 6 });
+    expect(s.conversations).toHaveLength(1);
+    expect(s.headlines).toHaveLength(1);
+    expect(s.opinionHistory.tom).toHaveLength(1);
+    expect(s.events).toHaveLength(6);
+    const other = reduceAll([first, talk, news, tomFlips, end, { ...again, run_id: "r2" } as SimulationEvent]);
+    expect(other).toMatchObject({ conversations: [], headlines: [], opinionHistory: {}, runId: "r2" });
+  });
+
+  it("knows which towns a headline reached", () => {
+    const told = (towns: string[], headline = "Raids") => ({ ...news, headline, towns }) as SimulationEvent;
+    const s = reduceAll([started, told(["dover"]), told(["montclair", "dover"]), told(["dover"], "Rain"), told([], "Rain")]);
+    expect(s.headlines.map((h) => [h.headline, h.towns])).toEqual([["Raids", ["dover", "montclair"]], ["Rain", []]]);
+  });
+
+  it("notes a talk for everyone who was there, listeners included", () => {
+    const people = [agent("tom", "dover"), agent("carlos", "dover", "mejia"), agent("ana", "dover", "hathaway"), agent("ben", "dover")];
+    const four: SimulationEvent = {
+      type: "conversation_started",
+      conversation: { ...(talk as ConversationStartedEvent).conversation, participants: ["carlos", "ana", "tom", "ben"], participant_names: ["Carlos", "Ana", "Tom", "Ben"] },
+    };
+    const s = reduceAll([{ ...started, agents: people } as SimulationEvent, four]);
+    const heard = Object.fromEntries(Object.entries(s.pendingCauses).map(([id, p]) => [id, p.conversations.map((c) => [c.id, c.partnerName])]));
+    // The two who talked heard each other; the two who listened heard both.
+    expect(heard).toEqual({
+      carlos: [["c1", "Ana"]],
+      ana: [["c1", "Carlos"]],
+      tom: [["c1", "Carlos"], ["c1", "Ana"]],
+      ben: [["c1", "Carlos"], ["c1", "Ana"]],
+    });
+    // So a listener who changes their mind is not said to have done it alone.
+    const point = replayReducer(s, { type: "EVENT", payload: tomFlips }).opinionHistory.tom[0];
+    expect(point.trigger).toMatchObject({ kind: "conversation", conversation_id: "c1", partner_ids: ["carlos"] });
+    expect(point.influences.map((i) => [i.agent_id, i.direction])).toEqual([["carlos", "toward"], ["ana", "away"]]);
   });
 
   it("caps influence edges on the live socket but not in a replay", () => {

@@ -1,0 +1,85 @@
+/* ── The sound button and its volume. ── */
+
+.sound { position: relative; display: inline-flex; }
+
+/* Off is ink like its neighbours; on is evergreen, like anything selected. */
+.sound-button[aria-pressed="true"] { color: var(--color-forest); }
+@media (hover: hover) { .sound-button[aria-pressed="true"]:hover { background: var(--color-forest-wash); color: var(--color-forest); } }
+/* A finger leaves no hover behind. */
+@media (hover: none) { .sound-button:hover { background: transparent; } }
+.sound-button[data-waiting] svg { opacity: 0.55; }
+
+.sound-volume {
+  position: absolute;
+  z-index: var(--z-panel);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  animation: sound-volume-in var(--duration-fast) var(--ease-out-soft) backwards;
+}
+
+.sound[data-opens="above"] .sound-volume { bottom: calc(100% + 6px); }
+.sound[data-opens="below"] .sound-volume { top: calc(100% + 6px); }
+
+/* So the pointer can cross the gap without falling out. */
+.sound-volume::before { content: ""; position: absolute; left: 0; right: 0; height: 8px; }
+.sound[data-opens="above"] .sound-volume::before { top: 100%; }
+.sound[data-opens="below"] .sound-volume::before { bottom: 100%; }
+
+@keyframes sound-volume-in { from { opacity: 0; } }
+
+/* A groove in the paper, ink up to where it is set, and something to hold. */
+.sound-volume input {
+  appearance: none;
+  width: 116px;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sound-volume input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-ink) 0 0) 0 / var(--at) 100% no-repeat var(--color-line);
+}
+
+.sound-volume input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--color-line); }
+.sound-volume input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--color-ink); }
+
+.sound-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface-card);
+}
+
+.sound-volume input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface-card);
+}
+
+.sound-volume input:focus-visible { outline-offset: 0; border-radius: var(--radius-sm); }
+
+/* A fingertip is wider than a glyph. */
+@media (pointer: coarse) {
+  .sound-button::after { content: ""; position: absolute; inset: -4px; }
+  .sound-volume { height: 48px; }
+  .sound-volume input { width: 140px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .sound-volume { animation: none; } }
+:root[data-reduced-motion="true"] .sound-volume { animation: none; }

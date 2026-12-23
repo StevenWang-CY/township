@@ -1,281 +1,119 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+/**
+ * DistrictMap — the atlas, at /map.
+ *
+ * One spread: the question everyone is turning over, the district as it is at
+ * this hour of the replay, and a postcard from whichever town you point at.
+ * Everything it says about a town comes from the scenario and the record.
+ */
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUserProfile } from "../context/UserProfileContext";
-import { useWebSocketContext } from "../context/WebSocketContext";
+import { useWs } from "../context/WebSocketContext";
 import { DEMO_MODE } from "../demo/demoMode";
+import { usePlayback } from "../demo/DemoPlayerContext";
+import type { EngineView } from "../demo/engine";
 import { useScenario } from "../hooks/useScenario";
-import type { ScenarioContextValue } from "../hooks/useScenario";
-import { appUrl } from "../lib/assetUrl";
-import { below, useMediaQuery } from "../lib/breakpoints";
-import { readableInk, withAlpha } from "../lib/color";
-import type { AgentState, LeanId, TownId } from "../types/messages";
-import AtlasHoverCard from "./atlas/AtlasHoverCard";
-import AtlasPanel from "./atlas/AtlasPanel";
-import { supportsOffsetPath } from "./atlas/AtlasFolk";
+import type { WsState } from "../hooks/useWebSocket";
+import { shallow } from "../lib/store";
+import type { TownId } from "../types/messages";
+import AtlasMap from "./atlas/AtlasMap";
 import { useOverworldAtlas } from "./atlas/overworld";
-import type { AtlasSiteRecord } from "./atlas/overworld";
-import type { SiteView } from "./atlas/types";
-import { residentsLine } from "./atlas/types";
-import { rosterAgentsFromPayload } from "./residentRoster";
+import Postcard from "./atlas/Postcard";
+import PostcardRail from "./atlas/PostcardRail";
+import { useLight } from "./atlas/useLight";
+import { useMoments, type TownStories } from "./atlas/useMoments";
+import { todayWords, voteWords } from "./atlas/when";
+import { askedPlainly, choiceWords } from "./atlas/words";
+import { useRoster } from "./town/useRoster";
 
-/* ───────────────────────────────────────────────────────────────
-   District Atlas — /map.
-
-   A native-resolution pixel overworld (scripts/mapgen/overworld.py) with a
-   real mini-town on every site, hanging nameplates, the residents strolling
-   each town's main street tinted by their stance, a postcard hover card
-   (a tap sheet on touch), and the town-card grid below. Everything the
-   page knows about towns comes from the scenario package; the atlas
-   assets are presentation only and the page degrades to town buttons
-   without them.
-   ─────────────────────────────────────────────────────────────── */
-
-/** Leading (non-undecided) option per town from agent states. */
-function leadingOptionPerTown(
-  agents: AgentState[],
-  townIds: TownId[],
-  undecidedId: string,
-): Record<TownId, LeanId | null> {
-  const counts: Record<TownId, Record<LeanId, number>> = {};
-  for (const t of townIds) counts[t] = {};
-  for (const a of agents) {
-    const lean = (a.opinion?.candidate as LeanId) || undecidedId;
-    if (counts[a.town]) counts[a.town][lean] = (counts[a.town][lean] || 0) + 1;
-  }
-  const out: Record<TownId, LeanId | null> = {};
-  for (const t of townIds) {
-    let best: LeanId | null = null;
-    let bestN = 0;
-    for (const [k, n] of Object.entries(counts[t])) {
-      if (k !== undecidedId && n > bestN) {
-        best = k;
-        bestN = n;
-      }
-    }
-    out[t] = best;
-  }
-  return out;
+export interface DistrictMapProps {
+  /** Each town's cut of the recording, where there is one: its premise, its
+   *  leads and its scenes. The one now playing is found without being passed. */
+  stories?: TownStories;
+  /** Whose postcard lies on top at first; the town being followed otherwise. */
+  town?: TownId;
+  /** Go to a town, so the caller can play the journey. Navigates by default. */
+  onGo?: (town: TownId) => void;
 }
 
-function motionIsReduced(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    document.documentElement.hasAttribute("data-reduced-motion") ||
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
+const townOf = (view: EngineView) => view.town;
+const whenOf = (s: WsState) => ({ calendar: s.calendar, hour: s.worldClock.hour, minute: s.worldClock.minute });
+
+/** How much of the window is taken above the map, by the shell and by the
+ *  question, so that the map can fill what is left of it. */
+function useAbove() {
+  const page = useRef<HTMLDivElement>(null);
+  const ask = useRef<HTMLElement>(null);
+  const [above, setAbove] = useState(180);
+  useLayoutEffect(() => {
+    const el = page.current;
+    const question = ask.current;
+    if (!el || !question) return;
+    const measure = () => setAbove(Math.round(
+      el.getBoundingClientRect().top + window.scrollY + (el.parentElement?.scrollTop ?? 0) + question.offsetHeight,
+    ));
+    measure();
+    // Its height changes with the window, and once more when the type arrives.
+    const observer = new ResizeObserver(measure);
+    observer.observe(question);
+    return () => observer.disconnect();
+  }, []);
+  return { page, ask, above };
 }
 
-function decisionDayLabel(scen: ScenarioContextValue): string {
-  const raw = scen.scenario.dates?.decision_day;
-  if (!raw) return "";
-  const d = new Date(`${raw}T00:00:00`);
-  if (isNaN(d.getTime())) return raw;
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-/** Sites for towns the overworld does not know (or before it loads): a
- *  notional pad, so the card grid never waits on the atlas. */
-function placeholderRecord(id: TownId, name: string): AtlasSiteRecord {
-  return { id, name, x: 0, y: 0, pad: { x: 0, y: 0, w: 12, h: 10 }, walk: [] };
-}
-
-export default function DistrictMap() {
+export default function DistrictMap({ stories, town, onGo }: DistrictMapProps) {
   const navigate = useNavigate();
-  const { isOnboarded, profile } = useUserProfile();
-  const ws = useWebSocketContext();
+  const { isOnboarded } = useUserProfile();
   const scen = useScenario();
-  const compact = useMediaQuery(below("md"));
-  const coarse = useMediaQuery("(pointer: coarse)");
-  const [hovered, setHovered] = useState<TownId | null>(null);
-  const [selected, setSelected] = useState<TownId | null>(null);
-  const sheetRef = useRef<HTMLElement>(null);
-  // The page fades in as a whole (the shell's demo banner settles under the
-  // same beat); the e2e suite waits for this to reach 1 before auditing.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const followed = usePlayback(townOf, null);
+  const { calendar, hour, minute } = useWs(whenOf, shallow);
+  const light = useLight();
+  const { page, ask, above } = useAbove();
+  const [picked, setPicked] = useState<TownId | null>(null);
 
-  const townIds = useMemo(() => scen.scenario.towns.map((t) => t.id), [scen.scenario]);
-  const overworld = useOverworldAtlas(scen.scenario.id, townIds);
+  const towns = useMemo(() => scen.scenario.towns.map((t) => t.id), [scen.scenario]);
+  const atlas = useOverworldAtlas(scen.scenario.id, towns);
+  const moments = useMoments(stories, useRoster());
+  const chosen = picked ?? [town, followed].find((id) => id && towns.includes(id)) ?? towns[0];
 
-  // Before a live simulation starts, use the real scenario roster so every
-  // atlas gets the same portrait + leading-option treatment. Static demos get
-  // an authoritative transport roster primed from their staged feed.
-  const [rosterAgents, setRosterAgents] = useState<AgentState[]>([]);
-  useEffect(() => {
-    setRosterAgents([]);
-    if (DEMO_MODE) return;
-    const ctrl = new AbortController();
-    fetch("/api/simulation/agents", { signal: ctrl.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload) => {
-        if (payload) setRosterAgents(rosterAgentsFromPayload(payload, townIds, scen.undecidedId));
-      })
-      .catch(() => {
-        /* zero-backend demo: the replay supplies residents */
-      });
-    return () => ctrl.abort();
-  }, [scen.scenario.id, scen.undecidedId, townIds]);
+  const enter = useCallback((id: TownId) => {
+    if (onGo) onGo(id);
+    // The hosted replay has no visitor to introduce: straight into town. The
+    // town page can open on its corner of the map, knowing we come from here.
+    else navigate(DEMO_MODE || isOnboarded ? `/town/${id}` : `/onboarding?town=${id}`, { state: { from: "map" } });
+  }, [onGo, navigate, isOnboarded]);
 
-  const displayAgents = useMemo(() => {
-    const live = Object.values(ws.agents);
-    if (live.length > 0) return live;
-    const transportRoster = Object.values(ws.agentRoster);
-    return transportRoster.length > 0 ? transportRoster : rosterAgents;
-  }, [ws.agents, ws.agentRoster, rosterAgents]);
-
-  const showMet = !DEMO_MODE && isOnboarded;
-  const sites = useMemo<SiteView[]>(() => {
-    const leaders = leadingOptionPerTown(displayAgents, townIds, scen.undecidedId);
-    const met = new Set(profile?.metAgents ?? []);
-    const records = overworld.state === "ready" ? overworld.atlas.sites : [];
-    return townIds.map((id) => {
-      const meta = scen.townMeta(id);
-      const agents = displayAgents.filter((a) => a.town === id);
-      const leader = leaders[id];
-      return {
-        id,
-        meta,
-        record: records.find((r) => r.id === id) ?? placeholderRecord(id, meta.name),
-        agents,
-        total: agents.length,
-        met: agents.filter((a) => met.has(a.id)).length,
-        showMet,
-        leaderLabel: leader ? scen.optionLabel(leader) : null,
-        leaderColor: leader ? scen.optionColor(leader) : null,
-      };
-    });
-  }, [displayAgents, townIds, scen, overworld, profile?.metAgents, showMet]);
-
-  const stanceColor = (a: AgentState) =>
-    scen.optionColor((a.opinion?.candidate as LeanId) || scen.undecidedId);
-
-  const goToTown = (id: TownId) => {
-    // The hosted replay should reveal its strongest surface immediately;
-    // profile creation remains part of the interactive local experience.
-    navigate(DEMO_MODE || isOnboarded ? `/town/${id}` : `/onboarding?town=${id}`);
-  };
-  // Touch and compact screens have no hover: the first tap opens the sheet
-  // below the panel, whose button enters the town. Pointers go straight in.
-  const touchFirst = compact || coarse;
-  const activateSite = (id: TownId) => {
-    if (!touchFirst) return goToTown(id);
-    setSelected(id);
-    setHovered(id);
-  };
-  useEffect(() => {
-    if (selected) sheetRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [selected]);
-
-  const motionReduced = motionIsReduced();
-  const dday = decisionDayLabel(scen);
-  const totalResidents = displayAgents.length;
-  const subtitle = [
-    totalResidents ? `${totalResidents} AI Residents` : "AI Residents",
-    `${townIds.length} Town${townIds.length === 1 ? "" : "s"}`,
-  ].join(" · ");
-  const selectedSite = selected ? sites.find((s) => s.id === selected) ?? null : null;
+  const asked = askedPlainly(scen.question);
+  const vote = voteWords(calendar?.date, scen.scenario.dates?.decision_day);
 
   return (
-    <div className={`district-map${ready ? " is-ready" : ""}`}>
-      {/* The wordmark lives in the app header and the scenario title on the
-          cartouche, so this block leads with the one thing nothing else on
-          the page says: the question at stake. */}
-      <div className="district-map-head">
-        <h1>{scen.question}</h1>
-        <p className="district-map-sub">
-          {touchFirst ? "Tap a community to meet your AI neighbors" : "Click a community to meet your AI neighbors"}
-          {dday ? ` · Decision day ${dday}` : ""}
-        </p>
-      </div>
+    <div ref={page} className="district-map" style={{ "--above": `${above}px` } as CSSProperties}>
+      <header ref={ask} className="atlas-ask">
+        <h1>
+          {asked.before && <span className="atlas-ask-before">{asked.before} </span>}
+          <span className="title">{asked.ask}{asked.choices && <span aria-hidden="true">?</span>}</span>
+          {asked.choices && <span className="sr-only"> {asked.choices}</span>}
+        </h1>
+        {/* The answers are also the key to every ring on the map. */}
+        <ul className="atlas-key" aria-label="Key to the rings">
+          {scen.scenario.options.map((o) => (
+            <li key={o.id} className="stance" style={{ "--stance": scen.optionColor(o.id) } as CSSProperties}>{choiceWords(o.name, scen.optionLabel(o.id), asked.choices)}</li>
+          ))}
+          <li className="stance stance--undecided">{scen.scenario.undecided.label}</li>
+        </ul>
+      </header>
 
-      <AtlasPanel
-        status={overworld}
-        sites={sites}
-        towns={sites.map((s) => ({ id: s.id, name: s.meta.name, color: s.meta.color }))}
-        title={scen.title}
-        subtitle={subtitle}
-        hovered={hovered}
-        onHover={setHovered}
-        onActivate={activateSite}
-        animateFolk={!motionReduced && supportsOffsetPath()}
-        driftClouds={!motionReduced}
-        stanceColor={stanceColor}
-        renderHoverCard={
-          touchFirst
-            ? undefined
-            : (site, style, id) => (
-                <AtlasHoverCard key={site.id} site={site} scenario={scen} variant="float" id={id} style={style} />
-              )
-        }
-      />
+      <section className="atlas-spread" aria-label="Map of the towns">
+        <AtlasMap status={atlas} moments={moments} light={light} chosen={chosen} onChoose={setPicked} onEnter={enter} />
+        <p className="atlas-caption">{todayWords(calendar, { hour, minute })}{vote && `, ${vote}`}</p>
+        <p className="atlas-note where">Each ring shows how a town’s residents lean. It glows while something is happening there.</p>
+      </section>
 
-      {touchFirst && selectedSite && (
-        <section ref={sheetRef} className="atlas-sheet" aria-label={`${selectedSite.meta.name} details`}>
-          <AtlasHoverCard
-            site={selectedSite}
-            scenario={scen}
-            variant="sheet"
-            onEnter={() => goToTown(selectedSite.id)}
-            onClose={() => setSelected(null)}
-          />
-        </section>
-      )}
-
-      <div className="atlas-decision">
-        <p className="atlas-decision-title">{dday ? `Decision day — ${dday}` : scen.title}</p>
-        <p className="atlas-decision-prose">{scen.scenario.dates?.prose || scen.question}</p>
-      </div>
-
-      {/* Town cards: the postcard, the name, the tagline, the census, the leader. */}
-      <div className="district-town-cards">
-        {sites.map((site, idx) => {
-          const { meta } = site;
-          const chipTone = site.leaderColor ?? "var(--color-neutral)";
-          const postcard = meta.postcardPath ? appUrl(meta.postcardPath) : null;
-          return (
-            <button
-              key={site.id}
-              type="button"
-              className={`district-town-card${hovered === site.id ? " district-town-card--lit" : ""}`}
-              style={{
-                ["--town-accent" as string]: meta.color,
-                animationDelay: `${120 + idx * 80}ms`,
-              }}
-              onClick={() => goToTown(site.id)}
-              onMouseEnter={() => setHovered(site.id)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(site.id)}
-              onBlur={() => setHovered(null)}
-            >
-              <span className="district-town-card-postcard-frame">
-                {postcard ? (
-                  <img className="district-town-card-postcard" src={postcard} width={224} height={144} alt="" loading="lazy" />
-                ) : (
-                  <span className="district-town-card-postcard-fallback">{meta.name.charAt(0)}</span>
-                )}
-              </span>
-              <span className="district-town-card-body">
-                <span className="district-town-card-name">{meta.name}</span>
-                {meta.tagline && <span className="district-town-card-tagline">{meta.tagline}</span>}
-                <span className="district-town-card-meta">
-                  {[residentsLine(site), meta.county ?? ""].filter(Boolean).join(" · ")}
-                </span>
-                <span
-                  className="district-town-card-chip"
-                  style={{
-                    background: withAlpha(chipTone, 0.12),
-                    borderColor: withAlpha(chipTone, 0.35),
-                    color: site.leaderColor ? readableInk(site.leaderColor) : "var(--text-muted)",
-                  }}
-                >
-                  <span className="district-town-card-chip-dot" style={{ background: chipTone }} aria-hidden="true" />
-                  {site.leaderLabel ? `Leading: ${site.leaderLabel}` : `No ${scen.optionNoun()} leading yet`}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <section className="atlas-cards" aria-label="Postcards">
+        <PostcardRail towns={towns} chosen={chosen} onChoose={setPicked}>
+          {(id) => <Postcard meta={scen.townMeta(id)} moment={moments[id]} light={light} onEnter={enter} />}
+        </PostcardRail>
+      </section>
     </div>
   );
 }

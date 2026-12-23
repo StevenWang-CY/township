@@ -4,9 +4,12 @@
    read them. See tokens.css for the design system. */
 @import "./tokens.css";
 @import "./base.css";
-@import "./motion.css";
+@import "./ui.css";
 @import "./shell.css";
-@import "./town.css";
+@import "./stage.css";
+@import "./page.css";
+@import "./almanac.css";
+@import "./sound.css";
 @import "./atlas.css";
 @import "./dashboard.css";
 @import "./components.css";

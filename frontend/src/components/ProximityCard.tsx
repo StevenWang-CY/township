@@ -1,126 +1,30 @@
-import { withAlpha } from "../lib/color";
-import type { AgentState, LeanId } from "../types/messages";
-import { useScenario } from "../hooks/useScenario";
-import SpritePortrait from "./SpritePortrait";
+/**
+ * ProximityCard — the small card over somebody you have walked up to.
+ *
+ * It says what it does: talk to this person. The whole card is the button,
+ * and the key printed on it does the same thing. Whoever mounts it puts the
+ * point it hangs from just over their hair.
+ */
+import { useMediaQuery } from "../lib/breakpoints";
+import type { AgentState } from "../types/messages";
+import Icon from "./Icon";
+import { fullName, workWords } from "./person/words";
+import { label, whole } from "./town/knit";
 
 interface ProximityCardProps {
   agent: AgentState;
-  trust?: number;
-  /** Screen-space x,y (top-center of card). */
-  x: number;
-  y: number;
-  /** Horizontal distance from the clamped card center to the resident. */
-  anchorOffsetX?: number;
-  /** Resident stepped out of range — card fades, action disabled. */
+  /** They have just stepped out of reach: the card is on its way out. */
   stale?: boolean;
-  /** Start the conversation (E / tap / click all land here). */
-  onTalk?: () => void;
+  onTalk: () => void;
 }
 
-const COARSE_POINTER =
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(pointer: coarse)").matches;
-
-/**
- * THE walk-up talk card. Anchored to the NPC (never the player), shown at
- * the same radius the E key fires at, and it carries the action itself:
- * one card, one radius, one obvious way to start talking.
- */
-export default function ProximityCard({
-  agent,
-  trust = 0,
-  x,
-  y,
-  anchorOffsetX = 0,
-  stale = false,
-  onTalk,
-}: ProximityCardProps) {
-  const { townMeta, optionColor, optionLabel, undecidedId } = useScenario();
-  const meta = townMeta(agent.town);
-  const candidate = (agent.opinion?.candidate as LeanId) ?? undecidedId;
-  const candidateColor = optionColor(candidate);
-  const trustPct = Math.max(0, Math.min(100, (trust + 100) / 2));
-
+export default function ProximityCard({ agent, stale = false, onTalk }: ProximityCardProps) {
+  const touch = useMediaQuery("(pointer: coarse)");
   return (
-    <div
-      className={`proximity-card${stale ? " proximity-card--stale" : ""}`}
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        transform: "translate(-50%, -100%)",
-        pointerEvents: stale ? "none" : "auto",
-        zIndex: "var(--z-hud)",
-      }}
-    >
-      <div className="proximity-card-inner">
-        <div className="proximity-card-row">
-          <SpritePortrait
-            agentId={agent.id}
-            spriteKey={agent.sprite_key}
-            accessoryKey={agent.accessory_key}
-            fallbackInitials={agent.initials}
-            color={agent.color || meta.color}
-            size={26}
-            ringColor={candidateColor}
-          />
-          <span
-            className="proximity-card-name"
-            style={{ color: meta.color }}
-            title={agent.name}
-          >
-            {agent.name}
-          </span>
-          <span className="proximity-card-town">{meta.name}</span>
-        </div>
-        <div className="proximity-card-row proximity-card-activity">
-          <span style={{ background: meta.color }} className="proximity-card-dot" />
-          <span>{agent.current_activity || agent.activity || "Idle"}</span>
-        </div>
-        <div className="proximity-card-row">
-          <span
-            className="proximity-card-pill"
-            style={{
-              background: `${withAlpha(candidateColor, 0.1)}`,
-              color: candidateColor,
-              borderColor: `${withAlpha(candidateColor, 0.25)}`,
-            }}
-          >
-            {optionLabel(candidate)}
-          </span>
-          <div className="proximity-card-trust">
-            <div
-              className="proximity-card-trust-fill"
-              style={{ width: `${trustPct}%` }}
-            />
-          </div>
-        </div>
-        {onTalk && (
-          <button
-            type="button"
-            className="proximity-card-talk"
-            onClick={onTalk}
-            disabled={stale}
-            aria-label={`Talk to ${agent.name}`}
-          >
-            {COARSE_POINTER ? (
-              <span>Tap to talk</span>
-            ) : (
-              <>
-                <kbd>E</kbd>
-                <span>Talk</span>
-              </>
-            )}
-          </button>
-        )}
-      </div>
-      <div
-        className="proximity-card-tail"
-        style={{
-          left: `clamp(18px, calc(50% + ${anchorOffsetX}px), calc(100% - 18px))`,
-        }}
-      />
-    </div>
+    <button type="button" className="proximity-card" disabled={stale} onClick={onTalk}>
+      <span className="proximity-name">Talk to {whole(fullName(agent))}</span>
+      {touch ? <Icon name="talk" size={18} /> : <kbd className="key" aria-hidden="true">E</kbd>}
+      <span className="where proximity-work">{label(workWords(agent.occupation))}</span>
+    </button>
   );
 }

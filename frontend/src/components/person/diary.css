@@ -1,0 +1,75 @@
+/* ── Your journal ──────────────────────────────────────────────
+   A drawer of paper from the right-hand side, set to be read. */
+
+.diary-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  padding: 0;
+  border: 0;
+  background: var(--color-overlay-ink);
+  opacity: 0.5;
+  cursor: default;
+  animation: scrim-in 220ms ease-out;
+}
+
+@keyframes scrim-in { from { opacity: 0; } }
+
+.diary {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: calc(var(--z-drawer) + 1);
+  width: min(460px, 100%);
+  padding: 22px 28px 64px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface-3);
+  box-shadow: var(--shadow-float);
+  color: var(--color-ink);
+  text-wrap: pretty;
+  animation: diary-in 260ms var(--ease-out-soft);
+}
+
+@keyframes diary-in { from { opacity: 0; transform: translateX(28px); } }
+
+.diary:focus-visible { outline: none; }
+:where(.diary p) { margin: 0; }
+
+.diary > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.diary > header .btn { margin-right: -10px; }
+
+.diary-day {
+  margin: 26px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-line);
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+.diary > section:first-of-type .diary-day { margin-top: 0; }
+
+.diary-entry {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 26px;
+}
+
+.diary-who { margin: 0; font: var(--type-line); font-weight: var(--strong-text); }
+.diary-entry .diary-words { margin: 8px 0; font: var(--type-text); }
+.diary-entry .diary-more { font: var(--type-note); }
+.diary-entry .exchange { margin-top: 14px; }
+
+.diary-note { display: grid; gap: 10px; justify-items: start; }
+.diary-note, .diary-note p { font: var(--type-text); color: var(--color-ink-2); }
+.diary-note p.title { font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+
+@media (width < 768px) {
+  .diary { padding: 16px 18px 56px; }
+}
