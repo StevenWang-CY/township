@@ -10,20 +10,12 @@ import type {
   DistrictTally,
   ElectionResultEvent,
   ElectionTally,
+  RunPlanEntry,
   ScenarioRoundPlanEntry,
   SimulationEvent,
 } from "../types/messages";
 import type { RoundSignals } from "../hooks/useWebSocket";
 import type { CivicEnv, ElectionPhase } from "../game/CivicLayer";
-
-export const PHASE_LABEL: Record<ElectionPhase, string> = {
-  seed: "Morning",
-  converse: "Talk",
-  news: "News",
-  opinion: "Opinion",
-  decide: "Vote",
-  results: "Results",
-};
 
 const PHASES: ReadonlySet<string> = new Set(["seed", "converse", "news", "opinion", "decide"]);
 
@@ -95,6 +87,15 @@ export function roundDecides(plan: ScenarioRoundPlanEntry[], round: number): boo
   return plan.some((r) => r.round === round && planPhases(r).includes("decide"));
 }
 
+/** The polls open with the first ballot beat of a day, or the first ballot in
+ *  a beat that is for more than voting, and stay open until that day is over,
+ *  whatever else its other hours are for. */
+function pollsOpen(plan: RunPlanEntry[], round: number, phase: ElectionPhase, voting: boolean): boolean {
+  if (phase === "decide" || phase === "results" || (voting && roundDecides(plan, round))) return true;
+  const day = plan.find((r) => r.round === round)?.day;
+  return day != null && plan.some((r) => r.day === day && r.round <= round && planPhases(r).includes("decide"));
+}
+
 export function townTally(agents: AgentState[], undecidedId: string): Record<string, number> {
   const tally: Record<string, number> = {};
   for (const a of agents) {
@@ -118,7 +119,7 @@ export function leaderOf(tally: Record<string, number>): string | null {
 }
 
 export interface CivicEnvInput {
-  plan: ScenarioRoundPlanEntry[];
+  plan: RunPlanEntry[];
   townId: string;
   currentRound: number;
   totalRounds: number;
@@ -128,6 +129,8 @@ export interface CivicEnvInput {
   undecidedId: string;
   finalSummary: DistrictSummary | null;
   labels: Record<string, string>;
+  /** Somebody has voted in the round we are in. */
+  voting?: boolean;
   /** This town's count once it reported on election night (campaign runs). */
   townResult?: ElectionTally | null;
   /** The district roll-up once every town reported. */
@@ -136,10 +139,10 @@ export interface CivicEnvInput {
 
 export function buildCivicEnv(input: CivicEnvInput): CivicEnv {
   const round = input.signals?.round ?? input.currentRound;
-  // The town is "decided" once the run ended — or, on election night, once
-  // its own count (or the district's) is in: the bunting goes up that
-  // evening and stays through the morning after.
-  const ended = input.finalSummary !== null || input.townResult != null || input.electionResult != null;
+  // The town is "decided" once a run that came to its vote ended — or, on
+  // election night, once its own count (or the district's) is in: the bunting
+  // goes up that evening and stays through the morning after.
+  const ended = (input.finalSummary !== null && cameToAVote(input.finalSummary)) || input.townResult != null || input.electionResult != null;
   const phase = resolvePhase(input.plan, round, input.signals, ended);
   const firstOpinion = firstRoundWith(input.plan, "opinion");
   const opinionRevealed = ended || (firstOpinion === null ? round >= 1 : round >= firstOpinion);
@@ -161,6 +164,7 @@ export function buildCivicEnv(input: CivicEnvInput): CivicEnv {
     round,
     totalRounds: input.totalRounds,
     opinionRevealed,
+    pollsOpen: pollsOpen(input.plan, round, phase, input.voting ?? false),
     headlines: input.headlines,
     tally,
     leader: leaderOf(tally),
@@ -170,6 +174,14 @@ export function buildCivicEnv(input: CivicEnvInput): CivicEnv {
 }
 
 /* ── Results of a finished run ─────────────────────────────── */
+
+/** Whether a run that is over came to its vote. A campaign can be stopped before
+ *  it, or planned to end before it: then there is no count, and nobody won.
+ *  Records older than ballots all ended with everybody deciding. */
+export function cameToAVote(summary: Pick<DistrictSummary, "election">): boolean {
+  const towns = Object.values(summary.election?.per_town ?? {});
+  return towns.length === 0 || towns.some((t) => t.mode !== "straw_poll");
+}
 
 export interface TownResult {
   town: string;
@@ -317,24 +329,25 @@ export function resultsFromElection(
   return { winner: district.winner, district, towns, swing: swingFromEvents(events, undecidedId), source: "election" };
 }
 
-/** Residents who switched options or came off the fence, from the events. */
+/** Residents who ended somewhere other than where they began, from the events.
+ *  The engine makes the same list for a finished run (district.py). */
 export function swingFromEvents(events: SimulationEvent[], undecidedId: string): SwingResident[] {
-  // First stance per resident (the seed) and the last change that moved them.
   const first = new Map<string, string>();
-  const last = new Map<string, SwingResident>();
+  const moved = new Map<string, SwingResident>();
   for (const evt of events) {
     if (evt.type === "simulation_started") {
-      for (const a of evt.agents) first.set(a.id, a.opinion?.candidate ?? undecidedId);
+      // A run picked up again goes on: people began where they began.
+      if (evt.resumed_from_day == null || first.size === 0) for (const a of evt.agents) first.set(a.id, a.opinion?.candidate ?? undecidedId);
       continue;
     }
     if (evt.type !== "opinion_changed") continue;
     const to = evt.new_opinion?.candidate ?? undecidedId;
-    if (!first.has(evt.agent_id)) { first.set(evt.agent_id, evt.old_opinion?.candidate ?? to); }
-    const from = last.get(evt.agent_id)?.to ?? first.get(evt.agent_id) ?? undecidedId;
-    if (from === to) continue;
     const round = evt.new_opinion?.round_number ?? 0;
-    if (round === 0) { first.set(evt.agent_id, to); continue; }
-    last.set(evt.agent_id, {
+    const from = round === 0 ? to : first.get(evt.agent_id) ?? evt.old_opinion?.candidate ?? to;
+    first.set(evt.agent_id, from);
+    if (from === to) { moved.delete(evt.agent_id); continue; }
+    if (moved.get(evt.agent_id)?.to === to) continue;
+    moved.set(evt.agent_id, {
       agentId: evt.agent_id,
       name: evt.agent_name,
       town: evt.town,
@@ -344,25 +357,7 @@ export function swingFromEvents(events: SimulationEvent[], undecidedId: string):
       kind: from === undecidedId ? "decided" : "switched",
     });
   }
-  return [...last.values()]
+  return [...moved.values()]
     .filter((s) => s.to !== undecidedId)
     .sort((a, b) => (a.kind === b.kind ? b.round - a.round : a.kind === "switched" ? -1 : 1));
-}
-
-/** Per-round district (or one town's) tallies from the run's round_ended events. */
-export function trajectoryFromEvents(
-  events: SimulationEvent[],
-  town?: string | null,
-): Array<{ round: number; counts: Record<string, number> }> {
-  const byRound = new Map<number, Record<string, number>>();
-  for (const evt of events) {
-    if (evt.type !== "round_ended") continue;
-    const counts = byRound.get(evt.round) ?? {};
-    for (const t of evt.summary ?? []) {
-      if (town && t.town !== town) continue;
-      for (const [id, n] of Object.entries(t.opinions ?? {}) as Array<[string, number]>) counts[id] = (counts[id] ?? 0) + n;
-    }
-    byRound.set(evt.round, counts);
-  }
-  return [...byRound.entries()].sort((a, b) => a[0] - b[0]).map(([round, counts]) => ({ round, counts }));
 }

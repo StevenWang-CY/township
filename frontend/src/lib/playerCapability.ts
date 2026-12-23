@@ -63,9 +63,9 @@ function persistCapability(capability: string) {
   }
 }
 
-async function withCapabilityLock<T>(work: () => Promise<T>): Promise<T> {
+async function withCapabilityLock<T>(work: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (typeof navigator !== "undefined" && navigator.locks?.request) {
-    return navigator.locks.request("township-player-capability-v1", { mode: "exclusive" }, work);
+    return navigator.locks.request("township-player-capability-v1", { mode: "exclusive", signal }, work);
   }
   return work();
 }
@@ -95,8 +95,9 @@ export function playerCapabilityHeaders(): Record<string, string> {
 
 /** Bind a new/legacy browser profile before its first private-state read.
  * Repeated calls simply verify the already-bound capability. */
-export async function registerPlayerCapability(playerId: string): Promise<boolean> {
+export async function registerPlayerCapability(playerId: string, signal?: AbortSignal): Promise<boolean> {
   return withCapabilityLock(async () => {
+    if (signal?.aborted) return false;
     const capability = getPlayerCapability();
     if (!capability) return false;
     try {
@@ -107,6 +108,7 @@ export async function registerPlayerCapability(playerId: string): Promise<boolea
           [PLAYER_CAPABILITY_HEADER]: capability,
         },
         body: JSON.stringify({ user_id: playerId }),
+        signal,
       });
       if (!response.ok) return false;
       // A concurrent uncoordinated read may have generated another value
@@ -116,7 +118,17 @@ export async function registerPlayerCapability(playerId: string): Promise<boolea
     } catch {
       return false;
     }
-  });
+  }, signal).catch(() => false);
+}
+
+/** The other half of starting over: the server forgets whom this player met,
+ *  how they got on, and what is in the journal. Sent while we still know who
+ *  they were, and not waited for: the browser forgets them either way. */
+export function forgetPlayer(playerId: string): void {
+  const tell = (url: string, init: RequestInit) =>
+    fetch(url, { ...init, headers: { "Content-Type": "application/json", ...playerCapabilityHeaders() }, keepalive: true }).catch(() => undefined);
+  void tell(`/api/journal/${encodeURIComponent(playerId)}`, { method: "DELETE" });
+  void tell("/api/chat/relationships/reset", { method: "POST", body: JSON.stringify({ user_id: playerId }) });
 }
 
 if (typeof window !== "undefined") {

@@ -28,7 +28,7 @@ export const FALLBACK_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>Township — redirecting…</title>
+<title>Opening Township…</title>
 <script>
 (function () {
   var l = window.location;
@@ -45,7 +45,7 @@ export const FALLBACK_HTML = `<!doctype html>
 </head>
 <body>
 <noscript>
-  <p>This page moved. Open the <a href="/">Township demo</a> instead.</p>
+  <p>Township needs JavaScript. Turn it on, then load this page again.</p>
 </noscript>
 </body>
 </html>

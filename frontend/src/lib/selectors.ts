@@ -1,228 +1,146 @@
 /**
- * Read models over the reducer state: the causal feed ("Tom → Mejia · after
- * talking with Carlos about rent"), a resident's trajectory, the swing
- * residents, the top influencers and a day's summary. Pure functions; the
- * components only format. Everything here degrades to the flagship replay
- * (no calendar, derived causes) and to a live run mid-flight.
+ * Read models over the run's state: what last changed a resident's mind, and
+ * every change of mind with all the record keeps about it. Pure functions;
+ * whoever shows them does the wording. They hold for a live run in the middle
+ * of a day and for recordings made before residents cited their reasons.
  */
 import type { WsState } from "../hooks/useWebSocket";
-import { causeText, type InfluenceEdge, type OpinionPoint } from "./attribution";
+import type { Conversation, SimulationEvent } from "../types/messages";
+import { causeText, readCauses, type Cause, type OpinionPoint, type RecordLookup } from "./attribution";
+import { displayNames } from "./story/names";
 
-export interface CausalEntry {
-  /** Stable key: the event cursor the change applied at. */
-  id: number;
-  kind: "shift" | "vote";
-  agentId: string;
-  agentName: string;
-  town: string;
-  from: string | null;
-  to: string | null;
-  round: number | null;
-  day: number | null;
-  /** "after talking with Carlos about rent" — empty for a vote. */
-  cause: string;
-  /** Citations were derived from exposure rather than carried by the event. */
-  derived: boolean;
-  /** A real change of mind (decided → a different decided stance). */
-  crossover: boolean;
-}
-
+/** What people call them: "Kanti Desai", whatever the record files him under. */
 function nameOf(state: WsState): (id: string) => string | undefined {
-  return (id) => state.agents[id]?.name ?? state.agentRoster[id]?.name;
+  return (id) => {
+    const a = state.agents[id] ?? state.agentRoster[id];
+    return a && displayNames([a])[id].full;
+  };
 }
 
 function townOf(state: WsState, id: string): string {
   return state.agents[id]?.home_town ?? state.agents[id]?.town ?? state.agentRoster[id]?.town ?? "";
 }
 
-/** Newest-first changes of mind (and ballots) for a town, or the district. */
-export function causalFeed(
-  state: WsState,
-  town: string | null,
-  opts: { limit?: number; undecidedId?: string; includeSeeds?: boolean; includeVotes?: boolean } = {},
-): CausalEntry[] {
-  const limit = opts.limit ?? 40;
-  const undecided = opts.undecidedId ?? "undecided";
-  const names = nameOf(state);
-  const out: CausalEntry[] = [];
-  for (const [agentId, points] of Object.entries(state.opinionHistory)) {
-    const home = townOf(state, agentId);
-    if (town && home !== town) continue;
-    const agentName = names(agentId) ?? agentId;
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      const prev = i > 0 ? points[i - 1] : null;
-      // The stance before: what the event said, else the previous point. A
-      // first point with no "from" is the seed (the roster carried the start).
-      const from = p.from ?? prev?.candidate ?? null;
-      const isSeed = from === null;
-      if (isSeed && !opts.includeSeeds) continue;
-      if (from === p.candidate) continue; // a confidence tick, not a change
-      out.push({
-        id: p.eventCursor,
-        kind: "shift",
-        agentId,
-        agentName,
-        town: home,
-        from,
-        to: p.candidate,
-        round: p.round,
-        day: p.day,
-        cause: causeText(p.trigger, p.influences, names),
-        derived: p.derived,
-        crossover: !!from && from !== undecided && p.candidate !== undecided && from !== p.candidate,
-      });
-    }
-  }
-  if (opts.includeVotes ?? true) {
-    for (const [agentId, b] of Object.entries(state.ballots)) {
-      const home = townOf(state, agentId);
-      if (town && home !== town) continue;
-      out.push({
-        id: Number.MAX_SAFE_INTEGER - 1_000_000 + b.round, // ballots read after the day's shifts
-        kind: "vote",
-        agentId,
-        agentName: names(agentId) ?? agentId,
-        town: home,
-        from: null,
-        to: b.option,
-        round: b.round,
-        day: state.calendar?.day ?? null,
-        cause: "",
-        derived: false,
-        crossover: false,
-      });
-    }
-  }
-  out.sort((a, b) => b.id - a.id);
-  return out.slice(0, limit);
-}
+// A point never changes once it is recorded, so neither does what is said of it.
+const causes = new WeakMap<OpinionPoint, string>();
 
-/** Why a resident last changed their mind ("after talking with Carlos about
- *  rent"), or undefined when they never did. */
+/** Why a resident last changed their mind ("Changed their mind after
+ *  talking with Carlos"), or undefined when they never did. It goes by the
+ *  same reading of the record as the ledger does. */
 export function lastCauseOf(state: WsState, agentId: string, undecidedId = "undecided"): string | undefined {
-  const pts = state.opinionHistory[agentId];
-  if (!pts || pts.length === 0) return undefined;
+  const pts = state.opinionHistory[agentId] ?? [];
   for (let i = pts.length - 1; i >= 0; i--) {
-    const from = pts[i].from ?? (i > 0 ? pts[i - 1].candidate : null);
-    if (from !== null && from !== pts[i].candidate) {
-      const text = causeText(pts[i].trigger, pts[i].influences, nameOf(state));
-      const to = pts[i].candidate === undecidedId ? "undecided" : pts[i].candidate;
-      return text ? `${to === "undecided" ? "Back on the fence" : "Moved"} ${text}` : undefined;
+    const p = pts[i];
+    const from = p.from ?? (i > 0 ? pts[i - 1].candidate : null);
+    if (from === null || from === p.candidate) continue;
+    let said = causes.get(p);
+    if (!said) {
+      const [top] = readCauses({ agentId, from, to: p.candidate, influences: p.influences }, recordOf(state), undecidedId);
+      said = p.trigger?.kind === "decision" ? "Changed their mind at the ballot box"
+        : `Changed their mind ${causeText(top?.way === "against" ? undefined : top, nameOf(state))}`;
+      causes.set(p, said);
     }
+    return said;
   }
   return undefined;
 }
 
-/** A resident's opinion trajectory, oldest first. */
-export function trajectory(state: WsState, agentId: string): OpinionPoint[] {
-  return state.opinionHistory[agentId] ?? [];
-}
+/* ── Changes of mind, with everything the record keeps about them ── */
 
-export interface SwingResident {
+export interface MindChange {
+  /** The event cursor it applied at: its key, and its place in time. */
+  id: number;
   agentId: string;
-  name: string;
   town: string;
-  /** Decided stances held, in order (duplicates collapsed). */
-  path: string[];
-  flips: number;
-  lastCause: string;
+  round: number | null;
+  day: number | null;
+  from: string;
+  to: string;
+  /** They had held this answer before, and come back to it. */
+  again: boolean;
+  /** How sure they were before, and are now, 0..100. */
+  was: number | null;
+  sure: number;
+  /** Whatever points the way of the change first (see `readCauses`). */
+  causes: Cause[];
+  /** Where the talk that did it happened, when it was one. */
+  place: string | null;
+  /** All they said about it, in full where the run still holds it. */
+  said: string | null;
+  /** What they say would change it again. */
+  unless: string | null;
+  /** The causes are what they had just heard, not what they cited: this
+   *  recording was made before residents gave their reasons. */
+  derived: boolean;
 }
 
-/** Residents who held more than one decided stance, most restless first. */
-export function swingResidents(state: WsState, town: string | null, undecidedId = "undecided", limit = 8): SwingResident[] {
-  const names = nameOf(state);
-  const out: SwingResident[] = [];
+/** The event that brought the run to `cursor`, if the window still holds it. */
+function eventAt(state: WsState, cursor: number): SimulationEvent | undefined {
+  return state.events[cursor - 1 - state.eventHistoryStart];
+}
+
+/** Talks and headlines by id, indexed only if somebody asks. */
+export function recordOf(state: WsState): RecordLookup & { talk: (id: string) => Conversation | undefined } {
+  let talks: Map<string, Conversation> | null = null;
+  let news: Map<string, string> | null = null;
+  const talk = (id: string) => (talks ??= new Map(state.conversations.map((c) => [c.id, c]))).get(id);
+  return {
+    talk,
+    participants: (id) => talk(id)?.participants,
+    name: (id) => (state.agents[id] ?? state.agentRoster[id])?.name,
+    headline: (id, start) => {
+      if (!news) {
+        news = new Map();
+        for (const e of state.events) if (e.type === "news_injected" && e.news_id) news.set(e.news_id, e.headline);
+      }
+      return news.get(id) ?? state.headlines.find((h) => start && h.headline.startsWith(start))?.headline ?? (start || null);
+    },
+  };
+}
+
+// The same goes for the whole account of it.
+const accounts = new WeakMap<OpinionPoint, MindChange>();
+
+/** Every change of mind so far, oldest first. The same change is the same
+ *  object from one call to the next, so a memoised row can stand still. */
+export function mindChanges(state: WsState, undecidedId = "undecided"): MindChange[] {
+  const out: MindChange[] = [];
+  let record: ReturnType<typeof recordOf> | null = null;
   for (const [agentId, points] of Object.entries(state.opinionHistory)) {
-    const home = townOf(state, agentId);
-    if (town && home !== town) continue;
-    const path: string[] = [];
-    let flips = 0;
-    let lastCause = "";
+    const held = new Set<string>();
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
-      if (i === 0 && p.from && p.from !== undecidedId && p.from !== p.candidate) path.push(p.from);
-      if (p.candidate === undecidedId) continue;
-      if (path.length === 0 || path[path.length - 1] !== p.candidate) {
-        if (path.length > 0) {
-          flips++;
-          lastCause = causeText(p.trigger, p.influences, names);
-        }
-        path.push(p.candidate);
+      const from = p.from ?? (i > 0 ? points[i - 1].candidate : null);
+      if (from === null || from === p.candidate) continue;
+      held.add(from);
+      let change = accounts.get(p);
+      if (!change) {
+        record ??= recordOf(state);
+        const causes = readCauses({ agentId, from, to: p.candidate, influences: p.influences }, record, undecidedId);
+        const talkId = causes[0]?.way !== "against" ? causes[0]?.talkId : null;
+        const evt = eventAt(state, p.eventCursor);
+        const opinion = evt?.type === "opinion_changed" && evt.agent_id === agentId ? evt : null;
+        change = {
+          id: p.eventCursor,
+          agentId,
+          town: townOf(state, agentId),
+          round: p.round,
+          day: p.day,
+          from,
+          to: p.candidate,
+          again: held.has(p.candidate),
+          was: opinion?.old_opinion?.confidence ?? (i > 0 ? points[i - 1].confidence : null),
+          sure: p.confidence,
+          causes,
+          place: (talkId && record.talk(talkId)?.location) || null,
+          said: opinion?.new_opinion.reasoning?.trim() || p.reason,
+          unless: opinion?.new_opinion.dealbreaker?.trim() || null,
+          derived: p.derived,
+        };
+        accounts.set(p, change);
       }
+      out.push(change);
     }
-    if (flips > 0) out.push({ agentId, name: names(agentId) ?? agentId, town: home, path, flips, lastCause });
   }
-  out.sort((a, b) => b.flips - a.flips || a.name.localeCompare(b.name));
-  return out.slice(0, limit);
-}
-
-export interface Influencer {
-  agentId: string;
-  name: string;
-  town: string;
-  /** Sum of cited weights on pushes toward the stance the listener took. */
-  weight: number;
-  count: number;
-}
-
-/** Who moved the most minds (cited conversation and gossip edges). */
-export function topInfluencers(state: WsState, town: string | null, limit = 5): Influencer[] {
-  const names = nameOf(state);
-  const acc = new Map<string, Influencer>();
-  for (const e of state.influenceEdges) {
-    if (!e.from || e.direction !== "toward") continue;
-    const home = townOf(state, e.from);
-    if (town && home !== town) continue;
-    const cur = acc.get(e.from) ?? { agentId: e.from, name: names(e.from) ?? e.from, town: home, weight: 0, count: 0 };
-    cur.weight += e.weight;
-    cur.count += 1;
-    acc.set(e.from, cur);
-  }
-  return [...acc.values()].sort((a, b) => b.weight - a.weight || b.count - a.count).slice(0, limit);
-}
-
-/** Edges into one resident: what moved them, strongest first. */
-export function influencesOn(state: WsState, agentId: string, limit = 6): InfluenceEdge[] {
-  return state.influenceEdges
-    .filter((e) => e.to === agentId)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, limit);
-}
-
-export interface DaySummary {
-  day: number;
-  date: string | null;
-  weekday: string | null;
-  /** Changes of mind that day (newest last). */
-  flips: CausalEntry[];
-  /** The resident with the most movement that day, if any. */
-  topMover: string | null;
-  headlines: string[];
-  /** Ballots cast that day (election day). */
-  votes: number;
-}
-
-/** What happened on one campaign day — for the card at the day's end. */
-export function daySummary(state: WsState, day: number, undecidedId = "undecided"): DaySummary | null {
-  const entries = state.runPlan.filter((r) => r.day === day);
-  if (entries.length === 0 && state.calendar?.day !== day) return null;
-  const rounds = new Set(entries.map((r) => r.round));
-  const feed = causalFeed(state, null, { limit: 10_000, undecidedId, includeVotes: false });
-  const flips = feed.filter((e) => e.day === day || (e.round !== null && rounds.has(e.round))).reverse();
-  const counts = new Map<string, number>();
-  for (const f of flips) counts.set(f.agentName, (counts.get(f.agentName) ?? 0) + 1);
-  const topMover = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const headlines = state.headlines.filter((h) => rounds.has(h.round)).map((h) => h.headline);
-  const votes = Object.values(state.ballots).filter((b) => rounds.has(b.round)).length;
-  const first = entries[0];
-  return {
-    day,
-    date: first?.date ?? (state.calendar?.day === day ? state.calendar.date : null),
-    weekday: first?.weekday ?? null,
-    flips,
-    topMover,
-    headlines,
-    votes,
-  };
+  return out.sort((a, b) => a.id - b.id);
 }

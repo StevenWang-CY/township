@@ -11,12 +11,14 @@
 export const EVENT_DELAYS: Record<string, number> = {
   round_started: 1.0,
   round_ended: 0.4,
-  agent_moved: 0.3,
+  // A whole town changes places when the hour does: they set off together.
+  agent_moved: 0.04,
   agent_speech: 1.5,
   conversation_started: 0.5,
   conversation_ended: 0.3,
   opinion_changed: 0.8,
   ballot_cast: 0.6,
+  election_result: 1.5,
   news_injected: 2.0,
   news_reaction: 0.4,
   cross_town_gossip: 1.0,

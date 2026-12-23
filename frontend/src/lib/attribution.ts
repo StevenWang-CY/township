@@ -10,6 +10,7 @@
  * reducer feeds it, selectors and components read it.
  */
 import type { InfluenceRef, OpinionChangedEvent, OpinionTrigger } from "../types/messages";
+import { theEvent } from "./calendar";
 
 export interface PendingConversation {
   id: string;
@@ -37,7 +38,6 @@ export interface PendingCauses {
   gossip: PendingGossip[];
 }
 
-export const EMPTY_PENDING: PendingCauses = { conversations: [], news: [], gossip: [] };
 /** Per list, per resident: a live run can talk for hours between opinions. */
 export const PENDING_LIMIT = 12;
 /** At most this many citations survive on one change of mind. */
@@ -196,10 +196,14 @@ export function attributeOpinion(
       agent_id: c.partnerId,
       direction: agrees ? "toward" : "away",
       weight: agrees ? 0.6 : 0.3,
-      note: c.topic ? `talked with ${c.partnerName} about ${c.topic}` : `talked with ${c.partnerName}`,
+      note: c.topic ? `They had talked about ${c.topic}.` : "They had talked.",
     });
   }
+  const read = new Set<string>();
   for (const n of pending?.news ?? []) {
+    // Each town's round carries the same headline: it is one reason.
+    if (read.has(n.headline)) continue;
+    read.add(n.headline);
     const overlap = overlapCount(tokens(n.headline), reasoningTokens);
     scored.push({
       kind: "news",
@@ -216,7 +220,7 @@ export function attributeOpinion(
       agent_id: g.fromId,
       direction: "toward",
       weight: 0.3,
-      note: g.fromName ? `heard from ${g.fromName} in ${g.fromTown}` : `word from ${g.fromTown}`,
+      note: "Word had come from another town.",
     });
   }
   scored.sort((a, b) => b.weight - a.weight);
@@ -235,42 +239,21 @@ export function attributeOpinion(
   return { trigger: triggerFor(influences[0], pending), influences, reason, derived: true };
 }
 
-/** One readable clause: "after talking with Carlos about rent". */
-export function causeText(
-  trigger: OpinionTrigger | null,
-  influences: InfluenceRef[],
-  nameOf: (agentId: string) => string | undefined,
-): string {
-  const top = influences[0];
-  const kind = trigger?.kind ?? top?.kind ?? "reflection";
-  switch (kind) {
-    case "seed":
-      return "where they started";
-    case "conversation": {
-      const pid = trigger?.partner_ids?.[0] ?? top?.agent_id ?? null;
-      const who = pid ? nameOf(pid) : undefined;
-      const topic = top?.note?.match(/about (.+)$/)?.[1];
-      if (who && topic) return `after talking with ${who} about ${topic}`;
-      if (who) return `after talking with ${who}`;
-      return "after a conversation";
+/** One readable clause for the first of `readCauses`: "after talking with
+ *  Carlos about rent". */
+export function causeText(cause: Cause | undefined, nameOf: (agentId: string) => string | undefined): string {
+  const who = cause?.agentId ? nameOf(cause.agentId) : undefined;
+  switch (cause?.kind) {
+    case "talk": {
+      const topic = /^They had talked about (.+)\.$/.exec(cause.note)?.[1];
+      return who ? `after talking with ${who}${topic ? ` about ${topic}` : ""}` : "after a conversation";
     }
-    case "news": {
-      const headline = trigger?.headline ?? top?.note;
-      return headline ? `after “${clip(headline, 64)}”` : "after the news";
-    }
-    case "gossip": {
-      const pid = trigger?.partner_ids?.[0] ?? top?.agent_id ?? null;
-      const who = pid ? nameOf(pid) : undefined;
-      return who ? `after word from ${who}` : "after word from across the district";
-    }
-    case "decision":
-      return "at the ballot box";
-    case "god_view":
-      return "after what happened in town";
+    case "news": return cause.headline ? `after reading “${clip(cause.headline, 64)}”` : "after the news";
+    case "word": return who ? `after word from ${who}` : "after word from another town";
     case "event":
-      return top?.note ? `after ${top.note}` : "after the event";
-    default:
-      return "on reflection";
+      if (cause.headline) return `after hearing “${clip(cause.headline, 64)}”`;
+      return cause.note ? `after ${theEvent(cause.note)}` : "after what happened in town";
+    default: return "after thinking it over";
   }
 }
 
@@ -279,4 +262,99 @@ function clip(text: string, max: number): string {
   const cut = text.slice(0, max - 1);
   const space = cut.lastIndexOf(" ");
   return (space > max / 2 ? cut.slice(0, space) : cut) + "…";
+}
+
+/* ── Reading the record back ─────────────────────────────────────
+ * A change of mind cites what stood behind it. The engine files those
+ * citations by size of push, not by which way they pushed, and in its own
+ * shorthand ("Ana Gómez made the case for roads on upkeep"). `readCauses`
+ * turns them into something a page can print without claiming too much: who
+ * or what it was, the recorded words, and whether it points the way of the
+ * change at all.
+ * ─────────────────────────────────────────────────────────────── */
+
+export interface Cause {
+  kind: "talk" | "news" | "event" | "word" | "own";
+  /** Whoever it came from, when it was somebody. */
+  agentId: string | null;
+  /** The conversation it happened in, when it was one. */
+  talkId: string | null;
+  /** The headline, whole, when it was news, or what a visitor said had
+   *  happened; and what the run knows the news by. */
+  headline: string | null;
+  newsId: string | null;
+  /** The recorded note, without the name of whoever is beside it anyway. */
+  note: string;
+  /** Set when the note is the engine's shorthand rather than the resident's
+   *  words: the option argued for, and the issue it was argued on. */
+  argued: { option: string; issue: string | null } | null;
+  /** How much the record credits it, 0..1. */
+  weight: number;
+  /** `with` the change, `against` it, or `unsure` when the resident cites it
+   *  without the record saying which way it pulled. */
+  way: "with" | "against" | "unsure";
+}
+
+/** What `readCauses` may look up about the run so far. */
+export interface RecordLookup {
+  participants: (talkId: string) => readonly string[] | undefined;
+  /** What the record files somebody under, to leave it out of their note. */
+  name?: (agentId: string) => string | undefined;
+  /** The whole headline behind a news id; `start` is as much of it as the
+   *  note kept, for recordings whose news carries no id. */
+  headline: (newsId: string, start: string) => string | null;
+}
+
+const CASE = /^.+ made the case for ([\w-]+)(?: on ([\w-]+))?$/;
+const PUSH = /^(.+) → ([\w-]+)(?: on ([\w-]+))?$/;
+
+/** A push for a rival, or against the old stance, explains letting go of it;
+ *  a push for the old stance does not, though older runs file both alike. Runs
+ *  that name the argument say which way it went for the one it moved. */
+function wayOf(inf: InfluenceRef, argued: Cause["argued"], from: string | null, letGo: boolean): Cause["way"] {
+  const toward = inf.direction === "toward";
+  if (inf.argument_id !== undefined) return toward ? "with" : "against";
+  if (!argued) return toward !== letGo ? "with" : "unsure";
+  if (!letGo) return toward ? "with" : "against";
+  return (argued.option === from) === toward ? "with" : "against";
+}
+
+/** What a change cites: first whatever points its way, then the rest,
+ *  heaviest first within each. */
+export function readCauses(
+  change: { agentId: string; from: string | null; to: string; influences: readonly InfluenceRef[] },
+  record: RecordLookup,
+  undecidedId: string,
+): Cause[] {
+  const letGo = change.to === undecidedId;
+  const out = change.influences
+    .filter((inf) => inf.kind !== "seed")
+    .map((inf): Cause => {
+      const filed = (inf.note ?? "").trim();
+      const under = inf.agent_id ? record.name?.(inf.agent_id) : undefined;
+      // "Vikram Iyer: Medicare for everybody": the page says who.
+      const note = under && filed.startsWith(`${under}: `) ? filed.slice(under.length + 2) : filed;
+      const id = inf.ref.slice(inf.ref.indexOf(":") + 1);
+      const said = CASE.exec(note);
+      const pushed = said ? null : PUSH.exec(note);
+      const argued = said ? { option: said[1], issue: said[2] ?? null }
+        : pushed ? { option: pushed[2], issue: pushed[3] ?? null } : null;
+      const talkId = inf.kind === "conversation" ? id : null;
+      return {
+        kind: inf.kind === "conversation" ? "talk" : inf.kind === "news" ? "news"
+          : inf.kind === "gossip" ? "word" : inf.kind === "persona" ? "own" : "event",
+        // Older notes leave the speaker out; the conversation knows who it was.
+        agentId: inf.agent_id ?? (talkId ? record.participants(talkId)?.find((p) => p !== change.agentId) ?? null : null),
+        talkId,
+        // The engine clips a headline to fit its note; the news id finds it whole.
+        headline: inf.kind === "news" ? record.headline(id, (pushed ? pushed[1] : note).trim()) : inf.kind === "god_view" ? note || null : null,
+        newsId: inf.kind === "news" ? id : null,
+        note,
+        argued,
+        weight: inf.weight,
+        way: wayOf(inf, argued, change.from, letGo),
+      };
+    });
+  const rank = { with: 0, unsure: 1, against: 2 };
+  return out.sort((a, b) => rank[a.way] - rank[b.way] || b.weight - a.weight);
 }

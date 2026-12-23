@@ -4,7 +4,7 @@
  * zero-backend replay player deployed to GitHub Pages: the WebSocket provider
  * is swapped for a recorded event feed, backend-only affordances (chat send,
  * mic, TTS, God's View injection, Start Simulation) become gentle pointers at
- * the local zero-key install, and the DemoTimeline media bar drives playback.
+ * the local zero-key install, and the river at the foot of the town drives playback.
  *
  * Everything demo-specific keys off this ONE flag so tree-shaken production
  * builds carry no demo chrome.
@@ -15,9 +15,6 @@ import { appUrl } from "../lib/assetUrl";
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "1";
 
 export const REPO_URL = "https://github.com/StevenWang-CY/township";
-
-/** The one-line pointer used wherever a live-backend feature is gated. */
-export const INSTALL_HINT = "Live chat needs the local install — zero keys required.";
 
 /** URL of a staged demo file (see frontend/scripts/stage-demo.mjs). */
 export function demoUrl(file: string): string {
@@ -41,6 +38,8 @@ export interface DemoManifest {
   default: string;
   scenarios: string[];
   feeds?: Record<string, DemoFeedInfo[]>;
+  /** The towns of each scenario. */
+  towns?: Record<string, string[]>;
 }
 
 /** `?feed=<id>` runtime override (validated to a safe slug). */
@@ -73,9 +72,24 @@ export function requestedScenarioId(): string | null {
   }
 }
 
-/** Pick the active demo scenario: URL override when staged, else the default. */
+/** The town an address like `#/town/harlow-crossing` leads to. */
+function requestedTown(): string | null {
+  return /^#\/town\/([a-z0-9-]+)/.exec(window.location.hash)?.[1] ?? null;
+}
+
+/** The scenario to play: the one the address names, else the one its town is
+ *  in, else the default. */
 export function resolveDemoScenarioId(manifest: DemoManifest): string {
   const wanted = requestedScenarioId();
   if (wanted && manifest.scenarios.includes(wanted)) return wanted;
-  return manifest.default;
+  const town = requestedTown();
+  const home = [manifest.default, ...manifest.scenarios].find((id) => town && manifest.towns?.[id]?.includes(town));
+  return home ?? manifest.default;
+}
+
+/** Say in the address which scenario this is, for a reload or a shared link. */
+export function nameScenario(id: string): void {
+  const url = new URL(window.location.href);
+  url.searchParams.set("scenario", id);
+  window.history.replaceState(window.history.state, "", url);
 }
