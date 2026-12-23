@@ -169,7 +169,6 @@
       "connection": "Rocco has sponsored Marcus's rec league since the coach arrived two years ago, and feeds the team after every game — win or lose, so the kids learn it isn't about the score. The coach from away and the pizza man of thirty-one years argue trails versus roads across a counter dusted with flour."
     }
   ],
-  "cross_town_meeting_place": "Millbrook Farmers Market",
   "weather_schedule": [
     "clear",
     "cloudy",
@@ -404,7 +403,7 @@
       },
       {
         "day": 8,
-        "beat": "midday",
+        "beat": "morning",
         "news_id": "pension-warning"
       }
     ],

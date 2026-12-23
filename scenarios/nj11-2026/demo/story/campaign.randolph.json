@@ -1,0 +1,1669 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "campaign",
+ "town": "randolph",
+ "events": 10868,
+ "premise": "In the same booth at the diner, Frank and Mike want one number in writing before they vote. Vikram’s father is seventy-two, and the family has been told that his visa will take twelve years.",
+ "leads": [
+  "michael-\"mike\"-brennan",
+  "frank-deluca",
+  "jennifer-\"jen\"-russo",
+  "tony-mancini",
+  "vikram-iyer",
+  "tyler-&-megan-hart"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-03-27",
+   "at": 0,
+   "title": "Six in the morning in February"
+  },
+  {
+   "day": 2,
+   "date": "2026-03-28",
+   "at": 614,
+   "title": "One sentence, in writing"
+  },
+  {
+   "day": 3,
+   "date": "2026-03-29",
+   "at": 1455,
+   "title": "The invoice"
+  },
+  {
+   "day": 4,
+   "date": "2026-03-30",
+   "at": 1646,
+   "title": "Boxes"
+  },
+  {
+   "day": 5,
+   "date": "2026-03-31",
+   "at": 2133,
+   "title": "The arithmetic"
+  },
+  {
+   "day": 6,
+   "date": "2026-04-01",
+   "at": 2590,
+   "title": "Vikram did the math twice"
+  },
+  {
+   "day": 7,
+   "date": "2026-04-02",
+   "at": 3357,
+   "title": "The captain"
+  },
+  {
+   "day": 8,
+   "date": "2026-04-03",
+   "at": 3804,
+   "title": "Anvi’s room"
+  },
+  {
+   "day": 9,
+   "date": "2026-04-04",
+   "at": 4251,
+   "title": "Sophia’s poster"
+  },
+  {
+   "day": 10,
+   "date": "2026-04-05",
+   "at": 4970,
+   "title": "The 7:12 is the 7:38 now"
+  },
+  {
+   "day": 11,
+   "date": "2026-04-06",
+   "at": 5142,
+   "title": "The dog",
+   "mark": "early-vote"
+  },
+  {
+   "day": 12,
+   "date": "2026-04-07",
+   "at": 5637,
+   "title": "The train",
+   "mark": "debate"
+  },
+  {
+   "day": 13,
+   "date": "2026-04-08",
+   "at": 6231,
+   "title": "Not a great menu"
+  },
+  {
+   "day": 14,
+   "date": "2026-04-09",
+   "at": 6925,
+   "title": "One week"
+  },
+  {
+   "day": 15,
+   "date": "2026-04-10",
+   "at": 7359,
+   "title": "What Frank talked around"
+  },
+  {
+   "day": 16,
+   "date": "2026-04-11",
+   "at": 7850,
+   "title": "A phone call on a Sunday"
+  },
+  {
+   "day": 17,
+   "date": "2026-04-12",
+   "at": 8576,
+   "title": "Talking to the steering wheel"
+  },
+  {
+   "day": 18,
+   "date": "2026-04-13",
+   "at": 8757,
+   "title": "Banana bread"
+  },
+  {
+   "day": 19,
+   "date": "2026-04-14",
+   "at": 9254,
+   "title": "The house"
+  },
+  {
+   "day": 20,
+   "date": "2026-04-15",
+   "at": 9688,
+   "title": "Line by line"
+  },
+  {
+   "day": 21,
+   "date": "2026-04-16",
+   "at": 10427,
+   "title": "Same booth",
+   "mark": "election"
+  },
+  {
+   "day": 22,
+   "date": "2026-04-17",
+   "at": 10682,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 3100,
+   "day": 1,
+   "title": "Friday, March 27",
+   "line": "Twenty days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 528,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 528,
+   "to": 584,
+   "ms": 33265,
+   "id": "ddefddd5",
+   "people": [
+    "frank-deluca",
+    "tony-mancini"
+   ],
+   "place": "Randolph Diner",
+   "topic": "who clears the snow",
+   "title": "Hector, at six in the morning",
+   "setup": "Frank had sat in the same booth at the diner for eighteen years.",
+   "lead": 5417,
+   "lines": [
+    {
+     "at": 545,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Tony. Sit down a minute — was gonna call you anyway, hedges look sharp this year.",
+      "You’ve got, what, half your crew on work visas?"
+     ],
+     "ms": 9040,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 557,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Frank, lemme tell you something —",
+      "my guy Hector’s out there at six in the morning in February clearing your driveway."
+     ],
+     "ms": 8333,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 582,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Hector at six in the morning in February —",
+      "that’s the kind of guy the system oughta work for, not against, I hear you loud and clear."
+     ],
+     "ms": 9275,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 584,
+   "to": 614,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 614,
+   "to": 623,
+   "ms": 2800,
+   "day": 2,
+   "title": "Saturday, March 28"
+  },
+  {
+   "kind": "pass",
+   "from": 623,
+   "to": 705,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 705,
+   "to": 758,
+   "ms": 48167,
+   "id": "9d4d4722",
+   "people": [
+    "jennifer-\"jen\"-russo",
+    "tyler-&-megan-hart"
+   ],
+   "place": "High School",
+   "topic": "a starter home",
+   "title": "The Harts had just bought a house",
+   "setup": "Open house at the high school. The Harts were new in town.",
+   "lead": 5017,
+   "lines": [
+    {
+     "at": 723,
+     "agentId": "jennifer-\"jen\"-russo",
+     "pages": [
+      "Honestly, housing affordability is the topic in this town right now.",
+      "My niece and her husband literally cannot find a starter home under 550 in Randolph."
+     ],
+     "ms": 10451,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 731,
+     "agentId": "tyler-&-megan-hart",
+     "pages": [
+      "Honestly that 550 number made me wince because that’s basically what we paid",
+      "and we still feel like we got away with something.",
+      "Megan and I are still trying to figure out if this is a tax problem",
+      "and she’s knee-deep in the Medicaid provisions right now."
+     ],
+     "ms": 17516,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 756,
+     "agentId": "jennifer-\"jen\"-russo",
+     "pages": [
+      "Megan, you’re a PT, you’ve seen what happens when coverage gets murky in real time —",
+      "I keep coming back to Danielle’s ectopic pregnancy last year.",
+      "I don’t think I can talk myself into “probably” anymore."
+     ],
+     "ms": 13983,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "tyler-&-megan-hart",
+   "turnAt": 1161,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 758,
+   "to": 913,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 913,
+   "to": 960,
+   "ms": 32917,
+   "id": "d8cf6bf4",
+   "people": [
+    "jennifer-\"jen\"-russo",
+    "frank-deluca"
+   ],
+   "place": "Randolph Diner",
+   "topic": "one sentence, in writing",
+   "title": "Jen told Frank about Danielle",
+   "setup": "Danielle was Jen’s best friend. The year before, she had nearly died.",
+   "lead": 5750,
+   "lines": [
+    {
+     "at": 951,
+     "agentId": "jennifer-\"jen\"-russo",
+     "pages": [
+      "I need one sentence, in writing, that says a doctor treating an ectopic pregnancy",
+      "is not going to get a lawyer involved before he can act.",
+      "That’s what happened to Danielle, and it wasn’t some edge case, it was a Tuesday."
+     ],
+     "ms": 14984,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 958,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Danielle’s name — I didn’t know that part, Jen, I’m sorry.",
+      "That’s not an edge case, that’s a woman who almost died",
+      "because some lawyer wanted a meeting."
+     ],
+     "ms": 10983,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "jennifer-\"jen\"-russo",
+   "turnAt": 1162,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 960,
+   "to": 1161,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 1161,
+   "to": 1162,
+   "ms": 12929,
+   "at": 1161,
+   "agentId": "tyler-&-megan-hart",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Vibes, and numbers",
+   "setup": "Jen had said out loud what Tyler and Megan were thinking.",
+   "after": "They leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "tony-mancini",
+     "talkId": "9202d8ba",
+     "note": "His foreman Hector, he said, was deciding whether he could afford to stay insured.",
+     "weight": 0.6
+    },
+    {
+     "kind": "talk",
+     "agentId": "jennifer-\"jen\"-russo",
+     "talkId": "9d4d4722",
+     "note": "She wanted numbers, not vibes. So did they.",
+     "weight": 0.55
+    },
+    {
+     "kind": "talk",
+     "agentId": "vikram-iyer",
+     "talkId": "c435d2e4",
+     "note": "Property taxes went up whoever was in Congress, he said. They were weather, not politics.",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 1162,
+   "to": 1163,
+   "ms": 11745,
+   "at": 1162,
+   "agentId": "jennifer-\"jen\"-russo",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "What Jen still did not have",
+   "setup": "Frank had been kind. But “sympathy isn’t policy,” Jen said.",
+   "after": "She let go of Hathaway.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "frank-deluca",
+     "talkId": "d8cf6bf4",
+     "note": "He was sorry about her friend Danielle. He still had nothing in writing to show her.",
+     "weight": 0.35
+    },
+    {
+     "kind": "talk",
+     "agentId": "tyler-&-megan-hart",
+     "talkId": "9d4d4722",
+     "note": "They could not get a straight answer about houses either, they told her.",
+     "weight": 0.15
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1163,
+   "to": 1455,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1455,
+   "to": 1463,
+   "ms": 2800,
+   "day": 3,
+   "title": "Sunday, March 29"
+  },
+  {
+   "kind": "pass",
+   "from": 1463,
+   "to": 1535,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1535,
+   "to": 1596,
+   "ms": 40959,
+   "id": "38f8a1ec",
+   "people": [
+    "tony-mancini",
+    "vikram-iyer"
+   ],
+   "place": "Residential Cul-de-sacs",
+   "topic": "a visa, and an invoice",
+   "title": "Vikram pays the day it lands",
+   "setup": "Tony was worried about the bill in Congress. Vikram had his own reason to be.",
+   "lead": 6283,
+   "lines": [
+    {
+     "at": 1555,
+     "agentId": "tony-mancini",
+     "pages": [
+      "I still tell people you’re one of the only customers who pays the invoice",
+      "the day it lands in your inbox, no chasing.",
+      "I’m payin’ $4,200 a month just to cover my guys’ health insurance."
+     ],
+     "ms": 12865,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1568,
+     "agentId": "vikram-iyer",
+     "pages": [
+      "Tony, that’s the fourth person now — you, Mike, the Harts.",
+      "I’m trying to figure out if the same carelessness",
+      "bled into the family-sponsored visa provisions, and nobody can give me a straight answer."
+     ],
+     "ms": 13689,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1594,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Family-sponsored visas — you kiddin’ me,",
+      "that’s a whole ’nother mess I hadn’t even connected."
+     ],
+     "ms": 6922,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "vikram-iyer",
+   "turnAt": 1641,
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 1596,
+   "to": 1641,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1641,
+   "to": 1642,
+   "ms": 10476,
+   "at": 1641,
+   "agentId": "vikram-iyer",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Five neighbors, one bill",
+   "setup": "To an engineer, that was “signal, not coincidence.”",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "tony-mancini",
+     "talkId": "38f8a1ec",
+     "note": "He had never connected the bill to family visas. Once Vikram said it, he saw it too.",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1642,
+   "to": 1644,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 1644,
+   "to": 1645,
+   "ms": 12221,
+   "at": 1644,
+   "agentId": "jennifer-\"jen\"-russo",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Jen had asked for one sentence",
+   "setup": "She had wanted it in writing. “Clarity beats charm,” Jen said.",
+   "after": "She leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "tyler-&-megan-hart",
+     "talkId": "8e1d15ce",
+     "note": "Megan had been hunting for one straight answer too, about something else entirely.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1645,
+   "to": 1646,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1646,
+   "to": 1655,
+   "ms": 5433,
+   "day": 4,
+   "title": "Monday, March 30",
+   "line": "The Harts still had four boxes in the garage marked “MISC.”"
+  },
+  {
+   "kind": "pass",
+   "from": 1655,
+   "to": 2133,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 2133,
+   "to": 2142,
+   "ms": 2800,
+   "day": 5,
+   "title": "Tuesday, March 31"
+  },
+  {
+   "kind": "pass",
+   "from": 2142,
+   "to": 2499,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 2499,
+   "to": 2548,
+   "ms": 52948,
+   "id": "a4d4f8c8",
+   "people": [
+    "michael-\"mike\"-brennan",
+    "tyler-&-megan-hart"
+   ],
+   "place": "Hedden Park",
+   "topic": "four thousand dollars",
+   "title": "Mike and Tyler agreed on the arithmetic",
+   "setup": "Mike had run the numbers. So had Tyler.",
+   "lead": 3750,
+   "lines": [
+    {
+     "at": 2514,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "Tyler, last time you said the SALT numbers pulled you off Hathaway",
+      "when you ran them yourself — walk me through that again?"
+     ],
+     "ms": 9296,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 2525,
+     "agentId": "tyler-&-megan-hart",
+     "pages": [
+      "Probably saves us somewhere around four grand a year on the $13,600 we’re paying now.",
+      "Megan’s got patients whose recovery got pushed back because of prior-auth garbage.",
+      "So I keep landing on: I’ll take the four grand,",
+      "but not if it’s riding on cuts to people who don’t have the equity cushion we do."
+     ],
+     "ms": 20774,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 2546,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "That’s the same four grand I ran, so at least we’re not arguing about the arithmetic.",
+      "Megan, if you’re telling me patients are getting bounced on prior auth right now,",
+      "that’s the exact gap between what I want to be true about Hathaway",
+      "and what I actually know."
+     ],
+     "ms": 17928,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "michael-\"mike\"-brennan",
+   "turnAt": 2586,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 2548,
+   "to": 2586,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 2586,
+   "to": 2587,
+   "ms": 8500,
+   "at": 2586,
+   "agentId": "michael-\"mike\"-brennan",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "What Mike’s numbers left out",
+   "setup": "“I need a real number,” Mike said.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "tyler-&-megan-hart",
+     "talkId": "a4d4f8c8",
+     "note": "Megan’s patients were being put off, waiting on approvals. There was no row for that in Mike’s numbers.",
+     "weight": 0.4
+    },
+    {
+     "kind": "talk",
+     "agentId": "frank-deluca",
+     "talkId": "5405717a",
+     "note": "Mike had asked him about the subsidies. He was still waiting on the same answer himself.",
+     "weight": 0.35
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 2587,
+   "to": 2590,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 2590,
+   "to": 2599,
+   "ms": 2800,
+   "day": 6,
+   "title": "Wednesday, April 1"
+  },
+  {
+   "kind": "pass",
+   "from": 2599,
+   "to": 2776,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 2776,
+   "to": 2874,
+   "ms": 33583,
+   "id": "1e7f4737",
+   "people": [
+    "vikram-iyer",
+    "tony-mancini"
+   ],
+   "place": "Randolph Diner",
+   "topic": "a father in Bangalore",
+   "title": "Vikram did the math twice",
+   "setup": "Vikram’s parents had been turned down for a visa. Twice.",
+   "lead": 4883,
+   "lines": [
+    {
+     "at": 2856,
+     "agentId": "vikram-iyer",
+     "pages": [
+      "So now we’re looking at the family-sponsored petition instead,",
+      "and the wait time for that, for an Indian national, is about twelve years.",
+      "My father is seventy-two.",
+      "I did the math and I didn’t like the answer,",
+      "so I did it again, and it was the same answer."
+     ],
+     "ms": 18225,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 2872,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Your old man could be eighty-four before that petition clears, Vikram,",
+      "that’s not a backlog, that’s a life sentence with extra steps."
+     ],
+     "ms": 9275,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "before": 5
+  },
+  {
+   "kind": "pass",
+   "from": 2874,
+   "to": 3357,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 3357,
+   "to": 3366,
+   "ms": 6633,
+   "day": 7,
+   "title": "Thursday, April 2",
+   "line": "Frank’s son was a captain in the Army. Frank had been to war, and he worried."
+  },
+  {
+   "kind": "pass",
+   "from": 3366,
+   "to": 3804,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 3804,
+   "to": 3813,
+   "ms": 6167,
+   "day": 8,
+   "title": "Friday, April 3",
+   "line": "Vikram’s daughter barged in on his meetings. It was her room, he said."
+  },
+  {
+   "kind": "pass",
+   "from": 3813,
+   "to": 4251,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 4251,
+   "to": 4259,
+   "ms": 5567,
+   "day": 9,
+   "title": "Saturday, April 4",
+   "line": "Jen’s daughter drew a “vote” poster for school. She was nine."
+  },
+  {
+   "kind": "pass",
+   "from": 4259,
+   "to": 4970,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 4970,
+   "to": 4978,
+   "ms": 2800,
+   "day": 10,
+   "title": "Sunday, April 5"
+  },
+  {
+   "kind": "pass",
+   "from": 4978,
+   "to": 5039,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 5039,
+   "to": 5097,
+   "ms": 32322,
+   "id": "66406704",
+   "people": [
+    "frank-deluca",
+    "michael-\"mike\"-brennan"
+   ],
+   "place": "Church",
+   "topic": "a train, and a deadline",
+   "title": "The 7:12 is the 7:38 now",
+   "setup": "Easter Sunday, after Father Ray’s homily.",
+   "lead": 3883,
+   "lines": [
+    {
+     "at": 5057,
+     "agentId": "frank-deluca",
+     "pages": [
+      "You still catching the 7:12 into Manhattan?",
+      "What’s the real fix, more state subsidy",
+      "or does the Gateway Tunnel money finally start moving the needle?"
+     ],
+     "ms": 10807,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 5084,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "7:38 now, they moved it again — but yeah, still riding it."
+     ],
+     "ms": 4272,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 5095,
+     "agentId": "frank-deluca",
+     "pages": [
+      "I’m not pulling the lever for Mejia over it —",
+      "but Hathaway’s got two weeks to put something in writing,",
+      "or he’s going to lose a Colonel and a numbers guy on the same issue."
+     ],
+     "ms": 12160,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "michael-\"mike\"-brennan",
+   "turnAt": 5140,
+   "before": 9
+  },
+  {
+   "kind": "pass",
+   "from": 5097,
+   "to": 5140,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 5140,
+   "to": 5141,
+   "ms": 12221,
+   "at": 5140,
+   "agentId": "michael-\"mike\"-brennan",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "With his eyes open",
+   "setup": "Hathaway was, Mike said, “the guy whose gaps I can live with.”",
+   "after": "Mike went back to him.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "frank-deluca",
+     "talkId": "66406704",
+     "note": "He gave Mike one more reason to doubt. Mike went back all the same.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 5141,
+   "to": 5142,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 5142,
+   "to": 5151,
+   "ms": 2800,
+   "day": 11,
+   "title": "Monday, April 6"
+  },
+  {
+   "kind": "pass",
+   "from": 5151,
+   "to": 5544,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 5544,
+   "to": 5600,
+   "ms": 25662,
+   "id": "755e7e78",
+   "people": [
+    "tony-mancini",
+    "vikram-iyer"
+   ],
+   "place": "Hedden Park",
+   "topic": "a dog",
+   "title": "Vikram has no dog",
+   "setup": "Tony was sure of one thing about Vikram.",
+   "lead": 3817,
+   "lines": [
+    {
+     "at": 5570,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Vikram! Good to see you, man — how’s the dog doing, still tearing up that backyard?"
+     ],
+     "ms": 5742,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 5588,
+     "agentId": "vikram-iyer",
+     "pages": [
+      "No dog, Tony — you’re thinking of someone else,",
+      "unless you count my daughter’s stuffed one she drags everywhere."
+     ],
+     "ms": 8040,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 5598,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Huh — no, wait, I definitely remember a dog,",
+      "maybe I’m thinking of Frank’s golden retriever."
+     ],
+     "ms": 6863,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 9
+  },
+  {
+   "kind": "pass",
+   "from": 5600,
+   "to": 5637,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 5637,
+   "to": 5646,
+   "ms": 5633,
+   "day": 12,
+   "title": "Tuesday, April 7",
+   "line": "Mike did not ask for much. He wanted the train to run on time."
+  },
+  {
+   "kind": "pass",
+   "from": 5646,
+   "to": 6231,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 6231,
+   "to": 6239,
+   "ms": 2800,
+   "day": 13,
+   "title": "Wednesday, April 8"
+  },
+  {
+   "kind": "pass",
+   "from": 6239,
+   "to": 6560,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 6560,
+   "to": 6614,
+   "ms": 37753,
+   "id": "3d7ee15d",
+   "people": [
+    "frank-deluca",
+    "michael-\"mike\"-brennan"
+   ],
+   "place": "Randolph Diner",
+   "topic": "two sets of numbers",
+   "title": "Not a great menu",
+   "setup": "Frank had been sitting with Mike’s numbers.",
+   "lead": 4017,
+   "lines": [
+    {
+     "at": 6577,
+     "agentId": "frank-deluca",
+     "pages": [
+      "I keep coming back to the same question —",
+      "are we still living on “committed to” and “fighting for”?",
+      "I’m not interested in faith-based accounting."
+     ],
+     "ms": 10572,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 6589,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "So I’m choosing between a guy who won’t show me his math",
+      "and a woman who showed me hers and it’s wrong.",
+      "That’s not a great menu, Frank, but it’s the menu."
+     ],
+     "ms": 11101,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 6612,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Thirty years I watched staff officers dress up “no” as “we’re working on it,”",
+      "and I retired a colonel specifically so I wouldn’t have to listen to that anymore."
+     ],
+     "ms": 10863,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "frank-deluca",
+   "turnAt": 6643,
+   "before": 14
+  },
+  {
+   "kind": "pass",
+   "from": 6614,
+   "to": 6643,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 6643,
+   "to": 6644,
+   "ms": 9048,
+   "at": 6643,
+   "agentId": "frank-deluca",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Frank’s last checkpoint",
+   "setup": "“That’s new territory for me,” Frank said.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "michael-\"mike\"-brennan",
+     "talkId": "3d7ee15d",
+     "note": "He had promised to ask, and he had. He came back with nothing to show Frank.",
+     "weight": 0.9
+    },
+    {
+     "kind": "talk",
+     "agentId": "tony-mancini",
+     "talkId": "44a63fd9",
+     "note": "For once he had not argued back. Frank had been counting on the argument.",
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 6644,
+   "to": 6925,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 6925,
+   "to": 6934,
+   "ms": 2900,
+   "day": 14,
+   "title": "Thursday, April 9",
+   "line": "One week to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 6934,
+   "to": 7359,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7359,
+   "to": 7368,
+   "ms": 5433,
+   "day": 15,
+   "title": "Friday, April 10",
+   "line": "Frank had commanded a brigade in Iraq. He talked around it."
+  },
+  {
+   "kind": "pass",
+   "from": 7368,
+   "to": 7850,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7850,
+   "to": 7858,
+   "ms": 3700,
+   "day": 16,
+   "title": "Saturday, April 11",
+   "line": "The spring fair came to Randolph."
+  },
+  {
+   "kind": "pass",
+   "from": 7858,
+   "to": 7916,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 7916,
+   "to": 7975,
+   "ms": 25250,
+   "id": "111f8d05",
+   "people": [
+    "frank-deluca",
+    "tony-mancini"
+   ],
+   "place": "Randolph Diner",
+   "topic": "Frank Jr.",
+   "title": "Frank’s son had called",
+   "setup": "The fair was on across town. Frank was in his booth.",
+   "lead": 4617,
+   "lines": [
+    {
+     "at": 7943,
+     "agentId": "frank-deluca",
+     "pages": [
+      "I was just thinking about Frank Jr., he called Sunday.",
+      "I need someone who won’t play games with troop funding to score points."
+     ],
+     "ms": 8862,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 7956,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Frank, lemme tell you, that’s Frank Jr. talking through you right now and I get it —",
+      "you got a kid in a uniform,",
+      "that’s a phone call on a Sunday."
+     ],
+     "ms": 10571,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 13
+  },
+  {
+   "kind": "pass",
+   "from": 7975,
+   "to": 8576,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 8576,
+   "to": 8584,
+   "ms": 2800,
+   "day": 17,
+   "title": "Sunday, April 12"
+  },
+  {
+   "kind": "pass",
+   "from": 8584,
+   "to": 8655,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 8655,
+   "to": 8712,
+   "ms": 52115,
+   "id": "00117aae",
+   "people": [
+    "michael-\"mike\"-brennan",
+    "tyler-&-megan-hart"
+   ],
+   "place": "Commercial Strip",
+   "topic": "Megan’s patients",
+   "title": "Talking to the steering wheel",
+   "setup": "Mike was on his way to fill a growler. The Harts were coming the other way.",
+   "lead": 6150,
+   "lines": [
+    {
+     "at": 8675,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "I was just about to go pick up a growler",
+      "and complain to myself about my health premium renewal,",
+      "so you saved me from talking to the steering wheel.",
+      "Megan, actually, I’m curious what you’re seeing on the ground."
+     ],
+     "ms": 15655,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 8701,
+     "agentId": "tyler-&-megan-hart",
+     "pages": [
+      "Mike, I’ll jump in for her",
+      "because she talks about this at dinner more than she probably should.",
+      "She’s got Medicaid patients who need like twelve weeks of post-surgical PT",
+      "and if reimbursement gets squeezed, the practice starts capping Medicaid slots,",
+      "and then those patients just… don’t finish treatment."
+     ],
+     "ms": 21776,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 8710,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "Twelve weeks capped down to whatever they can eat the loss on —",
+      "that’s a kid finishing rehab or not."
+     ],
+     "ms": 7334,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "michael-\"mike\"-brennan",
+   "turnAt": 8755,
+   "before": 9
+  },
+  {
+   "kind": "pass",
+   "from": 8712,
+   "to": 8755,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 8755,
+   "to": 8756,
+   "ms": 9524,
+   "at": 8755,
+   "agentId": "michael-\"mike\"-brennan",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Five separate threads",
+   "setup": "It was Tyler and Megan who did it, Mike said.",
+   "after": "He let go of Hathaway again.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "tyler-&-megan-hart",
+     "talkId": "00117aae",
+     "note": "Some of Megan’s patients might not finish their therapy. Mike had a number for everything but that.",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 8756,
+   "to": 8757,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 8757,
+   "to": 8766,
+   "ms": 6567,
+   "day": 18,
+   "title": "Monday, April 13",
+   "line": "Jen had brought the Harts banana bread their first week. Tyler nearly cried."
+  },
+  {
+   "kind": "pass",
+   "from": 8766,
+   "to": 9254,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9254,
+   "to": 9263,
+   "ms": 5900,
+   "day": 19,
+   "title": "Tuesday, April 14",
+   "line": "The Harts had run the numbers on the house. They bought it anyway."
+  },
+  {
+   "kind": "pass",
+   "from": 9263,
+   "to": 9688,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9688,
+   "to": 9697,
+   "ms": 5500,
+   "day": 20,
+   "title": "Wednesday, April 15",
+   "line": "One day to the vote. Vikram had read the bill, line by line."
+  },
+  {
+   "kind": "pass",
+   "from": 9697,
+   "to": 10427,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 10427,
+   "to": 10432,
+   "ms": 2900,
+   "day": 21,
+   "title": "Thursday, April 16",
+   "line": "Election day."
+  },
+  {
+   "kind": "pass",
+   "from": 10432,
+   "to": 10463,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 10463,
+   "to": 10464,
+   "ms": 5958,
+   "agentId": "tony-mancini",
+   "title": "Tony voted before the first lawn of the day.",
+   "reason": "Mejia closer to my people. Not perfect. Closer.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10464,
+   "to": 10467,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10467,
+   "to": 10468,
+   "ms": 6297,
+   "agentId": "vikram-iyer",
+   "title": "Vikram voted before he drove the children to school.",
+   "reason": "My father may not have twelve years.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10468,
+   "to": 10541,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 10541,
+   "to": 10593,
+   "ms": 33320,
+   "id": "f49ccb37",
+   "people": [
+    "frank-deluca",
+    "michael-\"mike\"-brennan"
+   ],
+   "place": "Randolph Diner",
+   "topic": "one number on paper",
+   "title": "A straight answer",
+   "setup": "Half past twelve. Neither of them had voted yet.",
+   "lead": 4350,
+   "lines": [
+    {
+     "at": 10553,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Mike. Same booth, huh.",
+      "I want to ask you straight, since you actually model this stuff for a living.",
+      "You ever see a number attached to any of it?",
+      "Federal share, state match, timeline — anything on paper?"
+     ],
+     "ms": 14574,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 10563,
+     "agentId": "michael-\"mike\"-brennan",
+     "pages": [
+      "Straight answer, Frank — no."
+     ],
+     "ms": 2507,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 10591,
+     "agentId": "frank-deluca",
+     "pages": [
+      "I’m not voting for a slogan.",
+      "I’ll write in Tom Kowalski before I do that, and God help me,",
+      "that man can’t even balance his own bar tab at the post."
+     ],
+     "ms": 10689,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 22
+  },
+  {
+   "kind": "pass",
+   "from": 10593,
+   "to": 10596,
+   "ms": 6000
+  },
+  {
+   "kind": "vote",
+   "from": 10596,
+   "to": 10597,
+   "ms": 4950,
+   "agentId": "jennifer-\"jen\"-russo",
+   "title": "Jen voted before school pickup.",
+   "reason": "‘Probably’ is a long walk to the booth.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10597,
+   "to": 10658,
+   "ms": 7000
+  },
+  {
+   "kind": "vote",
+   "from": 10658,
+   "to": 10659,
+   "ms": 6422,
+   "agentId": "frank-deluca",
+   "title": "Undecided to the end, Frank went with his side.",
+   "reason": "I did not serve thirty years to watch institutions dismantled.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10659,
+   "to": 10679,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 10679,
+   "to": 10682,
+   "ms": 34280,
+   "title": "At nine o’clock, Randolph counted.",
+   "closing": [
+    {
+     "agentId": "tyler-&-megan-hart",
+     "text": "Honestly, I feel like the math finally made sense to us.",
+     "pages": [
+      "Honestly, I feel like the math finally made sense to us."
+     ],
+     "ms": 4444
+    },
+    {
+     "agentId": "jennifer-\"jen\"-russo",
+     "text": "I can exhale a little. But I’d be lying if I said there wasn’t a knot in my stomach too.",
+     "pages": [
+      "I can exhale a little.",
+      "But I’d be lying if I said there wasn’t a knot in my stomach too."
+     ],
+     "ms": 6918
+    },
+    {
+     "agentId": "frank-deluca",
+     "text": "Mission’s over, and the numbers don’t lie. That’s Sunday dinner conversation for the next two years.",
+     "pages": [
+      "Mission’s over, and the numbers don’t lie.",
+      "That’s Sunday dinner conversation for the next two years."
+     ],
+     "ms": 7624
+    },
+    {
+     "agentId": "michael-\"mike\"-brennan",
+     "text": "I never even made it to the polls myself, which stings more than I want to admit right now.",
+     "pages": [
+      "I never even made it to the polls myself,",
+      "which stings more than I want to admit right now."
+     ],
+     "ms": 7094
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 10682,
+   "to": 10688,
+   "ms": 2900,
+   "day": 22,
+   "title": "Friday, April 17",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 10688,
+   "to": 10868,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bond": 1,
+    "hathaway": 8,
+    "mejia": 4,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 1164,
+   "day": 2,
+   "counts": {
+    "bond": 1,
+    "hathaway": 7,
+    "mejia": 5,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 1646,
+   "day": 3,
+   "counts": {
+    "bond": 1,
+    "hathaway": 5,
+    "mejia": 7,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 2133,
+   "day": 4,
+   "counts": {
+    "bond": 1,
+    "hathaway": 6,
+    "mejia": 7,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 3071,
+   "day": 6,
+   "counts": {
+    "bond": 1,
+    "hathaway": 5,
+    "mejia": 7,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 3804,
+   "day": 7,
+   "counts": {
+    "bond": 1,
+    "hathaway": 5,
+    "mejia": 8,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 4683,
+   "day": 9,
+   "counts": {
+    "hathaway": 5,
+    "mejia": 8,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 5142,
+   "day": 10,
+   "counts": {
+    "hathaway": 6,
+    "mejia": 9,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 5630,
+   "day": 11,
+   "counts": {
+    "hathaway": 6,
+    "mejia": 8,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 6215,
+   "day": 12,
+   "counts": {
+    "hathaway": 8,
+    "mejia": 9,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 6645,
+   "day": 13,
+   "counts": {
+    "hathaway": 6,
+    "mejia": 9,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 9254,
+   "day": 18,
+   "counts": {
+    "hathaway": 6,
+    "mejia": 10,
+    "undecided": 3
+   }
+  }
+ ],
+ "ms": 858565
+}

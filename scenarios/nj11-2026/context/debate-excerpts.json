@@ -3,7 +3,7 @@
     "date": "2026-04-01",
     "format": "Virtual",
     "host": "NJ Globe + Rider University's Rebovich Institute",
-    "note": "Only one debate occurred. Mejia initially refused the League of Women Voters debate (cancelled March 20). Bond was excluded."
+    "note": "Only one debate occurred. A League of Women Voters debate fell through on March 20; the League and the Mejia campaign give different accounts of why. Bond was not invited, and sent written answers to the press."
   },
   "exchanges": [
     {
@@ -16,22 +16,22 @@
     {
       "topic": "Healthcare / ACA",
       "mejia_position": "Medicare for All",
-      "hathaway_position": "Opposes Medicare for All; supports One Big Beautiful Bill",
-      "summary": "ACA subsidy removal was a key point of contention",
+      "hathaway_position": "Opposes Medicare for All; supports One Big Beautiful Bill, but would have supported extending the ACA subsidies",
+      "summary": "The end of the enhanced ACA subsidies was a key point of contention",
       "tension_level": 4
     },
     {
       "topic": "Immigration / ICE",
       "mejia_position": "Abolish ICE",
-      "hathaway_position": "Opposes abolishing ICE",
+      "hathaway_position": "Opposes abolishing ICE; wants it reformed",
       "summary": "Immigration enforcement was a sharp dividing line between candidates",
       "tension_level": 5
     },
     {
       "topic": "Israel / Gaza",
       "mejia_position": "Condition aid on human rights. Called Netanyahu a war criminal.",
-      "hathaway_position": "Unconditional aid to Israel. Attacked Mejia as antisemitic for calling Netanyahu a war criminal.",
-      "summary": "Hathaway attacked Mejia as antisemitic for calling Netanyahu a war criminal",
+      "hathaway_position": "Opposes conditions on aid to Israel. Accused Mejia of antisemitism.",
+      "summary": "Hathaway accused Mejia of antisemitism over statements on Israel and Gaza",
       "tension_level": 5
     },
     {

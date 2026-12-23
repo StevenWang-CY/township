@@ -1,0 +1,397 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "one-day",
+ "town": "randolph",
+ "events": 883,
+ "premise": "The Harts bought their first house four months ago, and the numbers already hurt. Frank has a flag out front, and a friend whose men are afraid to leave the house. This is one day in Randolph.",
+ "leads": [
+  "tyler-&-megan-hart",
+  "frank-deluca",
+  "vikram-iyer",
+  "tony-mancini",
+  "jennifer-\"jen\"-russo"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "Four months in the house"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Randolph"
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 131,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 131,
+   "to": 269,
+   "ms": 23637,
+   "id": "0ec66f2f",
+   "people": [
+    "tyler-&-megan-hart",
+    "frank-deluca"
+   ],
+   "place": "Residential Cul-de-sacs",
+   "topic": "a new neighbor",
+   "title": "Tyler introduced himself at last",
+   "setup": "Tyler wanted to know two things: had Frank served, and was it always this ugly.",
+   "lead": 6417,
+   "lines": [
+    {
+     "at": 156,
+     "agentId": "tyler-&-megan-hart",
+     "pages": [
+      "I’ve been meaning to actually introduce myself properly since we moved in.",
+      "I see your flag out every morning."
+     ],
+     "ms": 7863,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 196,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Appreciate that, Tyler. And affirmative — thirty years.",
+      "The tone? It’s not the worst I’ve seen, but it’s not good."
+     ],
+     "ms": 8157,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 269,
+   "to": 451,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 451,
+   "to": 553,
+   "ms": 20331,
+   "id": "c34462b2",
+   "people": [
+    "tony-mancini",
+    "vikram-iyer"
+   ],
+   "place": "Randolph Diner",
+   "topic": "paper and flip phones",
+   "title": "Tony had other things to worry about",
+   "setup": "Vikram had been thinking about artificial intelligence.",
+   "lead": 4817,
+   "lines": [
+    {
+     "at": 529,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Vikram, lemme tell you something —",
+      "you’re talkin’ to a guy who still uses a paper schedule book",
+      "and a flip phone for half my crew."
+     ],
+     "ms": 9689,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 551,
+     "agentId": "vikram-iyer",
+     "pages": [
+      "You’re right that the immediate pressures are different for you."
+     ],
+     "ms": 4625,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 553,
+   "to": 584,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 584,
+   "to": 585,
+   "ms": 11905,
+   "at": 584,
+   "agentId": "vikram-iyer",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Vikram stopped optimizing",
+   "setup": "It could be twelve years before Vikram’s parents had a visa.",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "“I am no longer willing to optimize for tax savings while my father ages in Bangalore.”",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 585,
+   "to": 595,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 595,
+   "to": 596,
+   "ms": 13174,
+   "at": 595,
+   "agentId": "tyler-&-megan-hart",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Megan had been right to worry",
+   "setup": "Megan had been worried about her patients. Then Tyler read the news.",
+   "after": "Tyler and Megan let go of Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "People like them could lose their coverage. She was probably right, he thought.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 596,
+   "to": 599,
+   "ms": 6000
+  },
+  {
+   "kind": "news",
+   "from": 599,
+   "to": 674,
+   "at": 599,
+   "headline": "Property Tax Reassessment Coming to Morris County",
+   "title": "The Harts had owned their house for four months.",
+   "ms": 11921,
+   "reaction": {
+    "agentId": "tyler-&-megan-hart",
+    "text": "Oh god, this is exactly what we were afraid of.",
+    "pages": [
+     "Oh god, this is exactly what we were afraid of."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 674,
+   "to": 679,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 679,
+   "to": 728,
+   "ms": 25178,
+   "id": "369b2b44",
+   "people": [
+    "frank-deluca",
+    "tony-mancini"
+   ],
+   "place": "Commercial Strip",
+   "topic": "two of Tony’s men",
+   "title": "Frank asked Tony about his men",
+   "setup": "Frank had been meaning to ask Tony about the raids.",
+   "lead": 4550,
+   "lines": [
+    {
+     "at": 692,
+     "agentId": "frank-deluca",
+     "pages": [
+      "I know we needle each other about politics over a beer."
+     ],
+     "ms": 4705,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 706,
+     "agentId": "tony-mancini",
+     "pages": [
+      "Two of my guys, two of the hardest workers I’ve ever had, are scared to leave their houses."
+     ],
+     "ms": 6213,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 726,
+     "agentId": "frank-deluca",
+     "pages": [
+      "Tony, I hear you. And that’s exactly what I’m trying to understand —",
+      "the difference between smart enforcement and chaos."
+     ],
+     "ms": 8510,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 728,
+   "to": 793,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 793,
+   "to": 794,
+   "ms": 10636,
+   "at": 793,
+   "agentId": "tyler-&-megan-hart",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "Four months into a mortgage",
+   "setup": "“I have to vote for our survival first,” Tyler said.",
+   "after": "Tyler and Megan went back to Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "They already paid $13,600 a year in property tax, and a new assessment was coming.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 794,
+   "to": 878,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 878,
+   "to": 879,
+   "ms": 10388,
+   "at": 878,
+   "agentId": "jennifer-\"jen\"-russo",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "Jen held her nose",
+   "setup": "Jen called it “barely above a coin flip.”",
+   "after": "She leaned toward Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "The new assessment could add five thousand dollars to her tax bill, or eight.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 879,
+   "to": 880,
+   "ms": 10000,
+   "at": 879,
+   "agentId": "frank-deluca",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Frank thought about Tony’s men",
+   "setup": "“I’m still waiting,” Frank said.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "Tom, in Dover, could lose his insurance. Two of Tony’s men were afraid to leave the house.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 880,
+   "to": 881,
+   "ms": 10160,
+   "at": 880,
+   "agentId": "tyler-&-megan-hart",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "The Harts were stuck",
+   "setup": "Tyler had been thinking about what Mike told him.",
+   "after": "Tyler and Megan were undecided again.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "What might save their house might cost Megan’s patients their coverage.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 881,
+   "to": 883,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "hathaway": 3,
+    "mejia": 1,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 597,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 2,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 795,
+   "day": 1,
+   "counts": {
+    "hathaway": 3,
+    "mejia": 2,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 882,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 2,
+    "undecided": 2
+   }
+  }
+ ],
+ "ms": 204730
+}

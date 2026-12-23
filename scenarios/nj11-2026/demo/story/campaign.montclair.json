@@ -1,0 +1,1551 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "campaign",
+ "town": "montclair",
+ "events": 10868,
+ "premise": "Jordan paints, pours coffee, and has a broken tooth and no insurance. Rabbi Goldstein means to vote for the other party for the first time in his life, and asks his friend Peggy whether he is fooling himself.",
+ "leads": [
+  "jordan-williams",
+  "priya-patel",
+  "rosa-chen",
+  "rabbi-daniel-goldstein",
+  "margaret-\"peggy\"-o'brien",
+  "carmen-&-alejandro-vargas"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-03-27",
+   "at": 0,
+   "title": "What the rabbi asked Peggy"
+  },
+  {
+   "day": 2,
+   "date": "2026-03-28",
+   "at": 614,
+   "title": "Jordan’s tooth"
+  },
+  {
+   "day": 3,
+   "date": "2026-03-29",
+   "at": 1455,
+   "title": "The phone call from JFK"
+  },
+  {
+   "day": 4,
+   "date": "2026-03-30",
+   "at": 1646,
+   "title": "A whole childhood interrupted"
+  },
+  {
+   "day": 5,
+   "date": "2026-03-31",
+   "at": 2133,
+   "title": "Knife and fork"
+  },
+  {
+   "day": 6,
+   "date": "2026-04-01",
+   "at": 2590,
+   "title": "Rosa’s soup"
+  },
+  {
+   "day": 7,
+   "date": "2026-04-02",
+   "at": 3357,
+   "title": "Three books a week"
+  },
+  {
+   "day": 8,
+   "date": "2026-04-03",
+   "at": 3804,
+   "title": "Mario"
+  },
+  {
+   "day": 9,
+   "date": "2026-04-04",
+   "at": 4251,
+   "title": "Two pigeons on a bench"
+  },
+  {
+   "day": 10,
+   "date": "2026-04-05",
+   "at": 4970,
+   "title": "What Miriam asked"
+  },
+  {
+   "day": 11,
+   "date": "2026-04-06",
+   "at": 5142,
+   "title": "Every crack in the sidewalk",
+   "mark": "early-vote"
+  },
+  {
+   "day": 12,
+   "date": "2026-04-07",
+   "at": 5637,
+   "title": "The debate, and a tooth",
+   "mark": "debate"
+  },
+  {
+   "day": 13,
+   "date": "2026-04-08",
+   "at": 6231,
+   "title": "The corners of the field"
+  },
+  {
+   "day": 14,
+   "date": "2026-04-09",
+   "at": 6925,
+   "title": "Jordan might, he might not"
+  },
+  {
+   "day": 15,
+   "date": "2026-04-10",
+   "at": 7359,
+   "title": "The sermon underneath"
+  },
+  {
+   "day": 16,
+   "date": "2026-04-11",
+   "at": 7850,
+   "title": "Year nine"
+  },
+  {
+   "day": 17,
+   "date": "2026-04-12",
+   "at": 8576,
+   "title": "Above the piano"
+  },
+  {
+   "day": 18,
+   "date": "2026-04-13",
+   "at": 8757,
+   "title": "A painting in the hallway"
+  },
+  {
+   "day": 19,
+   "date": "2026-04-14",
+   "at": 9254,
+   "title": "The gallery on the fridge"
+  },
+  {
+   "day": 20,
+   "date": "2026-04-15",
+   "at": 9688,
+   "title": "Priya will decide in the booth"
+  },
+  {
+   "day": 21,
+   "date": "2026-04-16",
+   "at": 10427,
+   "title": "Who got there, and who did not",
+   "mark": "election"
+  },
+  {
+   "day": 22,
+   "date": "2026-04-17",
+   "at": 10682,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 3100,
+   "day": 1,
+   "title": "Friday, March 27",
+   "line": "Twenty days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 475,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 475,
+   "to": 577,
+   "ms": 44451,
+   "id": "840ec08e",
+   "people": [
+    "rabbi-daniel-goldstein",
+    "margaret-\"peggy\"-o'brien"
+   ],
+   "place": "Anderson Park",
+   "topic": "a vote he was not sure of",
+   "title": "What Rabbi Goldstein asked Peggy",
+   "setup": "Peggy asked about the sidewalks. Rabbi Goldstein asked about something else.",
+   "lead": 6217,
+   "lines": [
+    {
+     "at": 551,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "I’m voting Hathaway this time, first Republican of my life,",
+      "and half of me thinks it’s moral clarity about Israel",
+      "and half of me wonders if I’m just telling myself a comforting story.",
+      "Is that wisdom talking, Peggy, or is that a man protecting himself from feeling alone?"
+     ],
+     "ms": 18517,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 575,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "Rabbi, that’s not a question I can answer for you —",
+      "only you know what’s sitting on your own conscience at three in the morning.",
+      "That’s not me telling you you’re wrong about Israel, dear.",
+      "It’s an old librarian telling you to read the whole book before you sign the card."
+     ],
+     "ms": 18517,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 577,
+   "to": 614,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 614,
+   "to": 623,
+   "ms": 2800,
+   "day": 2,
+   "title": "Saturday, March 28"
+  },
+  {
+   "kind": "pass",
+   "from": 623,
+   "to": 654,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 654,
+   "to": 744,
+   "ms": 31728,
+   "id": "56f340ef",
+   "people": [
+    "jordan-williams",
+    "priya-patel"
+   ],
+   "place": "Boutique Row",
+   "topic": "making coffee",
+   "title": "Jordan already knew the color",
+   "setup": "A customer had told their kid: “study hard so you don’t end up making coffee.”",
+   "lead": 6350,
+   "lines": [
+    {
+     "at": 716,
+     "agentId": "jordan-williams",
+     "pages": [
+      "I know it wasn’t aimed at me but it’s been sitting in my chest like a stone ever since."
+     ],
+     "ms": 5978,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 728,
+     "agentId": "priya-patel",
+     "pages": [
+      "Listen, my parents ran a motel on Route 1 for twenty years",
+      "and I promise you every “practical” relative",
+      "had an opinion about what real work looked like."
+     ],
+     "ms": 10984,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 742,
+     "agentId": "jordan-williams",
+     "pages": [
+      "That rage is going straight into the next painting, Priya,",
+      "I already know the color it’s gonna be."
+     ],
+     "ms": 7216,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "jordan-williams",
+   "turnAt": 1153,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 744,
+   "to": 771,
+   "ms": 7000
+  },
+  {
+   "kind": "news",
+   "from": 771,
+   "to": 806,
+   "at": 771,
+   "headline": "ACA Subsidies at Risk in One Big Beautiful Bill",
+   "title": "At twenty-six, Jordan came off the family plan.",
+   "ms": 11619,
+   "reaction": {
+    "agentId": "jordan-williams",
+    "text": "I’ve been walking around Montclair with a busted molar and zero coverage for months now.",
+    "pages": [
+     "I’ve been walking around Montclair with a busted molar and zero coverage for months now."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 806,
+   "to": 1153,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 1153,
+   "to": 1154,
+   "ms": 11269,
+   "at": 1153,
+   "agentId": "jordan-williams",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Jordan’s tooth was in the news",
+   "setup": "“The ACA news broke something loose in me,” Jordan said.",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "news",
+     "note": "A busted molar, no insurance, and now the help with premiums might go.",
+     "weight": 0.9
+    },
+    {
+     "kind": "talk",
+     "agentId": "priya-patel",
+     "talkId": "56f340ef",
+     "note": "She had warned him about fine words with no money behind them. He heard her, and leaned anyway.",
+     "weight": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1154,
+   "to": 1455,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1455,
+   "to": 1463,
+   "ms": 2800,
+   "day": 3,
+   "title": "Sunday, March 29"
+  },
+  {
+   "kind": "pass",
+   "from": 1463,
+   "to": 1491,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1491,
+   "to": 1583,
+   "ms": 38546,
+   "id": "6ef1b31c",
+   "people": [
+    "jordan-williams",
+    "priya-patel"
+   ],
+   "place": "Boutique Row",
+   "topic": "the call from JFK",
+   "title": "Priya remembered the phone call",
+   "setup": "Priya had Jordan’s flyer up in the window of her shop.",
+   "lead": 4750,
+   "lines": [
+    {
+     "at": 1551,
+     "agentId": "jordan-williams",
+     "pages": [
+      "I keep hearing “abolish ICE” from Mejia’s camp",
+      "and my gut reaction is always, like, easy to say that if you live in Glen Ridge."
+     ],
+     "ms": 8922,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1564,
+     "agentId": "priya-patel",
+     "pages": [
+      "Honestly, “abolish ICE” makes me wince too, Jordan,",
+      "and it’s not because I don’t have skin in this —",
+      "my cousin’s family was literally stuck at JFK during the travel ban,",
+      "I remember getting that phone call."
+     ],
+     "ms": 14693,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1581,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Nah see that’s it exactly — a phone call like that, that’s not abstract for you,",
+      "that’s a Tuesday that almost broke your family."
+     ],
+     "ms": 8981,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "priya-patel",
+   "turnAt": 1634,
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 1583,
+   "to": 1634,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1634,
+   "to": 1635,
+   "ms": 9207,
+   "at": 1634,
+   "agentId": "priya-patel",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Priya, by a little",
+   "setup": "“It tipped the scale a little,” Priya said.",
+   "after": "Priya leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "jordan-williams",
+     "talkId": "6ef1b31c",
+     "note": "He had doubts about the slogan too. So there was room for people who just wanted it fixed.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1635,
+   "to": 1646,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1646,
+   "to": 1655,
+   "ms": 2800,
+   "day": 4,
+   "title": "Monday, March 30"
+  },
+  {
+   "kind": "pass",
+   "from": 1655,
+   "to": 1674,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1674,
+   "to": 1754,
+   "ms": 47674,
+   "id": "4656dbd1",
+   "people": [
+    "carmen-&-alejandro-vargas",
+    "rosa-chen"
+   ],
+   "place": "Bloomfield Ave",
+   "topic": "who gets pushed out",
+   "title": "Rosa worried about the children who move",
+   "setup": "Rosa had taught Carmen’s oldest to write sentences. She still asked after him.",
+   "lead": 6350,
+   "lines": [
+    {
+     "at": 1732,
+     "agentId": "carmen-&-alejandro-vargas",
+     "pages": [
+      "Alejandro says every time one of these luxury buildings goes up,",
+      "the families who actually eat at his restaurant get pushed a little further out."
+     ],
+     "ms": 9981,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1740,
+     "agentId": "rosa-chen",
+     "pages": [
+      "The families I worry about most are the ones with kids, because when a family gets pushed",
+      "to Bloomfield or Irvington, that child often loses the school they know,",
+      "the teacher who finally figured out how they learn.",
+      "That’s not a line item to me. It’s a whole childhood interrupted."
+     ],
+     "ms": 19104,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 1752,
+     "agentId": "carmen-&-alejandro-vargas",
+     "pages": [
+      "Diego’s friend Marco moved to Irvington in fifth grade for exactly that reason",
+      "and he never really landed anywhere after, bounced between two schools in two years."
+     ],
+     "ms": 11039,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 1754,
+   "to": 2133,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 2133,
+   "to": 2142,
+   "ms": 6700,
+   "day": 5,
+   "title": "Tuesday, March 31",
+   "line": "Peggy ate Carmen’s plantains with a knife and fork. It was how she was raised."
+  },
+  {
+   "kind": "pass",
+   "from": 2142,
+   "to": 2590,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 2590,
+   "to": 2599,
+   "ms": 5100,
+   "day": 6,
+   "title": "Wednesday, April 1",
+   "line": "Rosa’s soup was too salty. Peggy would never tell her."
+  },
+  {
+   "kind": "pass",
+   "from": 2599,
+   "to": 3357,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 3357,
+   "to": 3366,
+   "ms": 5967,
+   "day": 7,
+   "title": "Thursday, April 2",
+   "line": "Three library books a week, Peggy liked to say, was mental hygiene."
+  },
+  {
+   "kind": "pass",
+   "from": 3366,
+   "to": 3804,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 3804,
+   "to": 3813,
+   "ms": 2800,
+   "day": 8,
+   "title": "Friday, April 3"
+  },
+  {
+   "kind": "pass",
+   "from": 3813,
+   "to": 3985,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 3985,
+   "to": 4076,
+   "ms": 29459,
+   "id": "0426e5ca",
+   "people": [
+    "carmen-&-alejandro-vargas",
+    "jordan-williams"
+   ],
+   "place": "Public Library",
+   "topic": "a man who flinches",
+   "title": "Carmen told Jordan about Mario",
+   "setup": "Carmen had caught Jordan away from the espresso machine.",
+   "lead": 4883,
+   "lines": [
+    {
+     "at": 4037,
+     "agentId": "carmen-&-alejandro-vargas",
+     "pages": [
+      "You know Alejandro’s dishwasher, Mario, right, sweet kid, works harder than anybody?",
+      "He flinches every time a cop car passes the restaurant,",
+      "and that’s not right, that’s not how anybody should have to live."
+     ],
+     "ms": 14160,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 4052,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Growing up South Ward, I had uncles who wouldn’t take certain routes",
+      "because a busted taillight could turn into something way worse."
+     ],
+     "ms": 9216,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 4076,
+   "to": 4251,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 4251,
+   "to": 4259,
+   "ms": 2800,
+   "day": 9,
+   "title": "Saturday, April 4"
+  },
+  {
+   "kind": "pass",
+   "from": 4259,
+   "to": 4283,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 4283,
+   "to": 4368,
+   "ms": 51929,
+   "id": "495822fc",
+   "people": [
+    "margaret-\"peggy\"-o'brien",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Anderson Park",
+   "topic": "being politically orphaned",
+   "title": "Peggy and the rabbi, on the same bench",
+   "setup": "Anderson Park again.",
+   "lead": 3400,
+   "lines": [
+    {
+     "at": 4333,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "Rabbi Goldstein! Well, for heaven’s sake, we keep bumping into each other",
+      "like a couple of pigeons on the same park bench.",
+      "I’ve been thinking about what you said last time — that fear for your congregation’s safety.",
+      "I don’t doubt that fear is real, not after I sat in your service and watched grown men weep."
+     ],
+     "ms": 21362,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 4345,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "Hathaway isn’t going to post a guard outside our religious school.",
+      "And yet — there’s a difference between physical safety",
+      "and the feeling of being politically orphaned.",
+      "I’m not voting for a security detail, Peggy, I’m voting against the shrug."
+     ],
+     "ms": 16927,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 4366,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "“Politically orphaned” — well, isn’t that something,",
+      "you’ve gone and put a name on it that’s better than anything I could manage."
+     ],
+     "ms": 9040,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 6
+  },
+  {
+   "kind": "pass",
+   "from": 4368,
+   "to": 4556,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 4556,
+   "to": 4644,
+   "ms": 46110,
+   "id": "37c8dd1c",
+   "people": [
+    "jordan-williams",
+    "rosa-chen"
+   ],
+   "place": "Bay Street Station",
+   "topic": "rent",
+   "title": "Rosa and Jordan and two silences",
+   "setup": "Jordan had been asking everyone he trusted what would happen to his rent.",
+   "lead": 6017,
+   "lines": [
+    {
+     "at": 4606,
+     "agentId": "jordan-williams",
+     "pages": [
+      "At this point two “I don’t knows” from the two people I trust most on this",
+      "feels less like a gap and more like an answer, you know?"
+     ],
+     "ms": 9157,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 4622,
+     "agentId": "rosa-chen",
+     "pages": [
+      "Jordan, dear, I want to push back on one word — “answer.”",
+      "Two silences isn’t an answer, it’s just two silences.",
+      "But I did do my homework since Tuesday, and here’s what I can tell you honestly:",
+      "rent stabilization and right-to-counsel are state and local levers —",
+      "Trenton and this town council, not a House seat."
+     ],
+     "ms": 21461,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 4642,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Nah, see, that’s the thing — I respect the hell out of you for doing that homework",
+      "instead of just handing me vibes."
+     ],
+     "ms": 8275,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "jordan-williams",
+   "turnAt": 4683,
+   "before": 7
+  },
+  {
+   "kind": "pass",
+   "from": 4644,
+   "to": 4683,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 4683,
+   "to": 4684,
+   "ms": 9364,
+   "at": 4683,
+   "agentId": "jordan-williams",
+   "was": "mejia",
+   "now": "undecided",
+   "title": "Three people he trusted, and no answer",
+   "setup": "Even Rosa had come back with “I don’t know.”",
+   "after": "Jordan let go of Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "rosa-chen",
+     "talkId": "37c8dd1c",
+     "note": "She had looked, carefully, and she still could not tell him what would happen to his rent.",
+     "weight": 0.6
+    },
+    {
+     "kind": "talk",
+     "agentId": "priya-patel",
+     "talkId": "33b3545e",
+     "note": "He had asked her about the schools in Newark, where he grew up. She had no answer either.",
+     "weight": 0.25
+    },
+    {
+     "kind": "talk",
+     "agentId": "carmen-&-alejandro-vargas",
+     "talkId": "e30bf136",
+     "note": "Carmen was for Mejia, and even she said nobody at pickup ever talked about Newark.",
+     "weight": 0.15
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 4684,
+   "to": 4970,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 4970,
+   "to": 4978,
+   "ms": 6367,
+   "day": 10,
+   "title": "Sunday, April 5",
+   "line": "Miriam asked the rabbi if he was sleeping. He was not. He did not say so."
+  },
+  {
+   "kind": "pass",
+   "from": 4978,
+   "to": 5142,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 5142,
+   "to": 5151,
+   "ms": 5233,
+   "day": 11,
+   "title": "Monday, April 6",
+   "line": "Peggy had started to notice every crack in the sidewalk."
+  },
+  {
+   "kind": "pass",
+   "from": 5151,
+   "to": 5637,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 5637,
+   "to": 5646,
+   "ms": 5967,
+   "day": 12,
+   "title": "Tuesday, April 7",
+   "line": "There was a debate that night. Peggy would wait for the transcript."
+  },
+  {
+   "kind": "pass",
+   "from": 5646,
+   "to": 6029,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 6029,
+   "to": 6151,
+   "ms": 35296,
+   "id": "401fb57e",
+   "people": [
+    "jordan-williams",
+    "rosa-chen"
+   ],
+   "place": "Bay Street Station",
+   "topic": "a broken tooth",
+   "title": "What Rosa told Jordan about his tooth",
+   "setup": "Rosa had written Jordan a note about his show. It had made his week.",
+   "lead": 5683,
+   "lines": [
+    {
+     "at": 6104,
+     "agentId": "jordan-williams",
+     "pages": [
+      "I aged off my mom’s plan at twenty-six and now I’m just… uninsured,",
+      "painting with acrylic fumes and a chipped molar I can’t afford to fix."
+     ],
+     "ms": 9569,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 6115,
+     "agentId": "rosa-chen",
+     "pages": [
+      "What I’d tell you is: look into the ACA marketplace before you dismiss it —",
+      "with your income as an artist you may qualify for real subsidies right now, this week."
+     ],
+     "ms": 10981,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 6149,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Nah, that’s real.",
+      "That’s the kind of thing that actually helps, Rosa, that’s this week not some floor speech."
+     ],
+     "ms": 7863,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 8
+  },
+  {
+   "kind": "pass",
+   "from": 6151,
+   "to": 6231,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 6231,
+   "to": 6239,
+   "ms": 2800,
+   "day": 13,
+   "title": "Wednesday, April 8"
+  },
+  {
+   "kind": "pass",
+   "from": 6239,
+   "to": 6382,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 6382,
+   "to": 6463,
+   "ms": 31074,
+   "id": "1273b8f9",
+   "people": [
+    "priya-patel",
+    "jordan-williams"
+   ],
+   "place": "Boutique Row",
+   "topic": "a flyer in the window",
+   "title": "Where Priya had landed, for now",
+   "setup": "Priya was making room in the window for Jordan’s new flyer.",
+   "lead": 5083,
+   "lines": [
+    {
+     "at": 6438,
+     "agentId": "priya-patel",
+     "pages": [
+      "Honestly, I keep going back and forth, but where I’ve landed — for now — is Mejia.",
+      "The $25 minimum wage genuinely terrifies me for the shop, I’m not going to pretend otherwise,",
+      "but I can’t get past",
+      "… what “enforcement” even means for a family like my cousin’s."
+     ],
+     "ms": 17928,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 6461,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Nah, I hear that —",
+      "that’s not abstract, that’s a phone call somebody’s cousin actually gets."
+     ],
+     "ms": 6863,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "turned": "jordan-williams",
+   "turnAt": 6640,
+   "before": 10
+  },
+  {
+   "kind": "pass",
+   "from": 6463,
+   "to": 6521,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 6521,
+   "to": 6606,
+   "ms": 34010,
+   "id": "c374971d",
+   "people": [
+    "jordan-williams",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Anderson Park",
+   "topic": "the corners of the field",
+   "title": "The corners of the field",
+   "setup": "Jordan had asked Priya, Carmen and Rosa. That left the rabbi.",
+   "lead": 5217,
+   "lines": [
+    {
+     "at": 6571,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Rent’s eating this whole town alive.",
+      "Does your congregation talk about this at all?"
+     ],
+     "ms": 6334,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 6586,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "The Torah has actual statutes about this —",
+      "pe’ah, leaving the corners of your field for the poor, not because charity is nice",
+      "but because the harvest was never entirely yours to begin with."
+     ],
+     "ms": 13161,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 6604,
+     "agentId": "jordan-williams",
+     "pages": [
+      "That pe’ah thing though, that’s sticking with me —",
+      "somebody should cross-stitch that and hang it in Village Hall."
+     ],
+     "ms": 8098,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 6606,
+   "to": 6640,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 6640,
+   "to": 6641,
+   "ms": 12221,
+   "at": 6640,
+   "agentId": "jordan-williams",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "What was still real to Jordan",
+   "setup": "“I’m falling back on what’s actually real to me,” Jordan said.",
+   "after": "He went back to Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "priya-patel",
+     "talkId": "1273b8f9",
+     "note": "She had been weighing it the way he had: which promises could actually be kept?",
+     "weight": 0.35
+    },
+    {
+     "kind": "talk",
+     "agentId": "carmen-&-alejandro-vargas",
+     "talkId": "553e048d",
+     "note": "Peggy and Rosa had been asking the same thing, Carmen told him. It was not only him.",
+     "weight": 0.3
+    },
+    {
+     "kind": "talk",
+     "agentId": "rabbi-daniel-goldstein",
+     "talkId": "c374971d",
+     "note": "He was voting the other way, and he had no answer about the rent either.",
+     "weight": 0.25
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 6641,
+   "to": 6925,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 6925,
+   "to": 6934,
+   "ms": 5500,
+   "day": 14,
+   "title": "Thursday, April 9",
+   "line": "One week to the vote. Jordan still did not know if he would."
+  },
+  {
+   "kind": "pass",
+   "from": 6934,
+   "to": 7359,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7359,
+   "to": 7368,
+   "ms": 2800,
+   "day": 15,
+   "title": "Friday, April 10"
+  },
+  {
+   "kind": "pass",
+   "from": 7368,
+   "to": 7698,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 7698,
+   "to": 7782,
+   "ms": 50123,
+   "id": "f70acdd8",
+   "people": [
+    "margaret-\"peggy\"-o'brien",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Anderson Park",
+   "topic": "what keeps him awake",
+   "title": "What the rabbi lay awake with",
+   "setup": "It was Friday evening, and he had a service to lead. Peggy asked anyway.",
+   "lead": 5950,
+   "lines": [
+    {
+     "at": 7749,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "I sat through your remembrance service two years running and cried both times,",
+      "so I’ll ask you straight, dear — is it Mejia’s rhetoric on that front that worries you,",
+      "or something bigger than any one candidate can fix?"
+     ],
+     "ms": 15476,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 7762,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "Peggy, that’s exactly the right question —",
+      "you always did know how to get past the sermon to the sermon underneath it.",
+      "Mejia I can vote against. The bigger thing, Peggy, is what I lie awake with."
+     ],
+     "ms": 13514,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 7780,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "I can’t fix what you lie awake with, and I won’t try —",
+      "but I hope you know a woman who cried at your service both years",
+      "isn’t going to think less of you whichever lever you pull, or don’t pull, in April."
+     ],
+     "ms": 13983,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 10
+  },
+  {
+   "kind": "pass",
+   "from": 7782,
+   "to": 7850,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 7850,
+   "to": 7858,
+   "ms": 5767,
+   "day": 16,
+   "title": "Saturday, April 11",
+   "line": "Carmen’s aunt was in her ninth year of waiting for a green card."
+  },
+  {
+   "kind": "pass",
+   "from": 7858,
+   "to": 8576,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 8576,
+   "to": 8584,
+   "ms": 6433,
+   "day": 17,
+   "title": "Sunday, April 12",
+   "line": "Rosa kept her husband’s photograph above the piano. He got the news first."
+  },
+  {
+   "kind": "pass",
+   "from": 8584,
+   "to": 8757,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 8757,
+   "to": 8766,
+   "ms": 2800,
+   "day": 18,
+   "title": "Monday, April 13"
+  },
+  {
+   "kind": "pass",
+   "from": 8766,
+   "to": 9125,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 9125,
+   "to": 9217,
+   "ms": 27347,
+   "id": "03fb197e",
+   "people": [
+    "rosa-chen",
+    "jordan-williams"
+   ],
+   "place": "Bay Street Station",
+   "topic": "the blue painting",
+   "title": "Up in Rosa’s hallway",
+   "setup": "Rosa had bought Jordan’s blue painting. He had a train to catch.",
+   "lead": 5417,
+   "lines": [
+    {
+     "at": 9193,
+     "agentId": "rosa-chen",
+     "pages": [
+      "Now go catch your train before Fausto docks your pay,",
+      "and tell Marcus I still have his painting up in my hallway",
+      "where everyone sees it first thing."
+     ],
+     "ms": 10749,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 9215,
+     "agentId": "jordan-williams",
+     "pages": [
+      "Ha — Marcus? Nah, Rosa, that’s me up on your hallway wall,",
+      "unless you got a whole secret gallery of broke painters you’re supporting on the side."
+     ],
+     "ms": 9981,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 12
+  },
+  {
+   "kind": "pass",
+   "from": 9217,
+   "to": 9254,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 9254,
+   "to": 9263,
+   "ms": 5167,
+   "day": 19,
+   "title": "Tuesday, April 14",
+   "line": "Rosa’s note was on Jordan’s fridge, next to a dinosaur."
+  },
+  {
+   "kind": "pass",
+   "from": 9263,
+   "to": 9688,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9688,
+   "to": 9697,
+   "ms": 5633,
+   "day": 20,
+   "title": "Wednesday, April 15",
+   "line": "One day to the vote. Priya said she would decide in the booth."
+  },
+  {
+   "kind": "pass",
+   "from": 9697,
+   "to": 10427,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 10427,
+   "to": 10432,
+   "ms": 2900,
+   "day": 21,
+   "title": "Thursday, April 16",
+   "line": "Election day."
+  },
+  {
+   "kind": "pass",
+   "from": 10432,
+   "to": 10440,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 10440,
+   "to": 10441,
+   "ms": 8203,
+   "agentId": "rabbi-daniel-goldstein",
+   "title": "Rabbi Goldstein would not get to the polls that day.",
+   "reason": "Look — I never thought I’d change my registration. And yet.",
+   "eligible": true,
+   "absent": true
+  },
+  {
+   "kind": "vote",
+   "from": 10441,
+   "to": 10442,
+   "ms": 4583,
+   "agentId": "priya-patel",
+   "title": "Neither would Priya.",
+   "reason": "I will decide in the booth. I will not apologize for it.",
+   "eligible": true,
+   "absent": true
+  },
+  {
+   "kind": "pass",
+   "from": 10442,
+   "to": 10444,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10444,
+   "to": 10445,
+   "ms": 5869,
+   "agentId": "rosa-chen",
+   "title": "Rosa voted at seven in the morning.",
+   "reason": "I will vote in every election, including school board, as a civic sacrament.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10445,
+   "to": 10605,
+   "ms": 7000
+  },
+  {
+   "kind": "vote",
+   "from": 10605,
+   "to": 10606,
+   "ms": 6746,
+   "agentId": "margaret-\"peggy\"-o'brien",
+   "title": "Peggy walked to the polls, the way she always had.",
+   "reason": "I walked to the polling place in ’64 for Johnson. Same shoes, almost.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10606,
+   "to": 10608,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10608,
+   "to": 10609,
+   "ms": 4713,
+   "agentId": "jordan-williams",
+   "title": "Jordan voted, after all.",
+   "reason": "I might vote. I might not. I hate that about myself.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10609,
+   "to": 10673,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 10673,
+   "to": 10682,
+   "ms": 33511,
+   "title": "At nine o’clock, Montclair counted.",
+   "closing": [
+    {
+     "agentId": "jordan-williams",
+     "text": "There’s a little relief in it — like, okay, enough people looked at the healthcare thing and the Carmen’s-dishwasher thing.",
+     "pages": [
+      "There’s a little relief in it — like, okay,",
+      "enough people looked at the healthcare thing and the Carmen’s-dishwasher thing."
+     ],
+     "ms": 8976
+    },
+    {
+     "agentId": "priya-patel",
+     "text": "Honestly, my stomach did a little flip seeing that margin.",
+     "pages": [
+      "Honestly, my stomach did a little flip seeing that margin."
+     ],
+     "ms": 4562
+    },
+    {
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "text": "I’m going to watch her first few months very closely.",
+     "pages": [
+      "I’m going to watch her first few months very closely."
+     ],
+     "ms": 4268
+    },
+    {
+     "agentId": "rabbi-daniel-goldstein",
+     "text": "I feel what I’ve felt since I changed my registration: alone in a room I used to think of as mine.",
+     "pages": [
+      "I feel what I’ve felt since I changed my registration:",
+      "alone in a room I used to think of as mine."
+     ],
+     "ms": 7505
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 10682,
+   "to": 10688,
+   "ms": 2900,
+   "day": 22,
+   "title": "Friday, April 17",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 10688,
+   "to": 10868,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 11,
+    "undecided": 7
+   }
+  },
+  {
+   "at": 1157,
+   "day": 2,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 12,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 1636,
+   "day": 3,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 13,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 2583,
+   "day": 5,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 14,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 3062,
+   "day": 6,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 15,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 3783,
+   "day": 7,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 16,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 4685,
+   "day": 9,
+   "counts": {
+    "hathaway": 5,
+    "mejia": 16,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 5637,
+   "day": 11,
+   "counts": {
+    "hathaway": 4,
+    "mejia": 16,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 6186,
+   "day": 12,
+   "counts": {
+    "hathaway": 5,
+    "mejia": 16,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 6642,
+   "day": 13,
+   "counts": {
+    "hathaway": 5,
+    "mejia": 17
+   }
+  }
+ ],
+ "ms": 844986
+}

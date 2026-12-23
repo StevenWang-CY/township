@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "scenario": "millbrook-budget",
+ "feed": "one-day",
+ "town": "harlow-crossing",
+ "events": 283,
+ "premise": "The bridge is posted at eight tons and the fire engine weighs nineteen. This is one day of people in Harlow Crossing taking the long way round.",
+ "leads": [
+  "cass-malone",
+  "walt-hagen",
+  "dana-whitcomb"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "The long way round"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 6,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Harlow Crossing"
+  },
+  {
+   "kind": "pass",
+   "from": 6,
+   "to": 30,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 30,
+   "to": 35,
+   "ms": 9817,
+   "id": "67e9974b",
+   "people": [
+    "cass-malone",
+    "walt-hagen"
+   ],
+   "place": "Route 9",
+   "topic": "a pothole",
+   "title": "The big ones got names",
+   "setup": "Cass named the big potholes. This one was Gerald.",
+   "lead": 4417,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 35,
+   "to": 89,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 89,
+   "to": 94,
+   "ms": 9950,
+   "id": "aa6fdf1b",
+   "people": [
+    "walt-hagen",
+    "cass-malone"
+   ],
+   "place": "Harlow Congregational Church",
+   "topic": "debt, and hymns",
+   "title": "Flat and proud",
+   "setup": "Walt had sung flat again on Sunday. Cass let it go.",
+   "lead": 4550,
+   "lines": [],
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 94,
+   "to": 141,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 141,
+   "to": 146,
+   "ms": 11350,
+   "id": "20f8b9d6",
+   "people": [
+    "walt-hagen",
+    "dana-whitcomb"
+   ],
+   "place": "Community Fields",
+   "topic": "a furnace filter",
+   "title": "Three doors down",
+   "setup": "Walt said he had changed the furnace filter. Dana had heard that before.",
+   "lead": 5950,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 146,
+   "to": 193,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 193,
+   "to": 198,
+   "ms": 10817,
+   "id": "833c5208",
+   "people": [
+    "dana-whitcomb",
+    "cass-malone"
+   ],
+   "place": "Route 9",
+   "topic": "eight tons, and nineteen",
+   "title": "Dana and Cass both took the long way",
+   "setup": "Neither the fire engine nor the school bus could use the bridge.",
+   "lead": 5417,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 198,
+   "to": 283,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bonds": 1,
+    "roads": 2,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 23,
+   "day": 1,
+   "counts": {
+    "bonds": 3,
+    "undecided": 1
+   }
+  }
+ ],
+ "ms": 75334
+}

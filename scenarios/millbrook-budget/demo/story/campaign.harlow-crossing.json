@@ -1,0 +1,1022 @@
+{
+ "version": 1,
+ "scenario": "millbrook-budget",
+ "feed": "campaign",
+ "town": "harlow-crossing",
+ "events": 1770,
+ "premise": "The mill sold for twelve million dollars, and the town can spend it once. The bridge is posted at eight tons; the fire engine weighs nineteen. Walt wants lower taxes, Cass has forty children to get to school, and Rocco pays for the detour.",
+ "leads": [
+  "walt-hagen",
+  "cass-malone",
+  "rocco-disanto",
+  "dana-whitcomb"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-10-25",
+   "at": 0,
+   "title": "Debt smiles before it bites"
+  },
+  {
+   "day": 2,
+   "date": "2026-10-26",
+   "at": 152,
+   "title": "Six miles extra, each way"
+  },
+  {
+   "day": 3,
+   "date": "2026-10-27",
+   "at": 347,
+   "title": "Keep the porch"
+  },
+  {
+   "day": 4,
+   "date": "2026-10-28",
+   "at": 509,
+   "title": "Four minutes flat"
+  },
+  {
+   "day": 5,
+   "date": "2026-10-29",
+   "at": 784,
+   "title": "Roy’s own line"
+  },
+  {
+   "day": 6,
+   "date": "2026-10-30",
+   "at": 983,
+   "title": "Gerald"
+  },
+  {
+   "day": 7,
+   "date": "2026-10-31",
+   "at": 1144,
+   "title": "Not this go-round"
+  },
+  {
+   "day": 8,
+   "date": "2026-11-01",
+   "at": 1352,
+   "title": "Always pepperoni"
+  },
+  {
+   "day": 9,
+   "date": "2026-11-02",
+   "at": 1414,
+   "title": "A warning label"
+  },
+  {
+   "day": 10,
+   "date": "2026-11-03",
+   "at": 1575,
+   "title": "Walt knew it in his knees",
+   "mark": "election"
+  },
+  {
+   "day": 11,
+   "date": "2026-11-04",
+   "at": 1684,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 6,
+   "ms": 2967,
+   "day": 1,
+   "title": "Sunday, October 25",
+   "line": "Nine days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 6,
+   "to": 85,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 85,
+   "to": 133,
+   "ms": 32753,
+   "id": "a1f933a5",
+   "people": [
+    "cass-malone",
+    "walt-hagen"
+   ],
+   "place": "Harlow Congregational Church",
+   "topic": "debt, and a bus",
+   "title": "Walt’s brother had a farm",
+   "setup": "Walt sang flat and proud every Sunday. Cass sat beside him anyway.",
+   "lead": 5550,
+   "lines": [
+    {
+     "at": 120,
+     "agentId": "cass-malone",
+     "pages": [
+      "Morning, Walt — saved me the aisle seat again, I see."
+     ],
+     "ms": 3978,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 123,
+     "agentId": "walt-hagen",
+     "pages": [
+      "That’s the trouble with debt, it smiles at you the whole time",
+      "it’s deciding whether to bite,",
+      "same as it did to my brother Carl up on his farm."
+     ],
+     "ms": 10395,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 131,
+     "agentId": "cass-malone",
+     "pages": [
+      "But here’s my trouble: I can put a number on the bridge too —",
+      "twelve tons of bus, every school-day morning,",
+      "routed around a posting that wasn’t there in September."
+     ],
+     "ms": 11630,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 133,
+   "to": 152,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 152,
+   "to": 157,
+   "ms": 2800,
+   "day": 2,
+   "title": "Monday, October 26"
+  },
+  {
+   "kind": "pass",
+   "from": 157,
+   "to": 202,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 202,
+   "to": 221,
+   "at": 202,
+   "headline": "Engineering Report Doubles Main Street Bridge Repair Estimate to $6.8M",
+   "title": "An engineer had been out to look at the bridge.",
+   "ms": 13619,
+   "reaction": {
+    "agentId": "rocco-disanto",
+    "text": "That ain’t frosting money anymore. That’s the roof caving in while we’re still arguing about paint.",
+    "pages": [
+     "That ain’t frosting money anymore.",
+     "That’s the roof caving in while we’re still arguing about paint."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 221,
+   "to": 223,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 223,
+   "to": 254,
+   "ms": 36369,
+   "id": "e7f1a091",
+   "people": [
+    "dana-whitcomb",
+    "rocco-disanto"
+   ],
+   "place": "Rocco's Slice House",
+   "topic": "six miles extra",
+   "title": "Rocco’s flour takes the long way too",
+   "setup": "Rocco’s flour truck could not cross the bridge either.",
+   "lead": 4750,
+   "lines": [
+    {
+     "at": 232,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "Rocco, tell me the diesel surcharge didn’t go up again."
+     ],
+     "ms": 4095,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 248,
+     "agentId": "rocco-disanto",
+     "pages": [
+      "Went up again in October, kid, didn’t even blink —",
+      "Sal Jr. just tacks it on like it’s the weather.",
+      "Every Tuesday and Friday, six miles extra each way.",
+      "Gordon’s coming in tonight, gonna make his tax case over a pie."
+     ],
+     "ms": 15222,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 252,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "I’ll sit and let him make the case tonight",
+      "same as I let Walt tell me his furnace is fine —",
+      "but forever-money doesn’t rebuild a bridge that’s failing now."
+     ],
+     "ms": 11102,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 254,
+   "to": 347,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 347,
+   "to": 352,
+   "ms": 2800,
+   "day": 3,
+   "title": "Tuesday, October 27"
+  },
+  {
+   "kind": "pass",
+   "from": 352,
+   "to": 354,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 354,
+   "to": 388,
+   "ms": 36858,
+   "id": "f3d30fe8",
+   "people": [
+    "dana-whitcomb",
+    "walt-hagen"
+   ],
+   "place": "Harlow Elementary School",
+   "topic": "keeping the porch",
+   "title": "What Walt said to June on the porch",
+   "setup": "Walt wanted the debt paid, and his porch kept.",
+   "lead": 4217,
+   "lines": [
+    {
+     "at": 378,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "Walt. “Keep the porch” — I hear you,",
+      "but a porch you can’t get an ambulance across isn’t much of a porch.",
+      "Eight tons posted, Engine 2’s nineteen, that’s eleven minutes lost every cross-river call."
+     ],
+     "ms": 13572,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 382,
+     "agentId": "walt-hagen",
+     "pages": [
+      "I walked that span thirty-five years with a mailbag,",
+      "felt it give a little more every spring like an old knee complaining.",
+      "When that number doubled to $6.8 million I sat with June on the porch and said out loud,",
+      "a dead man doesn’t care what the levy rate was."
+     ],
+     "ms": 17869,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "turned": "walt-hagen",
+   "turnAt": 499,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 388,
+   "to": 499,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 499,
+   "to": 500,
+   "ms": 10793,
+   "at": 499,
+   "agentId": "walt-hagen",
+   "was": "bonds",
+   "now": "roads",
+   "title": "Walt thought about his own porch",
+   "setup": "Dana had said ambulance and porch in the same breath.",
+   "after": "Walt let go of the debt plan, and chose the bridge.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "dana-whitcomb",
+     "talkId": "f3d30fe8",
+     "note": "It was his own porch she meant, and whether help could reach it.",
+     "weight": 0.55
+    },
+    {
+     "kind": "talk",
+     "agentId": "cass-malone",
+     "talkId": "eb49617c",
+     "note": "She drove forty children the long way round. That was trouble he could see.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 500,
+   "to": 509,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 509,
+   "to": 514,
+   "ms": 2800,
+   "day": 4,
+   "title": "Wednesday, October 28"
+  },
+  {
+   "kind": "pass",
+   "from": 514,
+   "to": 562,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 562,
+   "to": 597,
+   "ms": 45843,
+   "id": "06439a6e",
+   "people": [
+    "dana-whitcomb",
+    "rocco-disanto"
+   ],
+   "place": "Rocco's Slice House",
+   "topic": "a kitchen fire",
+   "title": "Four minutes flat",
+   "setup": "Lunch at the Slice House.",
+   "lead": 3400,
+   "lines": [
+    {
+     "at": 590,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "Rocco. Got a minute — before you bring out the pie.",
+      "Kneeled on Route 9 pavement at 2 a.m. holding somebody’s hand",
+      "while we waited on a rig that had to run the long way."
+     ],
+     "ms": 11924,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 592,
+     "agentId": "rocco-disanto",
+     "pages": [
+      "I think about that Tuesday in ’17, four minutes flat,",
+      "your crew coming through my door before the flames got to the register —",
+      "and now I picture you doing that same run but Engine 2’s gotta go the six-mile loop",
+      "and somebody’s kid don’t get four minutes, they get fifteen."
+     ],
+     "ms": 18574,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 595,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "Fifteen minutes on a kitchen fire, Rocco — that’s not a save, that’s a report.",
+      "Now bring out that pie before I start quoting tonnage at the whole dining room."
+     ],
+     "ms": 10745,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 3
+  },
+  {
+   "kind": "pass",
+   "from": 597,
+   "to": 784,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 784,
+   "to": 788,
+   "ms": 2800,
+   "day": 5,
+   "title": "Thursday, October 29"
+  },
+  {
+   "kind": "pass",
+   "from": 788,
+   "to": 790,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 790,
+   "to": 831,
+   "ms": 36319,
+   "id": "a571b389",
+   "people": [
+    "cass-malone",
+    "rocco-disanto"
+   ],
+   "place": "Route 9",
+   "topic": "Roy’s check",
+   "title": "Roy used to say that",
+   "setup": "Cass had her late husband’s pension on her mind.",
+   "lead": 4350,
+   "lines": [
+    {
+     "at": 824,
+     "agentId": "cass-malone",
+     "pages": [
+      "Rocco, hon — you catch that comptroller talk about “overstated returns”?",
+      "Roy’s survivor check comes the third of every month, $611, regular as my pre-trip checklist,",
+      "and that word “overstated” is the only thing that’s rattled me since he passed."
+     ],
+     "ms": 16454,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 827,
+     "agentId": "rocco-disanto",
+     "pages": [
+      "Patch the roof before you paint the door, kid —",
+      "fix what’s provably broken before you chase what might be."
+     ],
+     "ms": 7687,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 829,
+     "agentId": "cass-malone",
+     "pages": [
+      "Hon, that’s Roy’s own line, near word for word,",
+      "he used to say it about the boiler room."
+     ],
+     "ms": 6628,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 3
+  },
+  {
+   "kind": "pass",
+   "from": 831,
+   "to": 841,
+   "ms": 7000
+  },
+  {
+   "kind": "news",
+   "from": 841,
+   "to": 888,
+   "at": 841,
+   "headline": "Anonymous Donor Pledges $2M Match for the Riverwalk Greenway",
+   "title": "The letter promised two million dollars. It did not say from whom.",
+   "ms": 15179,
+   "reaction": {
+    "agentId": "walt-hagen",
+    "text": "I never once trusted an envelope with no return address.",
+    "pages": [
+     "I never once trusted an envelope with no return address."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 888,
+   "to": 983,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 983,
+   "to": 988,
+   "ms": 6033,
+   "day": 6,
+   "title": "Friday, October 30",
+   "line": "Cass gave the big potholes names. The one past the plaza was Gerald."
+  },
+  {
+   "kind": "pass",
+   "from": 988,
+   "to": 1144,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 1144,
+   "to": 1148,
+   "ms": 4033,
+   "day": 7,
+   "title": "Saturday, October 31",
+   "line": "The harvest fair came to the Crossing."
+  },
+  {
+   "kind": "pass",
+   "from": 1148,
+   "to": 1150,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1150,
+   "to": 1185,
+   "ms": 27556,
+   "id": "c637ee77",
+   "people": [
+    "adele-pruitt",
+    "cass-malone"
+   ],
+   "place": "Route 9",
+   "topic": "the bench by the dye house door",
+   "title": "What it cost Adele to say",
+   "setup": "The day of the fair, Adele came across the river.",
+   "lead": 4417,
+   "lines": [
+    {
+     "at": 1176,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Roy and Walter would understand a body choosing the bridge over the ruins, I think,",
+      "even if it costs me something to say it out loud."
+     ],
+     "ms": 9274,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1178,
+     "agentId": "cass-malone",
+     "pages": [
+      "Oh, hon. I know what that cost you to say.",
+      "We’ll get our bench someday, Adele. Just maybe not this go-round."
+     ],
+     "ms": 7805,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 1181,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "The mill will keep. It’s held forty winters, it can hold a few more."
+     ],
+     "ms": 4860,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 1185,
+   "to": 1352,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1352,
+   "to": 1357,
+   "ms": 2800,
+   "day": 8,
+   "title": "Sunday, November 1"
+  },
+  {
+   "kind": "pass",
+   "from": 1357,
+   "to": 1359,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1359,
+   "to": 1396,
+   "ms": 31397,
+   "id": "095e80e1",
+   "people": [
+    "cass-malone",
+    "rocco-disanto"
+   ],
+   "place": "Rocco's Slice House",
+   "topic": "pizza, and the vote",
+   "title": "Always pepperoni",
+   "setup": "Sunday at the Slice House. Cass wanted to sit down.",
+   "lead": 4550,
+   "lines": [
+    {
+     "at": 1388,
+     "agentId": "cass-malone",
+     "pages": [
+      "Rocco, hon, gimme a slice and let me get off my feet a minute."
+     ],
+     "ms": 4507,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1391,
+     "agentId": "rocco-disanto",
+     "pages": [
+      "Sit down, kid, take a load off — pepperoni or the mushroom one AJ won’t touch?"
+     ],
+     "ms": 5448,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 1394,
+     "agentId": "cass-malone",
+     "pages": [
+      "Pepperoni, hon, always pepperoni — AJ don’t know what he’s missing.",
+      "Adele’s setting aside her own heart for that greenway bench,",
+      "Walt’s setting aside his debt plan,",
+      "that’s a lot of different folks landing in the same lane."
+     ],
+     "ms": 15692,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 5
+  },
+  {
+   "kind": "pass",
+   "from": 1396,
+   "to": 1414,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1414,
+   "to": 1419,
+   "ms": 3833,
+   "day": 9,
+   "title": "Monday, November 2",
+   "line": "One day to the vote, and it rained."
+  },
+  {
+   "kind": "pass",
+   "from": 1419,
+   "to": 1472,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1472,
+   "to": 1509,
+   "ms": 28617,
+   "id": "edb78818",
+   "people": [
+    "dana-whitcomb",
+    "walt-hagen"
+   ],
+   "place": "Harlow Plaza",
+   "topic": "two rescues in three years",
+   "title": "The bank by the ruins",
+   "setup": "Dana looked in on Walt every fall.",
+   "lead": 3417,
+   "lines": [
+    {
+     "at": 1500,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "Hey, you remember that bank down by the old ruins?",
+      "I’ve pulled two kids out of the river off that exact spot in three years."
+     ],
+     "ms": 8745,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1505,
+     "agentId": "walt-hagen",
+     "pages": [
+      "Two kids pulled out, Dana — Lord, that’s not a hazard, that’s a warning label.",
+      "I’ll grant you it wants fixing."
+     ],
+     "ms": 7922,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1507,
+     "agentId": "dana-whitcomb",
+     "pages": [
+      "I’ll swing by in a couple weeks for the filter and detectors —",
+      "and yeah, I know, you already did it."
+     ],
+     "ms": 7333,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 7
+  },
+  {
+   "kind": "pass",
+   "from": 1509,
+   "to": 1575,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1575,
+   "to": 1579,
+   "ms": 2900,
+   "day": 10,
+   "title": "Tuesday, November 3",
+   "line": "The day of the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 1579,
+   "to": 1581,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 1581,
+   "to": 1582,
+   "ms": 6293,
+   "agentId": "walt-hagen",
+   "title": "Walt voted at seven in the morning.",
+   "reason": "I ate lunch on that riverbank for thirty years. Prettiest spot on the whole route. There, I said it.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 1582,
+   "to": 1605,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 1605,
+   "to": 1637,
+   "ms": 27371,
+   "id": "130b674d",
+   "people": [
+    "cass-malone",
+    "walt-hagen"
+   ],
+   "place": "Harlow Plaza",
+   "topic": "a tired bridge",
+   "title": "Walt knew it in his knees",
+   "setup": "Cass had not voted yet. She found Walt at the plaza.",
+   "lead": 4617,
+   "lines": [
+    {
+     "at": 1627,
+     "agentId": "cass-malone",
+     "pages": [
+      "I keep thinking about your thirty-five years of mail on these roads —",
+      "you knew that bridge was failing long before the state ever posted it, didn’t you."
+     ],
+     "ms": 10393,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1631,
+     "agentId": "walt-hagen",
+     "pages": [
+      "Knew it in my knees before the state ever knew it on paper, Cass.",
+      "You feel a structure get tired under you",
+      "same as you feel a man get tired at the counter."
+     ],
+     "ms": 11161,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 8
+  },
+  {
+   "kind": "pass",
+   "from": 1637,
+   "to": 1642,
+   "ms": 6000
+  },
+  {
+   "kind": "vote",
+   "from": 1642,
+   "to": 1643,
+   "ms": 7368,
+   "agentId": "cass-malone",
+   "title": "Cass voted at half past twelve.",
+   "reason": "A bench where the dye house door was. I’d sit there. I’d bring Adele. We wouldn’t say much.",
+   "eligible": true
+  },
+  {
+   "kind": "vote",
+   "from": 1643,
+   "to": 1644,
+   "ms": 5601,
+   "agentId": "rocco-disanto",
+   "title": "Rocco was right behind her.",
+   "reason": "Dana’s crew took four minutes on my grease fire in ’17. Four. You protect people like that.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 1644,
+   "to": 1660,
+   "ms": 7000
+  },
+  {
+   "kind": "vote",
+   "from": 1660,
+   "to": 1661,
+   "ms": 5483,
+   "agentId": "dana-whitcomb",
+   "title": "Dana voted at six.",
+   "reason": "Eleven extra minutes to a Village call. A room fire doubles every sixty seconds. That’s the whole argument.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 1661,
+   "to": 1678,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 1678,
+   "to": 1684,
+   "ms": 40045,
+   "title": "At half past eight the town had its answer.",
+   "closing": [
+    {
+     "agentId": "rocco-disanto",
+     "text": "I’m gonna call Gina before I even get the oven back up to temp — she kept every one of those repair receipts in the drawer.",
+     "pages": [
+      "I’m gonna call Gina before I even get the oven back up to temp —",
+      "she kept every one of those repair receipts in the drawer."
+     ],
+     "ms": 8977
+    },
+    {
+     "agentId": "walt-hagen",
+     "text": "Bridge, culverts, Route 9 — the mail gets through.",
+     "pages": [
+      "Bridge, culverts, Route 9 — the mail gets through."
+     ],
+     "ms": 4091
+    },
+    {
+     "agentId": "dana-whitcomb",
+     "text": "That’s eleven minutes back on every cross-river call, copy that, and eleven minutes is a kitchen fire that doesn’t become a house fire.",
+     "pages": [
+      "That’s eleven minutes back on every cross-river call, copy that,",
+      "and eleven minutes is a kitchen fire that doesn’t become a house fire."
+     ],
+     "ms": 9683
+    },
+    {
+     "agentId": "cass-malone",
+     "text": "Still a little ache for Adele and that bench that won’t get built, and I’ll say that to her straight when I see her Saturday.",
+     "pages": [
+      "Still a little ache for Adele and that bench that won’t get built,",
+      "and I’ll say that to her straight when I see her Saturday."
+     ],
+     "ms": 9094
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 1684,
+   "to": 1688,
+   "ms": 2900,
+   "day": 11,
+   "title": "Wednesday, November 4",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 1688,
+   "to": 1770,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bonds": 4,
+    "greenway": 4,
+    "roads": 9,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 134,
+   "day": 1,
+   "counts": {
+    "bonds": 4,
+    "greenway": 4,
+    "roads": 10,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 501,
+   "day": 3,
+   "counts": {
+    "bonds": 3,
+    "greenway": 4,
+    "roads": 11,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 680,
+   "day": 4,
+   "counts": {
+    "bonds": 4,
+    "greenway": 4,
+    "roads": 13,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 978,
+   "day": 5,
+   "counts": {
+    "bonds": 3,
+    "greenway": 4,
+    "roads": 13,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 1136,
+   "day": 6,
+   "counts": {
+    "bonds": 3,
+    "greenway": 4,
+    "roads": 12,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 1570,
+   "day": 9,
+   "counts": {
+    "bonds": 5,
+    "greenway": 4,
+    "roads": 12,
+    "undecided": 1
+   }
+  }
+ ],
+ "ms": 549730
+}

@@ -1,0 +1,1697 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "campaign",
+ "town": "dover",
+ "events": 10868,
+ "premise": "Carlos lies awake over his insurance bill, Tom’s old plant is chain link and weeds, and Miguel and Sofia follow every word of an election they cannot vote in. Dover has three weeks to decide.",
+ "leads": [
+  "tom-kowalski",
+  "sofia-ramirez",
+  "miguel-hernandez",
+  "carlos-restrepo",
+  "esperanza-guzman",
+  "maria-santos"
+ ],
+ "cannotVote": [
+  "sofia-ramirez",
+  "miguel-hernandez"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-03-27",
+   "at": 0,
+   "title": "Somebody else holds the remote"
+  },
+  {
+   "day": 2,
+   "date": "2026-03-28",
+   "at": 614,
+   "title": "Ernesto’s boy"
+  },
+  {
+   "day": 3,
+   "date": "2026-03-29",
+   "at": 1455,
+   "title": "Not yet, actually"
+  },
+  {
+   "day": 4,
+   "date": "2026-03-30",
+   "at": 1646,
+   "title": "The same cliff"
+  },
+  {
+   "day": 5,
+   "date": "2026-03-31",
+   "at": 2133,
+   "title": "A giant on the fridge"
+  },
+  {
+   "day": 6,
+   "date": "2026-04-01",
+   "at": 2590,
+   "title": "When they say Dover"
+  },
+  {
+   "day": 7,
+   "date": "2026-04-02",
+   "at": 3357,
+   "title": "The discount"
+  },
+  {
+   "day": 8,
+   "date": "2026-04-03",
+   "at": 3804,
+   "title": "La maestra"
+  },
+  {
+   "day": 9,
+   "date": "2026-04-04",
+   "at": 4251,
+   "title": "The light on Prospect Street"
+  },
+  {
+   "day": 10,
+   "date": "2026-04-05",
+   "at": 4970,
+   "title": "What Tom missed"
+  },
+  {
+   "day": 11,
+   "date": "2026-04-06",
+   "at": 5142,
+   "title": "Sofia’s own deadline",
+   "mark": "early-vote"
+  },
+  {
+   "day": 12,
+   "date": "2026-04-07",
+   "at": 5637,
+   "title": "Esperanza’s promise",
+   "mark": "debate"
+  },
+  {
+   "day": 13,
+   "date": "2026-04-08",
+   "at": 6231,
+   "title": "Money from the Bronx"
+  },
+  {
+   "day": 14,
+   "date": "2026-04-09",
+   "at": 6925,
+   "title": "One week"
+  },
+  {
+   "day": 15,
+   "date": "2026-04-10",
+   "at": 7359,
+   "title": "What they dream in"
+  },
+  {
+   "day": 16,
+   "date": "2026-04-11",
+   "at": 7850,
+   "title": "Same word, two worlds"
+  },
+  {
+   "day": 17,
+   "date": "2026-04-12",
+   "at": 8576,
+   "title": "What only Elena knew"
+  },
+  {
+   "day": 18,
+   "date": "2026-04-13",
+   "at": 8757,
+   "title": "In his back pocket"
+  },
+  {
+   "day": 19,
+   "date": "2026-04-14",
+   "at": 9254,
+   "title": "Same Dover, different last names"
+  },
+  {
+   "day": 20,
+   "date": "2026-04-15",
+   "at": 9688,
+   "title": "There, I said it"
+  },
+  {
+   "day": 21,
+   "date": "2026-04-16",
+   "at": 10427,
+   "title": "I can’t vote, but you can",
+   "mark": "election"
+  },
+  {
+   "day": 22,
+   "date": "2026-04-17",
+   "at": 10682,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 3100,
+   "day": 1,
+   "title": "Friday, March 27",
+   "line": "Twenty days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 310,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 310,
+   "to": 426,
+   "ms": 24348,
+   "id": "ba226594",
+   "people": [
+    "miguel-hernandez",
+    "sofia-ramirez"
+   ],
+   "place": "La Finca Restaurant",
+   "topic": "having no vote",
+   "title": "Miguel and Sofia, with no vote between them",
+   "setup": "Miguel was eating alone. So was Sofia.",
+   "lead": 3683,
+   "lines": [
+    {
+     "at": 404,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Me, I know everything, I follow, pero — nothing. I can’t vote.",
+      "Is strange, no? Like I’m watching my kids’ life happen and I don’t got a hand in it."
+     ],
+     "ms": 10098,
+     "tone": "neutral",
+     "trimmed": true,
+     "gesture": "laugh"
+    },
+    {
+     "at": 410,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "It’s like watching a movie about your own life where somebody else holds the remote."
+     ],
+     "ms": 5801,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 424,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Sí, sí, exacto — el remote, that’s it exactly."
+     ],
+     "ms": 3566,
+     "tone": "neutral",
+     "trimmed": true,
+     "gesture": "shake_head"
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 426,
+   "to": 461,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 461,
+   "to": 573,
+   "ms": 27249,
+   "id": "06f10c7b",
+   "people": [
+    "carlos-restrepo",
+    "esperanza-guzman"
+   ],
+   "place": "Dover Station",
+   "topic": "what insurance costs",
+   "title": "The number that kept Carlos awake",
+   "setup": "At the station, Carlos told Esperanza a number.",
+   "lead": 4283,
+   "lines": [
+    {
+     "at": 542,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "Yo pago $1,400 al mes for insurance for me and Elena,",
+      "and if that subsidy from Obamacare disappears,",
+      "it goes to $2,800."
+     ],
+     "ms": 9043,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 553,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "$2,800 a month — that is more than what I live on in a whole month",
+      "from Social Security and the pension together."
+     ],
+     "ms": 8098,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 571,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "Ay, Doña Esperanza, usted siempre me pone los pies en la tierra."
+     ],
+     "ms": 4625,
+     "tone": "neutral",
+     "trimmed": true,
+     "gloss": [
+      "Ay, Doña Esperanza, you always bring me back down to earth."
+     ]
+    }
+   ],
+   "turned": "carlos-restrepo",
+   "turnAt": 592,
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 573,
+   "to": 592,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 592,
+   "to": 593,
+   "ms": 10476,
+   "at": 592,
+   "agentId": "carlos-restrepo",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Twenty-eight hundred dollars a month",
+   "setup": "The number “scared me all over again,” Carlos said.",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "esperanza-guzman",
+     "talkId": "06f10c7b",
+     "note": "$2,800 was more than she had to live on in a month. It was what he would have to pay.",
+     "weight": 0.6
+    },
+    {
+     "kind": "talk",
+     "agentId": "keisha-brooks",
+     "talkId": "ab94cbee",
+     "note": "She was a home health aide, and she was watching the same number. It was not only him.",
+     "weight": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 593,
+   "to": 597,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 597,
+   "to": 598,
+   "ms": 12221,
+   "at": 597,
+   "agentId": "tom-kowalski",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "“Thirty-one years of my life behind that fence”",
+   "setup": "Tom had driven past the old plant: “chain link and weeds now.”",
+   "after": "He leaned toward Hathaway.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "ana-gómez",
+     "talkId": "26623330",
+     "note": "She kept talking about steady work close to home, and he was looking at an empty lot.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 598,
+   "to": 614,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 614,
+   "to": 623,
+   "ms": 2900,
+   "day": 2,
+   "title": "Saturday, March 28",
+   "line": "It was market day."
+  },
+  {
+   "kind": "pass",
+   "from": 623,
+   "to": 771,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 771,
+   "to": 834,
+   "at": 771,
+   "headline": "ACA Subsidies at Risk in One Big Beautiful Bill",
+   "title": "The news reached Tom at La Finca, over his plantains.",
+   "ms": 12386,
+   "reaction": {
+    "agentId": "tom-kowalski",
+    "text": "This ain’t some abstract Washington thing, this is my kitchen table.",
+    "pages": [
+     "This ain’t some abstract Washington thing, this is my kitchen table."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 834,
+   "to": 839,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 839,
+   "to": 942,
+   "ms": 25159,
+   "id": "4428d50f",
+   "people": [
+    "miguel-hernandez",
+    "sofia-ramirez"
+   ],
+   "place": "La Finca Restaurant",
+   "topic": "Ernesto’s boy",
+   "title": "Miguel asked about Ernesto’s boy",
+   "setup": "The same table, a day later.",
+   "lead": 3400,
+   "lines": [
+    {
+     "at": 898,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Sofia, ¿supiste lo de Ernesto?",
+      "Un año ya y su hijo todavía no habla bien en la escuela."
+     ],
+     "ms": 6569,
+     "tone": "negative",
+     "trimmed": true,
+     "gloss": [
+      "Sofia, did you hear about Ernesto?",
+      "A year now, and his son still isn’t really talking at school."
+     ]
+    },
+    {
+     "at": 927,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "Ernesto’s kid — a year of silence in that classroom,",
+      "and nobody in Trenton or Washington has to sit with that,",
+      "but we do, every day, at this table."
+     ],
+     "ms": 10690,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "after": "ICE had taken his father outside the Quick Chek.",
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 942,
+   "to": 1455,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1455,
+   "to": 1463,
+   "ms": 2800,
+   "day": 3,
+   "title": "Sunday, March 29"
+  },
+  {
+   "kind": "pass",
+   "from": 1463,
+   "to": 1475,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1475,
+   "to": 1586,
+   "ms": 33282,
+   "id": "1f18d1eb",
+   "people": [
+    "sofia-ramirez",
+    "tom-kowalski"
+   ],
+   "place": "Public Library",
+   "topic": "the gap before Medicare",
+   "title": "Sofia had Tom wrong",
+   "setup": "Tom was reading at the library. Sofia had a question.",
+   "lead": 4683,
+   "lines": [
+    {
+     "at": 1549,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "Mr. Kowalski, hey — sorry,",
+      "but you’re on Medicare now, right, from Picatinny?"
+     ],
+     "ms": 6590,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1561,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Not yet, actually — two more years till Medicare kicks in.",
+      "Right now I’m on COBRA and it runs out before that."
+     ],
+     "ms": 8532,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 1584,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "Wait, that actually makes it worse in a way —",
+      "you paid into this system your whole life at Picatinny",
+      "and you’re still gonna get squeezed in that gap before Medicare kicks in?"
+     ],
+     "ms": 12277,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "tom-kowalski",
+   "turnAt": 1623,
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 1586,
+   "to": 1623,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1623,
+   "to": 1624,
+   "ms": 14445,
+   "at": 1623,
+   "agentId": "tom-kowalski",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "“That’s my mailbox next year”",
+   "setup": "“I’m still staring down a COBRA cliff with no bridge to Medicare,” Tom said.",
+   "after": "Tom let go of Hathaway.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "sofia-ramirez",
+     "talkId": "1f18d1eb",
+     "note": "He had paid in for thirty-one years, she pointed out, and he was still being squeezed.",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1624,
+   "to": 1646,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1646,
+   "to": 1655,
+   "ms": 2800,
+   "day": 4,
+   "title": "Monday, March 30"
+  },
+  {
+   "kind": "pass",
+   "from": 1655,
+   "to": 1988,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1988,
+   "to": 2084,
+   "ms": 47000,
+   "id": "07522d7d",
+   "people": [
+    "maria-santos",
+    "tom-kowalski"
+   ],
+   "place": "Dover Station",
+   "topic": "losing their insurance",
+   "title": "Tom did not walk away this time",
+   "setup": "Last time, at the laundromat, Tom had changed the subject on Maria.",
+   "lead": 5617,
+   "lines": [
+    {
+     "at": 2053,
+     "agentId": "maria-santos",
+     "pages": [
+      "Tom! Hey — okay, don’t walk away this time, I promise I’m not gonna yell.",
+      "I pay $180 a month for me and the kids because of that ACA subsidy.",
+      "Julian needs his inhaler every month, Tom — that’s not politics to me, that’s Tuesday."
+     ],
+     "ms": 15454,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 2065,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "I got two years to go and I’m burning through COBRA money right now just to keep coverage.",
+      "So don’t count me out of this one, Maria, I’m right there with you on the cliff,",
+      "just a different edge of it."
+     ],
+     "ms": 13807,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 2082,
+     "agentId": "maria-santos",
+     "pages": [
+      "You’re bleeding out savings to keep coverage, I’m doing math at the pharmacy counter —",
+      "we’re on the same cliff, like you said, just different spots on the ledge."
+     ],
+     "ms": 10922,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "tom-kowalski",
+   "turnAt": 2109,
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 2084,
+   "to": 2109,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 2109,
+   "to": 2110,
+   "ms": 8500,
+   "at": 2109,
+   "agentId": "tom-kowalski",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Not sold, and leaning anyway",
+   "setup": "“Still can’t say I’m sold,” Tom said.",
+   "after": "But he leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "maria-santos",
+     "talkId": "07522d7d",
+     "note": "Her subsidy could go the way his insurance was going.",
+     "weight": 0.5
+    },
+    {
+     "kind": "talk",
+     "agentId": "ana-gómez",
+     "talkId": "a7a61d58",
+     "note": "She said it was steady work and the rest was noise. His insurance was not noise to him.",
+     "weight": 0.25
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 2110,
+   "to": 2133,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 2133,
+   "to": 2142,
+   "ms": 5567,
+   "day": 5,
+   "title": "Tuesday, March 31",
+   "line": "There was a drawing on Miguel’s fridge. In it he was a giant."
+  },
+  {
+   "kind": "pass",
+   "from": 2142,
+   "to": 2590,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 2590,
+   "to": 2599,
+   "ms": 2800,
+   "day": 6,
+   "title": "Wednesday, April 1"
+  },
+  {
+   "kind": "pass",
+   "from": 2599,
+   "to": 2740,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 2740,
+   "to": 2806,
+   "at": 2740,
+   "headline": "ICE Enforcement Increases in Morris County",
+   "title": "This time the news was close to home.",
+   "ms": 9905,
+   "reaction": {
+    "agentId": "miguel-hernandez",
+    "text": "Cuando dicen “Dover” mi corazón se para.",
+    "pages": [
+     "Cuando dicen “Dover” mi corazón se para."
+    ],
+    "gloss": [
+     "When they say “Dover,” my heart stops."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 2806,
+   "to": 2914,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 2914,
+   "to": 3015,
+   "ms": 22979,
+   "id": "60e01e90",
+   "people": [
+    "esperanza-guzman",
+    "tom-kowalski"
+   ],
+   "place": "Town Park",
+   "topic": "fear in the streets",
+   "title": "Pasteles in December",
+   "setup": "Tom had fixed Esperanza’s faucet once. Now she had a question for him.",
+   "lead": 5817,
+   "lines": [
+    {
+     "at": 2991,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "Tell me — do you feel it too, this fear in the streets now?"
+     ],
+     "ms": 4331,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 3002,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "I don’t know your papers, don’t want to, none of my business —",
+      "but I know you brought me pasteles in December",
+      "and that’s the kind of neighbor this town’s built on."
+     ],
+     "ms": 11631,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 3015,
+   "to": 3357,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 3357,
+   "to": 3366,
+   "ms": 5633,
+   "day": 7,
+   "title": "Thursday, April 2",
+   "line": "Esperanza knew about her discount. Carlos thought she did not."
+  },
+  {
+   "kind": "pass",
+   "from": 3366,
+   "to": 3804,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 3804,
+   "to": 3813,
+   "ms": 2800,
+   "day": 8,
+   "title": "Friday, April 3"
+  },
+  {
+   "kind": "pass",
+   "from": 3813,
+   "to": 3818,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 3818,
+   "to": 3948,
+   "ms": 33554,
+   "id": "031ac9ce",
+   "people": [
+    "miguel-hernandez",
+    "sofia-ramirez"
+   ],
+   "place": "Factory",
+   "topic": "Saturdays at the library",
+   "title": "Who helps with the fractions",
+   "setup": "Alejandro liked the library. He had told his father some of it.",
+   "lead": 5350,
+   "lines": [
+    {
+     "at": 3912,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "The library, sí, that matters.",
+      "My Alejandro, he goes there Saturdays, and Isabella too,",
+      "they read the little books for free."
+     ],
+     "ms": 9337,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 3922,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "Don Miguel, I see Alejandro and Isabella almost every Saturday —",
+      "I’m literally the one running homework help in that back room."
+     ],
+     "ms": 8922,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 3946,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "I didn’t know it was you every Saturday,",
+      "Alejandro never told me that part, just that “la maestra” helps with the fractions."
+     ],
+     "ms": 8745,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 5
+  },
+  {
+   "kind": "pass",
+   "from": 3948,
+   "to": 4251,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 4251,
+   "to": 4259,
+   "ms": 5767,
+   "day": 9,
+   "title": "Saturday, April 4",
+   "line": "The light on Miguel’s corner was still out. He had called twice."
+  },
+  {
+   "kind": "pass",
+   "from": 4259,
+   "to": 4970,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 4970,
+   "to": 4978,
+   "ms": 4700,
+   "day": 10,
+   "title": "Sunday, April 5",
+   "line": "It was Easter. Tom missed making his wife laugh."
+  },
+  {
+   "kind": "pass",
+   "from": 4978,
+   "to": 5142,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 5142,
+   "to": 5151,
+   "ms": 2800,
+   "day": 11,
+   "title": "Monday, April 6"
+  },
+  {
+   "kind": "pass",
+   "from": 5151,
+   "to": 5280,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 5280,
+   "to": 5346,
+   "at": 5280,
+   "headline": "Early Voting Opens Across Morris County",
+   "title": "The polls opened at the library. Sofia worked there.",
+   "ms": 11563,
+   "reaction": {
+    "agentId": "sofia-ramirez",
+    "text": "Early voting opening feels like a countdown timer I can hear but can’t touch.",
+    "pages": [
+     "Early voting opening feels like a countdown timer I can hear but can’t touch."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 5346,
+   "to": 5351,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 5351,
+   "to": 5455,
+   "ms": 40568,
+   "id": "9f89e1d8",
+   "people": [
+    "maria-santos",
+    "sofia-ramirez"
+   ],
+   "place": "Bodega Row",
+   "topic": "a raise, and the word “DACA”",
+   "title": "Maria wanted to pick up the phone",
+   "setup": "Maria was hoping for the $25 minimum wage.",
+   "lead": 3950,
+   "lines": [
+    {
+     "at": 5421,
+     "agentId": "maria-santos",
+     "pages": [
+      "Sofia! Nena, perfect timing —",
+      "I make $19.50 after seven years wiping down beds and lifting viejitos twice my size."
+     ],
+     "ms": 8157,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 5434,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "So yeah, $25 sounds like a dream, but here’s my problem:",
+      "it’s easy for Mejia to say “$25 minimum wage” on a flyer.",
+      "It’s a whole different thing to say “DACA” or “dreamers” out loud.",
+      "If she can’t name me, I don’t fully trust she’s naming your raise either."
+     ],
+     "ms": 17633,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 5453,
+     "agentId": "maria-santos",
+     "pages": [
+      "Sofia, mira, you’re right and it’s driving me crazy —",
+      "you’re making me want to call her office and ask straight up, not just wait and hope."
+     ],
+     "ms": 9628,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "sofia-ramirez",
+   "turnAt": 5611,
+   "before": 8
+  },
+  {
+   "kind": "pass",
+   "from": 5455,
+   "to": 5611,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 5611,
+   "to": 5612,
+   "ms": 11588,
+   "at": 5611,
+   "agentId": "sofia-ramirez",
+   "was": "mejia",
+   "now": "undecided",
+   "title": "Sofia kept the promise she had made herself",
+   "setup": "Sofia had told herself: until early voting, and no longer.",
+   "after": "“I said the line was clear.” She went back to undecided.",
+   "because": [
+    {
+     "kind": "news",
+     "note": "She had been listening for one word. Early voting had opened, and she was still listening.",
+     "weight": 0.4
+    },
+    {
+     "kind": "talk",
+     "agentId": "maria-santos",
+     "talkId": "9f89e1d8",
+     "note": "Even Maria, who badly wanted that raise, had told her she was right.",
+     "weight": 0.2
+    },
+    {
+     "kind": "talk",
+     "agentId": "esperanza-guzman",
+     "talkId": "eb682bb1",
+     "note": "Her $340 in pills was a thing people said out loud. What Sofia was afraid of was not.",
+     "weight": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 5612,
+   "to": 5637,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 5637,
+   "to": 5646,
+   "ms": 6567,
+   "day": 12,
+   "title": "Tuesday, April 7",
+   "line": "Miguel’s wife cleaned around a television in Randolph. The debate was on it."
+  },
+  {
+   "kind": "pass",
+   "from": 5646,
+   "to": 6066,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 6066,
+   "to": 6156,
+   "ms": 40702,
+   "id": "8c35bedd",
+   "people": [
+    "esperanza-guzman",
+    "miguel-hernandez"
+   ],
+   "place": "Town Park",
+   "topic": "a vote he could not cast",
+   "title": "Esperanza would carry his vote in hers",
+   "setup": "Esperanza made room for Miguel on her bench.",
+   "lead": 4083,
+   "lines": [
+    {
+     "at": 6106,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "I saw you look over your shoulder twice just walking to that truck the other day,",
+      "and it broke my heart."
+     ],
+     "ms": 7569,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 6116,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Por eso volteo — uno aprende a voltear, después de tanto tiempo, y ya ni se da cuenta.",
+      "Pienso en Ernesto, en su hijo que ya no habla en la escuela, y pienso en mis dos,",
+      "y por eso yo ya sé por quién voy a votar… si pudiera."
+     ],
+     "ms": 15102,
+     "tone": "negative",
+     "trimmed": true,
+     "gloss": [
+      "That’s why I look back. You learn to, after so long, and you stop noticing.",
+      "I think of Ernesto, of his boy who doesn’t talk at school anymore, and I think of my two,",
+      "and that’s why I already know who I’m going to vote for… if I could."
+     ]
+    },
+    {
+     "at": 6154,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "Ay, bendito, mijo — “si pudiera” — that’s the part that breaks me.",
+      "Pero escúchame bien: I have papers, I have citizenship since 1994,",
+      "and I will carry your vote in mine, you hear me?"
+     ],
+     "ms": 12748,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 6156,
+   "to": 6231,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 6231,
+   "to": 6239,
+   "ms": 5900,
+   "day": 13,
+   "title": "Wednesday, April 8",
+   "line": "Maria’s mother kept sending money. Maria kept telling her to stop."
+  },
+  {
+   "kind": "pass",
+   "from": 6239,
+   "to": 6925,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 6925,
+   "to": 6934,
+   "ms": 2900,
+   "day": 14,
+   "title": "Thursday, April 9",
+   "line": "One week to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 6934,
+   "to": 7359,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7359,
+   "to": 7368,
+   "ms": 5367,
+   "day": 15,
+   "title": "Friday, April 10",
+   "line": "Carlos still dreamed in Spanish. Sofia dreamed in English."
+  },
+  {
+   "kind": "pass",
+   "from": 7368,
+   "to": 7850,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7850,
+   "to": 7858,
+   "ms": 5967,
+   "day": 16,
+   "title": "Saturday, April 11",
+   "line": "There was a spring fair over in Randolph. Miguel was back by lunch."
+  },
+  {
+   "kind": "pass",
+   "from": 7858,
+   "to": 8007,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 8007,
+   "to": 8121,
+   "ms": 31576,
+   "id": "45fb6181",
+   "people": [
+    "miguel-hernandez",
+    "tom-kowalski"
+   ],
+   "place": "La Finca Restaurant",
+   "topic": "the word “security”",
+   "title": "What “security” meant to Miguel",
+   "setup": "“I don’t speak much Spanish,” Tom had told him, “but I caught enough of that.”",
+   "lead": 6350,
+   "lines": [
+    {
+     "at": 8077,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Oye, tú trabajaste en Picatinny, ¿no? Yo de eso no sé nada —",
+      "para mí “seguridad nacional” es una palabra grande,",
+      "pero seguridad para mi familia es que no me paren en la calle."
+     ],
+     "ms": 12336,
+     "tone": "neutral",
+     "trimmed": true,
+     "gloss": [
+      "Hey, you worked at Picatinny, right? I don’t know anything about that.",
+      "For me, “national security” is a big word,",
+      "but security for my family is not getting stopped in the street."
+     ]
+    },
+    {
+     "at": 8091,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "That’s a hell of a thing to sit with, Miguel.",
+      "Same word, two different worlds, and I never had to think about yours",
+      "till I started sitting here with you and Carlos."
+     ],
+     "ms": 11690,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 11
+  },
+  {
+   "kind": "pass",
+   "from": 8121,
+   "to": 8576,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 8576,
+   "to": 8584,
+   "ms": 5367,
+   "day": 17,
+   "title": "Sunday, April 12",
+   "line": "Carlos cried the day he became a citizen. Only Elena knew."
+  },
+  {
+   "kind": "pass",
+   "from": 8584,
+   "to": 8757,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 8757,
+   "to": 8766,
+   "ms": 5833,
+   "day": 18,
+   "title": "Monday, April 13",
+   "line": "Miguel kept his ID from the consulate in his back pocket. Always."
+  },
+  {
+   "kind": "pass",
+   "from": 8766,
+   "to": 9254,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9254,
+   "to": 9263,
+   "ms": 2900,
+   "day": 19,
+   "title": "Tuesday, April 14",
+   "line": "Two days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 9263,
+   "to": 9536,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 9536,
+   "to": 9643,
+   "ms": 33667,
+   "id": "b3a354b8",
+   "people": [
+    "carlos-restrepo",
+    "tom-kowalski"
+   ],
+   "place": "Dover Station",
+   "topic": "what Dover used to be",
+   "title": "Tom told Carlos about the old Dover",
+   "setup": "Blackwell Street had been Tom’s before it was Carlos’s.",
+   "lead": 4817,
+   "lines": [
+    {
+     "at": 9614,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "This town, Dover, when you were working at Picatinny, what did it feel like then?"
+     ],
+     "ms": 5625,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 9626,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Yeah, I remember.",
+      "Every Memorial Day the parade went a mile long, whole town lined up.",
+      "Losing that stings, I won’t lie to you,",
+      "but watching guys like you and Miguel bust your hump for your families,",
+      "that’s the same Dover underneath, just different last names."
+     ],
+     "ms": 18459,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 9641,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "I want to hug you but I got flour on my apron."
+     ],
+     "ms": 3566,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 15
+  },
+  {
+   "kind": "pass",
+   "from": 9643,
+   "to": 9688,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 9688,
+   "to": 9697,
+   "ms": 2800,
+   "day": 20,
+   "title": "Wednesday, April 15"
+  },
+  {
+   "kind": "pass",
+   "from": 9697,
+   "to": 9836,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 9836,
+   "to": 9930,
+   "ms": 27091,
+   "id": "3985b28c",
+   "people": [
+    "carlos-restrepo",
+    "esperanza-guzman"
+   ],
+   "place": "La Finca Restaurant",
+   "topic": "how he would vote",
+   "title": "What Carlos was afraid to say",
+   "setup": "Carlos gave Esperanza her usual table. He had something to say.",
+   "lead": 5350,
+   "lines": [
+    {
+     "at": 9904,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "I think my mind is made up, but it still scares me to say it."
+     ],
+     "ms": 4448,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 9915,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "Ay, mijo, that fear you feel — that is not weakness.",
+      "Say it out loud, Carlos."
+     ],
+     "ms": 5981,
+     "tone": "positive",
+     "trimmed": true
+    },
+    {
+     "at": 9928,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "Bueno… I’m voting for Mejia.",
+      "There, I said it, at this table, in front of you and God and the sancocho pot."
+     ],
+     "ms": 7745,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "after": "His voice cracked when he said it.",
+   "before": 17
+  },
+  {
+   "kind": "pass",
+   "from": 9930,
+   "to": 10427,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 10427,
+   "to": 10432,
+   "ms": 2900,
+   "day": 21,
+   "title": "Thursday, April 16",
+   "line": "Election day."
+  },
+  {
+   "kind": "pass",
+   "from": 10432,
+   "to": 10433,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 10433,
+   "to": 10434,
+   "ms": 9254,
+   "agentId": "sofia-ramirez",
+   "title": "Sofia had read everything there was to read. She had no ballot.",
+   "reason": "My little brother Diego, who couldn’t tell you who Mikie Sherrill is, gets to vote in two years just ’cause he happened to be born four feet north of where I was.",
+   "eligible": false
+  },
+  {
+   "kind": "pass",
+   "from": 10434,
+   "to": 10437,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10437,
+   "to": 10438,
+   "ms": 7233,
+   "agentId": "esperanza-guzman",
+   "title": "Esperanza voted at seven in the morning, with Miguel in mind.",
+   "reason": "I will vote in person, Thursday, with my good shoes on.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10438,
+   "to": 10486,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 10486,
+   "to": 10566,
+   "ms": 27559,
+   "id": "7584d8bb",
+   "people": [
+    "miguel-hernandez",
+    "tom-kowalski"
+   ],
+   "place": "La Finca Restaurant",
+   "topic": "Ernesto’s boy",
+   "title": "Miguel asked one thing of Tom",
+   "setup": "Tom had not voted yet. Miguel found him at lunch.",
+   "lead": 4417,
+   "lines": [
+    {
+     "at": 10543,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Alejandro llegó ayer con una A en matemáticas, bien orgulloso.",
+      "No como el hijo de Ernesto, que dejó de hablar en la escuela."
+     ],
+     "ms": 8745,
+     "tone": "neutral",
+     "trimmed": true,
+     "gloss": [
+      "Alejandro came home yesterday with an A in math, so proud.",
+      "Not like Ernesto’s son, who stopped talking at school."
+     ]
+    },
+    {
+     "at": 10554,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "A math grade shouldn’t be competing with that kind of fear,",
+      "not in this country, not in my hometown."
+     ],
+     "ms": 7334,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 10564,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "No puedo votar, pero tú sí —",
+      "vota pensando en el hijo de Ernesto, no en mí."
+     ],
+     "ms": 5863,
+     "tone": "positive",
+     "trimmed": true,
+     "gloss": [
+      "I can’t vote, but you can.",
+      "Vote thinking of Ernesto’s boy, not of me."
+     ],
+     "key": true
+    }
+   ],
+   "before": 16
+  },
+  {
+   "kind": "pass",
+   "from": 10566,
+   "to": 10578,
+   "ms": 6000
+  },
+  {
+   "kind": "vote",
+   "from": 10578,
+   "to": 10579,
+   "ms": 6527,
+   "agentId": "tom-kowalski",
+   "title": "Tom got up from the table and went to vote.",
+   "reason": "Only thing I can tell you is the vote I do got, I’m not treating like it’s nothing.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10579,
+   "to": 10630,
+   "ms": 7000
+  },
+  {
+   "kind": "vote",
+   "from": 10630,
+   "to": 10631,
+   "ms": 6225,
+   "agentId": "carlos-restrepo",
+   "title": "Carlos voted at half past six.",
+   "reason": "I earned this vote, Esperanza.",
+   "eligible": true
+  },
+  {
+   "kind": "vote",
+   "from": 10631,
+   "to": 10632,
+   "ms": 4704,
+   "agentId": "miguel-hernandez",
+   "title": "Miguel watched Dover vote.",
+   "reason": "Es como ver llover desde adentro de la casa.",
+   "gloss": [
+    "It’s like watching it rain from inside the house."
+   ],
+   "eligible": false
+  },
+  {
+   "kind": "pass",
+   "from": 10632,
+   "to": 10670,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 10670,
+   "to": 10682,
+   "ms": 37218,
+   "title": "At nine o’clock, Dover counted.",
+   "closing": [
+    {
+     "agentId": "sofia-ramirez",
+     "text": "So I’m relieved and bracing myself at the same time.",
+     "pages": [
+      "So I’m relieved and bracing myself at the same time."
+     ],
+     "ms": 4209
+    },
+    {
+     "agentId": "carlos-restrepo",
+     "text": "Elena came out from the back and I just showed her the phone, didn’t say nothing.",
+     "pages": [
+      "Elena came out from the back and I just showed her the phone, didn’t say nothing."
+     ],
+     "ms": 5915
+    },
+    {
+     "agentId": "esperanza-guzman",
+     "text": "I feel something loosen in my chest, mija, like I put down a bag of groceries I’ve been carrying up the stairs too long.",
+     "pages": [
+      "I feel something loosen in my chest, mija,",
+      "like I put down a bag of groceries I’ve been carrying up the stairs too long."
+     ],
+     "ms": 8800
+    },
+    {
+     "agentId": "miguel-hernandez",
+     "text": "Cuando Lucia me lo dijo por el WhatsApp del grupo, se me hizo un nudo en la garganta — no pude votar, pero sentí que gané algo de todos modos.",
+     "pages": [
+      "Cuando Lucia me lo dijo por el WhatsApp del grupo, se me hizo un nudo en la garganta —",
+      "no pude votar, pero sentí que gané algo de todos modos."
+     ],
+     "gloss": [
+      "When Lucia told me, on the group WhatsApp, I got a lump in my throat.",
+      "I couldn’t vote, but I felt like I had won something all the same."
+     ],
+     "ms": 10094
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 10682,
+   "to": 10688,
+   "ms": 2900,
+   "day": 22,
+   "title": "Friday, April 17",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 10688,
+   "to": 10868,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 7,
+    "undecided": 9
+   }
+  },
+  {
+   "at": 271,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 9,
+    "undecided": 7
+   }
+  },
+  {
+   "at": 601,
+   "day": 1,
+   "counts": {
+    "hathaway": 3,
+    "mejia": 10,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 1170,
+   "day": 2,
+   "counts": {
+    "hathaway": 3,
+    "mejia": 11,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 1625,
+   "day": 3,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 12,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 2112,
+   "day": 4,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 14,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 3055,
+   "day": 6,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 16
+   }
+  },
+  {
+   "at": 5616,
+   "day": 11,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 15,
+    "undecided": 1
+   }
+  }
+ ],
+ "ms": 851847
+}

@@ -65,7 +65,7 @@
       "Called Hathaway a 'wolf in sheep's clothing'",
       "Called Hathaway a 'rubber stamp for Trump'"
     ],
-    "note": "Mejia initially refused the League of Women Voters debate (cancelled March 20)"
+    "note": "A League of Women Voters debate fell through on March 20; the League and the Mejia campaign give different accounts of why"
   },
   "sources": [
     "Wikipedia (en.wikipedia.org/wiki/Analilia_Mejia)",
@@ -82,5 +82,463 @@
     "trust": 0.2,
     "national": -0.6,
     "taxes": -0.7
-  }
+  },
+  "arguments": [
+    {
+      "id": "medicare-for-all",
+      "issue": "healthcare",
+      "kind": "principle",
+      "short": "Medicare for everybody",
+      "claim": "Mejia supports Medicare for All.",
+      "say": [
+        "Everybody covered, whatever job they have. That's the whole idea.",
+        "I'd like to open one envelope a month that isn't about insurance.",
+        "You shouldn't lose your doctor because you lost your job.",
+        "People turn sixty-five and stop worrying. Why does everybody else have to wait?",
+        "Mejia says Medicare for All, and says it out loud.",
+        "One insurance card, and nobody asks who you work for.",
+        "I know people who stay in a job they hate for the dental.",
+        "You get sick, you see a doctor. I don't know why that's complicated."
+      ],
+      "ask": [
+        "Why does it start at sixty-five? Why not everybody?",
+        "Would you sleep better if everybody had Medicare?"
+      ],
+      "answers": {
+        "mejia.big-change": [
+          "You like your plan until the premium comes.",
+          "Your plan? They change that on you every year."
+        ],
+        "bond.healthcare-access": [
+          "Access how? Mejia says how."
+        ],
+        "hathaway.lower-taxes": [
+          "It isn't the tax bill that scares me. It's the premium.",
+          "Lower the taxes, and the insurance still goes up.",
+          "I'd pay the tax if that other envelope stopped coming.",
+          "Taxes never sent anybody a bill for an ambulance."
+        ]
+      },
+      "source": "positions: Healthcare"
+    },
+    {
+      "id": "twenty-five",
+      "issue": "cost-of-living",
+      "kind": "number",
+      "short": "Twenty-five dollars an hour",
+      "claim": "Mejia supports a $25 minimum wage.",
+      "say": [
+        "Try paying rent around here on what a counter job pays.",
+        "Twenty-five an hour. That's a person with one job instead of two.",
+        "If you work all week, you ought to be able to live near where you work.",
+        "Everything went up except what people get paid.",
+        "Mejia put a number on it. Twenty-five. I respect a number.",
+        "The people who keep this town running can't afford to live in it.",
+        "Two jobs isn't a work ethic. It's arithmetic.",
+        "Pay people enough and they won't need so much help."
+      ],
+      "ask": [
+        "Could you live around here on less than twenty-five an hour?",
+        "Is twenty-five an hour so much? I can't tell any more."
+      ],
+      "answers": {
+        "mejia.small-payroll": [
+          "And who's buying lunch if nobody has any money?",
+          "People who earn more spend more. Some of it at that same counter."
+        ],
+        "hathaway.job-training": [
+          "Train them, sure. Then pay them.",
+          "And when they're trained, what does it pay?",
+          "There are people with a trade already, working two jobs.",
+          "Training's fine. It doesn't pay the rent on Friday."
+        ],
+        "hathaway.first-home-freeze": [
+          "First you have to be able to buy one.",
+          "On what a counter job pays? They'll never see the front door.",
+          "A freeze is nice. A down payment is nicer.",
+          "Pay people right and they'd get to a first house."
+        ],
+        "bond.affordability": [
+          "Mejia put a number on it."
+        ]
+      },
+      "source": "positions: Minimum Wage"
+    },
+    {
+      "id": "college-and-loans",
+      "issue": "education",
+      "kind": "principle",
+      "short": "Free public college",
+      "claim": "Mejia supports free public college and canceling student loans.",
+      "say": [
+        "They're eighteen years old, and we hand them a loan before we hand them a job.",
+        "Free state college. I'd have gone further myself.",
+        "People put off houses and children for a college loan.",
+        "Nobody who's forty should still be paying for being twenty.",
+        "You want teachers and nurses? Stop charging them to become one.",
+        "Kids are picking a school by the size of the loan.",
+        "I'd rather pay for a nurse's schooling than be short of nurses.",
+        "A college loan outlasts the car, the job, sometimes the marriage."
+      ],
+      "ask": [
+        "Should state college be free? What do you think?",
+        "Would it be so wrong to cancel the loans?"
+      ],
+      "answers": {
+        "mejia.who-pays": [
+          "We're paying for it now. One loan at a time.",
+          "Somebody pays today. It's whoever's twenty-two.",
+          "You pay for a school once. You pay for a loan forever.",
+          "Send the bill to a billionaire. I won't lose sleep."
+        ],
+        "hathaway.cap-the-rate": [
+          "Cap it all you like. The loan's still sitting there.",
+          "A cap's a nicer way to owe it.",
+          "A little interest on too much is still too much."
+        ],
+        "bond.better-schools": [
+          "Better how? Mejia says free."
+        ]
+      },
+      "source": "positions: Education"
+    },
+    {
+      "id": "abolish-ice",
+      "issue": "immigration",
+      "kind": "principle",
+      "short": "Abolish ICE",
+      "claim": "Mejia wants to abolish ICE.",
+      "say": [
+        "People are afraid to go to work. That isn't keeping anybody safe.",
+        "They come for the people who cook your dinner and fix your roof.",
+        "No kid should have to wonder who'll be home after school.",
+        "I don't want to live in a town where a knock on the door empties the street.",
+        "Mejia would end ICE. I've stopped being polite about that.",
+        "You shouldn't need your papers to go and buy milk.",
+        "There are people I've known for years who won't come to the door now.",
+        "A raid isn't keeping order if everybody's scared."
+      ],
+      "ask": [
+        "Is anybody safer, with people afraid to go to work?",
+        "What if they did just get rid of ICE?"
+      ],
+      "answers": {
+        "mejia.ice-too-far": [
+          "Too far? Ask the people who've stopped answering the door.",
+          "There's been time to fix it. Look where we are.",
+          "There'd still be a border without ICE. And people minding it."
+        ]
+      },
+      "source": "positions: Immigration/ICE"
+    },
+    {
+      "id": "against-the-bill",
+      "issue": "healthcare",
+      "kind": "number",
+      "after_news": "aca-subsidies",
+      "short": "Against the big bill",
+      "claim": "Mejia opposes the One Big Beautiful Bill, which leaves out the enhanced ACA subsidies.",
+      "say": [
+        "Hundreds of dollars a month for a family. That's what those insurance subsidies were worth.",
+        "Thousands of people in this district counted on help with their insurance.",
+        "Mejia's against the big bill. For me that's most of it.",
+        "Read what the big bill does to the insurance. Then tell me it's beautiful.",
+        "Insurance costs enough already. Put the help back.",
+        "Some families have to pick. The insurance or the rent.",
+        "Beautiful for who? Not for anybody who buys their own insurance.",
+        "Mejia's a no on the big bill. I'd sleep better with a no."
+      ],
+      "ask": [
+        "What did that bill do to the insurance help? Mejia's against it.",
+        "How many people around here need that help with the insurance?"
+      ],
+      "answers": {
+        "hathaway.for-the-bill": [
+          "That bill leaves the insurance help out. I can't get past that.",
+          "All of it? Even with the insurance help left out?",
+          "Getting something through isn't the same as getting it right.",
+          "Somebody's going to lose their coverage over that bill."
+        ],
+        "hathaway.lower-taxes": [
+          "You'd save it on taxes and hand it to the insurance company.",
+          "You get it back in April and lose it every month after.",
+          "That's one hand giving, and the other one at the pharmacy.",
+          "Ask what you'd save, and then ask what you'd pay for a doctor."
+        ]
+      },
+      "source": "positions: One Big Beautiful Bill; news: aca-subsidies; NJ Department of Banking and Insurance, District 11 fact sheet, May 2025"
+    },
+    {
+      "id": "gateway",
+      "issue": "transit",
+      "kind": "record",
+      "short": "The Gateway tunnel",
+      "claim": "Mejia supports the Gateway tunnel.",
+      "say": [
+        "Everybody on that platform is for the tunnel. So is Mejia.",
+        "Mejia wants that tunnel built. Have you been on that train lately?",
+        "I'd like to get to New York before the meeting does.",
+        "One stuck train and the whole county's late for dinner. Build the thing.",
+        "People have been promised that tunnel for as long as I can remember.",
+        "If the tunnel goes, so does everybody's morning.",
+        "A train tunnel. That's one thing on the list I could go and touch."
+      ],
+      "ask": [
+        "Do you think we'll ever see that tunnel? Mejia's for it.",
+        "How often do you get stuck on that train? Mejia's for the tunnel."
+      ],
+      "answers": {
+        "hathaway.gateway": [
+          "Mejia's for it too. That one's a draw.",
+          "They both want it. So that's one thing off the list.",
+          "Then we can stop arguing about the tunnel. Mejia wants it, too."
+        ]
+      },
+      "source": "positions: Gateway Tunnel; context/debate-excerpts.json: Gateway Tunnel"
+    },
+    {
+      "id": "track-record",
+      "issue": "trust",
+      "kind": "record",
+      "short": "Years of this work",
+      "claim": "Mejia is co-executive director of the Center for Popular Democracy and was deputy director of the U.S. Women's Bureau.",
+      "say": [
+        "Mejia was doing this work before there was a seat to run for.",
+        "The Women's Bureau, the Center for Popular Democracy. You can look it all up.",
+        "Sanders and Warren both signed on. You know where Mejia stands.",
+        "You may not like Mejia, but you know what you're getting.",
+        "Nobody can say Mejia only just found the subject.",
+        "Mejia's spent a lot of years on what other people get paid."
+      ],
+      "ask": [
+        "Did you know Mejia was at the Women's Bureau before this?",
+        "Does it help, that Mejia has done this work for years?"
+      ],
+      "answers": {
+        "mejia.league-debate": [
+          "You can look up every job Mejia's had. That tells me more than one night of debate.",
+          "It takes two sides to not agree on a debate."
+        ]
+      },
+      "source": "background; endorsements"
+    },
+    {
+      "id": "conditions-on-aid",
+      "issue": "national",
+      "subject": "israel",
+      "kind": "principle",
+      "only": [
+        "rabbi-daniel-goldstein",
+        "sarah-&-david-chen",
+        "frank-deluca",
+        "carmen-&-alejandro-vargas",
+        "priya-patel",
+        "linda-morrison"
+      ],
+      "short": "Aid with conditions",
+      "claim": "Mejia would condition aid to Israel on human rights.",
+      "say": [
+        "Mejia would put conditions on the aid. I don't think human rights is a radical thing to ask about.",
+        "You can love a place and still ask what the money does.",
+        "I'd ask the same of anybody we send money to.",
+        "Putting conditions on the aid isn't walking away. It's asking."
+      ],
+      "ask": [
+        "Is it wrong to ask what the money does over there?",
+        "What would you think of putting conditions on the aid?"
+      ],
+      "answers": {
+        "hathaway.aid-to-israel": [
+          "Unconditional is a strong word for any money."
+        ],
+        "mejia.those-words": [
+          "I winced at the words. I still agree with the conditions."
+        ]
+      },
+      "source": "positions: Israel/Gaza"
+    },
+    {
+      "id": "big-change",
+      "issue": "healthcare",
+      "kind": "principle",
+      "against": true,
+      "short": "A very big change",
+      "claim": "Medicare for All is a very big change, and some people like the insurance they have.",
+      "say": [
+        "Some people like the insurance they've got. They'd have to give it up.",
+        "Medicare for All is a big thing to hang on one election.",
+        "People fought for their insurance at work. They won't hand it back.",
+        "You don't take the roof off to fix a leak.",
+        "I've finally got a plan I understand. Leave it alone.",
+        "Medicare for everybody. That's a lot of people's doctors, all at once."
+      ],
+      "ask": [
+        "What happens to the insurance you've got, if it's Medicare for everybody?",
+        "Isn't that a lot to change at once?"
+      ],
+      "answers": {
+        "mejia.medicare-for-all": [
+          "And what happens to the plan I've got?",
+          "That's a big promise. I'd settle for a smaller one that happened.",
+          "It took me years to get a plan that works. Now I'm supposed to hand it in?"
+        ]
+      },
+      "source": "positions: Healthcare"
+    },
+    {
+      "id": "small-payroll",
+      "issue": "jobs",
+      "kind": "story",
+      "against": true,
+      "short": "Small shops can't pay it",
+      "claim": "A $25 minimum wage is a lot of payroll for a small restaurant or a small crew.",
+      "say": [
+        "Twenty-five an hour is fine for a big company. Who asked the corner store?",
+        "Somebody with four employees becomes somebody with three.",
+        "You raise the wage, and then you raise the price of the sandwich.",
+        "I know people who run a kitchen with six tables. Do that math for them.",
+        "The wage goes up. The rent on the shop doesn't come down to meet it.",
+        "The big chains will manage. They always do."
+      ],
+      "ask": [
+        "Can a little place pay twenty-five an hour?",
+        "Who pays for the raise? The sandwich?"
+      ],
+      "answers": {
+        "mejia.twenty-five": [
+          "Ask the person signing the checks.",
+          "Do that payroll for a six-table place and get back to me.",
+          "Raise it that far and the place closes Mondays. Then it closes."
+        ]
+      },
+      "source": "positions: Minimum Wage"
+    },
+    {
+      "id": "ice-too-far",
+      "issue": "immigration",
+      "kind": "principle",
+      "against": true,
+      "short": "Abolish goes too far",
+      "claim": "Some people who dislike the raids still think abolishing ICE goes too far.",
+      "say": [
+        "I don't like the raids either. Abolish is a different word.",
+        "Fix ICE, fine. You don't fix a thing by getting rid of it.",
+        "Somebody has to enforce something.",
+        "You can be decent to people and still have rules.",
+        "Change who runs ICE. Change the rules. You still need something there.",
+        "I want ICE decent. I don't want it gone."
+      ],
+      "ask": [
+        "Do you have to abolish it? Couldn't you just fix it?",
+        "If there's no ICE, who does the enforcing?"
+      ],
+      "answers": {
+        "mejia.abolish-ice": [
+          "I'm not for the raids. But abolish?",
+          "Stop the raids, sure. That isn't the same as shutting it down.",
+          "And with no ICE, who does the job? Somebody has to.",
+          "Rein ICE in. I'd vote for that."
+        ],
+        "hathaway.keeps-ice": [
+          "You can want it done better and still want it done."
+        ]
+      },
+      "source": "positions: Immigration/ICE"
+    },
+    {
+      "id": "who-pays",
+      "issue": "taxes",
+      "kind": "principle",
+      "against": true,
+      "short": "And who pays for it?",
+      "claim": "Free college, canceled loans and Medicare for All all have to be paid for.",
+      "say": [
+        "Free college, canceled loans, Medicare for All. Somebody gets that bill.",
+        "I've lived long enough to know what free costs.",
+        "I worry that every nice thing on Mejia's list turns into a tax bill.",
+        "I'd like to see Mejia's plan with the numbers next to it.",
+        "Mejia's got a lovely list. I'd like to see the receipt.",
+        "Free for one person is a bill for another.",
+        "Free college. A ten-year-old would ask it. With what money?"
+      ],
+      "ask": [
+        "Free college, and the loans too? Who pays for that?",
+        "Do the numbers on Mejia's plan add up, do you think?"
+      ],
+      "answers": {
+        "mejia.college-and-loans": [
+          "Free to whom? Not to whoever's paying.",
+          "And the ones who already paid theirs off?",
+          "I'd hate for somebody working nights to get that bill.",
+          "Free college isn't free. The bill's moved."
+        ],
+        "mejia.medicare-for-all": [
+          "And with whose money? Go on.",
+          "I'd love it. Show me the bill first.",
+          "Everybody covered. And everybody paying? How much?",
+          "Whose check does that come out of?"
+        ]
+      },
+      "source": "positions: Healthcare, Education"
+    },
+    {
+      "id": "league-debate",
+      "issue": "trust",
+      "subject": "debate",
+      "kind": "record",
+      "against": true,
+      "short": "The debate that never happened",
+      "claim": "The League of Women Voters canceled its debate on March 20, after it could not agree on terms with Mejia's campaign.",
+      "say": [
+        "The League of Women Voters had a debate planned. They and Mejia couldn't settle the terms.",
+        "If you want the job, you take the questions, whoever's asking.",
+        "I'd have watched the League's debate. There wasn't one to watch.",
+        "Mejia and the League couldn't agree on a debate. That doesn't sit right with me."
+      ],
+      "ask": [
+        "Why couldn't Mejia and the League of Women Voters agree on a debate?",
+        "What happened to that League of Women Voters debate?"
+      ],
+      "answers": {
+        "mejia.track-record": [
+          "Then why not the League of Women Voters debate?",
+          "All those years, and the League's debate still fell through.",
+          "Then I'd have liked to hear about it at the League's debate."
+        ]
+      },
+      "source": "debate_performance: note; Morristown Green, March 20, 2026"
+    },
+    {
+      "id": "those-words",
+      "issue": "national",
+      "subject": "israel",
+      "kind": "story",
+      "against": true,
+      "only": [
+        "rabbi-daniel-goldstein",
+        "sarah-&-david-chen",
+        "frank-deluca",
+        "carmen-&-alejandro-vargas",
+        "priya-patel",
+        "linda-morrison"
+      ],
+      "short": "Those words about Netanyahu",
+      "claim": "Mejia called Netanyahu a war criminal, and for some people here that is hard to hear.",
+      "say": [
+        "What Mejia called Netanyahu lands on people here, not over there.",
+        "I can argue about Israel policy. It's the words I took home with me.",
+        "You can say hard things about Netanyahu and not make my neighbor flinch."
+      ],
+      "ask": [
+        "Did you hear what Mejia called Netanyahu? What did you make of it?",
+        "Can you like the policy and not the words?"
+      ],
+      "answers": {
+        "mejia.conditions-on-aid": [
+          "The conditions I could discuss. It's the words I can't forget."
+        ]
+      },
+      "source": "positions: Israel/Gaza"
+    }
+  ]
 }

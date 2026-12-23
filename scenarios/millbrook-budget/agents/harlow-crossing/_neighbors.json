@@ -143,7 +143,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Someone left a flyer on the porch."
       ],
       "turnout": 0.47,
@@ -384,7 +384,7 @@
       ],
       "idle_thoughts": [
         "Need to move the car before the sweeper comes.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.41,
       "persuadability": 0.25,
@@ -399,7 +399,7 @@
       "name": "Brian Baker",
       "age": 72,
       "occupation": "Library assistant",
-      "household": "Single parent of one",
+      "household": "Married, no kids",
       "income_bracket": "~$38k",
       "language": "English",
       "political_registration": "unaffiliated",
@@ -465,7 +465,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "That pothole is going to eat a tire."
       ],
       "turnout": 0.83,
@@ -551,7 +551,7 @@
       "name": "Colleen Doyle",
       "age": 74,
       "occupation": "Bakery owner",
-      "household": "Lives with parents",
+      "household": "Lives alone",
       "income_bracket": "~$58k",
       "language": "English",
       "political_registration": "invest",
@@ -618,7 +618,7 @@
       ],
       "idle_thoughts": [
         "Coffee. Then everything else.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.49,
       "persuadability": 0.29,
@@ -791,7 +791,7 @@
       "name": "Brian Evans",
       "age": 78,
       "occupation": "Retired teacher",
-      "household": "Roommates",
+      "household": "Married, kids grown",
       "income_bracket": "pension",
       "language": "English",
       "political_registration": "maintain",
@@ -949,7 +949,7 @@
       "name": "Mark Nelson",
       "age": 36,
       "occupation": "Accounts payable specialist",
-      "household": "Widowed, lives alone",
+      "household": "Single parent of one",
       "income_bracket": "~$68k",
       "language": "English",
       "political_registration": "unaffiliated",
@@ -1025,7 +1025,7 @@
       "name": "Joe Colombo",
       "age": 53,
       "occupation": "Bakery owner",
-      "household": "Lives with parents",
+      "household": "Single parent of one",
       "income_bracket": "~$58k",
       "language": "English",
       "political_registration": "unaffiliated",
@@ -1183,7 +1183,7 @@
       "name": "Scott Mitchell",
       "age": 26,
       "occupation": "Nursing student",
-      "household": "Widowed, lives alone",
+      "household": "Lives alone",
       "income_bracket": "part-time wages",
       "language": "English",
       "political_registration": "unaffiliated",
@@ -1265,7 +1265,7 @@
       "name": "Rosa Martínez",
       "age": 81,
       "occupation": "Retired teacher",
-      "household": "Roommates",
+      "household": "Widowed, lives alone",
       "income_bracket": "pension",
       "language": "English",
       "political_registration": "invest",
@@ -1335,7 +1335,7 @@
       "name": "Nancy Allen",
       "age": 75,
       "occupation": "Freelance graphic designer",
-      "household": "Married, two kids",
+      "household": "Lives alone",
       "income_bracket": "~$61k",
       "language": "English",
       "political_registration": "retire",

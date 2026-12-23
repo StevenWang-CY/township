@@ -7,13 +7,13 @@
       "name": "Luis Herrera",
       "age": 21,
       "occupation": "Community college student",
-      "household": "Widowed, lives alone",
+      "household": "Lives with parents",
       "income_bracket": "part-time wages",
       "language": "Spanish and English",
       "political_registration": "democrat",
       "initial_lean": "mejia",
       "top_concerns": [
-        "college costs for the kids",
+        "what college costs now",
         "getting to work without a car",
         "grocery prices"
       ],
@@ -61,7 +61,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Need to move the car before the sweeper comes."
       ],
       "turnout": 0.59,
@@ -77,7 +77,7 @@
       "name": "Noelia Herrera",
       "age": 64,
       "occupation": "Home health aide",
-      "household": "Roommates",
+      "household": "Lives alone",
       "income_bracket": "~$36k",
       "language": "English and Spanish",
       "political_registration": "democrat",
@@ -435,7 +435,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "That pothole is going to eat a tire."
       ],
       "turnout": 0.39,
@@ -451,7 +451,7 @@
       "name": "Ana Gómez",
       "age": 69,
       "occupation": "Retired postal worker",
-      "household": "Married, two kids",
+      "household": "Widowed, lives alone",
       "income_bracket": "pension + Social Security",
       "language": "English and Spanish",
       "political_registration": "republican",
@@ -755,7 +755,7 @@
       "political_registration": "democrat",
       "initial_lean": "mejia",
       "top_concerns": [
-        "college costs for the kids",
+        "what college costs now",
         "grocery prices",
         "honesty in public office"
       ],

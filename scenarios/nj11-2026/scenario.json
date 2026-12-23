@@ -44,8 +44,8 @@
     "subjects_notice": "The candidates are real public figures. Their documented positions are summarized from public sources; source coverage is incomplete and should be independently verified.",
     "outputs_notice": "Every output is an LLM artifact, shaped by authored personas, scenario framing, and model biases."
   },
-  "context_md": "You are a voter in New Jersey's 11th Congressional District. A special election is happening on April 16, 2026 to replace Mikie Sherrill, who became governor. The candidates are:\n- Analilia Mejia (Democrat): Progressive, supports Medicare for All, $25 min wage, abolish ICE\n- Joe Hathaway (Republican): 'New generation Republican', lower taxes, supports One Big Beautiful Bill\n- Alan Bond (Independent): Former Wall Street fund manager with fraud conviction, limited platform\n\nEarly voting is April 6-14. Election Day is April 16.",
-  "context_short_md": "You're a voter in NJ-11. Special election is April 16, 2026. Candidates: Analilia Mejia (D), Joe Hathaway (R), Alan Bond (I). Early voting is happening now (April 6-14).",
+  "context_md": "You live in New Jersey's 11th Congressional District. A special election is happening on April 16, 2026 to replace Mikie Sherrill, who became governor. The candidates are:\n- Analilia Mejia (Democrat): Progressive, supports Medicare for All, $25 min wage, abolish ICE\n- Joe Hathaway (Republican): 'New generation Republican', lower taxes, supports One Big Beautiful Bill\n- Alan Bond (Independent): Former Wall Street fund manager with fraud conviction, limited platform\n\nEarly voting is April 6-14. Election Day is April 16.",
+  "context_short_md": "You live in NJ-11. Special election is April 16, 2026. Candidates: Analilia Mejia (D), Joe Hathaway (R), Alan Bond (I). Early voting is April 6-14.",
   "round_plan": [
     {
       "round": 0,
@@ -102,18 +102,18 @@
   "news": [
     {
       "id": "aca-subsidies",
-      "headline": "ACA Subsidies at Risk in One Big Beautiful Bill",
-      "description": "Congressional Republicans are pushing the 'One Big Beautiful Bill' which would end enhanced ACA subsidies. For NJ-11, this could mean 40,000+ residents losing health insurance subsidies worth $400-$800/month per family.",
+      "headline": "Extra ACA Subsidies Are Gone, and Premiums Climb Across NJ-11",
+      "description": "The extra help with Affordable Care Act premiums ran out at the end of 2025, and the One Big Beautiful Bill, signed that July, did not extend it. By the State's count, 23,871 people in the district stand to pay more. For a family that can mean hundreds of dollars a month.",
       "effects": [
         {
           "issue": "healthcare",
           "option": "mejia",
-          "delta": 0.6
+          "delta": 0.4
         },
         {
           "issue": "healthcare",
           "option": "hathaway",
-          "delta": -0.4
+          "delta": -0.25
         }
       ],
       "towns": []
@@ -126,12 +126,12 @@
         {
           "issue": "immigration",
           "option": "mejia",
-          "delta": 0.5
+          "delta": 0.35
         },
         {
           "issue": "immigration",
           "option": "hathaway",
-          "delta": -0.3
+          "delta": -0.2
         }
       ],
       "towns": [
@@ -142,7 +142,7 @@
     {
       "id": "property-tax",
       "headline": "Property Tax Reassessment Coming to Morris County",
-      "description": "Morris County has announced a county-wide property tax reassessment for 2027. Homeowners in rapidly appreciating areas like Montclair and Randolph could see significant increases, while some Dover properties may see decreases.",
+      "description": "Morris County has announced a county-wide property tax reassessment for 2027. Homeowners in rapidly appreciating towns like Randolph could see significant increases, while some Dover properties may see decreases. Montclair is over the line in Essex County, but its homeowners are watching.",
       "effects": [
         {
           "issue": "taxes",
@@ -163,15 +163,15 @@
     },
     {
       "id": "debate-night",
-      "headline": "Candidates Meet in a Televised NJ-11 Debate",
-      "description": "The three candidates traded positions on healthcare subsidies, immigration enforcement and property taxes in a debate broadcast across the district. Reported exchanges are summarized in the campaign's debate notes.",
+      "headline": "Mejia and Hathaway Meet in the Only NJ-11 Debate",
+      "description": "The two major-party candidates traded positions on health care, immigration enforcement, taxes and Israel in an online debate held by the New Jersey Globe and Rider University. Alan Bond was not invited. Reported exchanges are summarized in the campaign's debate notes.",
       "effects": [],
       "towns": [],
       "neutral": true
     },
     {
       "id": "early-voting-opens",
-      "headline": "Early Voting Opens Across Morris County",
+      "headline": "Early Voting Opens Across the District",
       "description": "Polling sites for early voting are open through April 14, with the special election on April 16. County officials expect steady turnout at libraries and municipal buildings.",
       "effects": [],
       "towns": [],
@@ -179,7 +179,7 @@
     },
     {
       "id": "commuter-service-changes",
-      "headline": "NJ Transit Announces Weekend Service Changes on the Morris & Essex Line",
+      "headline": "NJ Transit Announces Weekend Service Changes on the Morristown and Montclair Lines",
       "description": "Weekend trains into New York will run on a reduced schedule for track work through the spring, adding transfer time for commuters from Dover, Montclair and Parsippany.",
       "effects": [
         {
@@ -223,12 +223,12 @@
     {
       "id": "bond-record",
       "headline": "Independent Candidate's Fraud Conviction Resurfaces in Campaign Coverage",
-      "description": "Local coverage revisited Alan Bond's documented fraud conviction as early voting continued, with the campaign framing it as a settled matter and opponents calling it a question of trust.",
+      "description": "Local coverage revisited Alan Bond's 2002 fraud conviction as early voting continued. Bond has spoken about it, and about the years in prison, in interviews.",
       "effects": [
         {
           "issue": "trust",
           "option": "bond",
-          "delta": -0.5
+          "delta": -0.25
         }
       ],
       "towns": []
@@ -278,7 +278,6 @@
       "connection": "Suburban moms whose kids played in the same Morris County youth soccer league. They chat at games about schools, property taxes, and local politics."
     }
   ],
-  "cross_town_meeting_place": "Morris County Community Event",
   "weather_schedule": [
     "clear",
     "cloudy",

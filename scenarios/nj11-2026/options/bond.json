@@ -5,11 +5,11 @@
   "background": "Montclair resident. Dartmouth BA, Harvard MBA. Former Wall Street fund manager.",
   "residence": "Montclair",
   "fraud_conviction": {
-    "description": "Sentenced to 12.5 years in federal prison in 2002 for a nearly $7M pension fund 'cherry-picking' scheme. Served about 6 years (2002–2008); released early after cooperating with prosecutors.",
-    "sentence": "12.5 years federal prison (2002 conviction)",
-    "years_served": "2002–2008 (~6 years, early release for cooperation)",
-    "charges": "Fraud (pension fund cherry-picking scheme)",
-    "amount": "Nearly $7M pension fund cherry-picking scheme"
+    "description": "Convicted by a federal jury in June 2002 of a 'cherry-picking' fraud that put winning trades in Bond's own account and losing ones in clients' accounts. Bond also pleaded guilty to taking more than $6.9 million in kickbacks from brokers. Sentenced in February 2003 to 12 years and 7 months in federal prison, and served about six years by most reports.",
+    "sentence": "12 years and 7 months in federal prison (February 11, 2003)",
+    "years_served": "About six years by press reports; Bond has said three to four",
+    "charges": "Conspiracy, investment advisory fraud and mail fraud (cherry-picking, jury verdict, June 2002); kickbacks (guilty plea)",
+    "amount": "More than $6.9 million in kickbacks"
   },
   "positions": [
     {
@@ -36,7 +36,8 @@
   },
   "sources": [
     "Ballotpedia (ballotpedia.org/Alan_Bond)",
-    "Patch.com Montclair (March 28, 2026)"
+    "Patch.com Montclair (March 28, 2026)",
+    "SEC Litigation Releases 17560 (June 12, 2002) and 18018 (March 6, 2003)"
   ],
   "alignment": {
     "healthcare": 0.0,
@@ -48,5 +49,338 @@
     "education": 0.0,
     "trust": -1.0,
     "national": 0.0
-  }
+  },
+  "arguments": [
+    {
+      "id": "served",
+      "issue": "trust",
+      "kind": "record",
+      "short": "Served time and came home",
+      "claim": "Bond was convicted in 2002, went to federal prison, and came home after about six years.",
+      "say": [
+        "Bond went to prison, served the time, and came home. What else is it for?",
+        "Bond's conviction is right there in the open. Anybody can look it up.",
+        "Either you believe people can come back from something or you don't.",
+        "I'm not saying forget the conviction. I'm saying read to the end.",
+        "Everybody says they believe in second chances. Here's one with a name on it.",
+        "I'd rather know the worst about somebody than find it out later."
+      ],
+      "ask": [
+        "If somebody's done the time, does it still count against them?",
+        "Do you believe people come back from a thing like that?"
+      ],
+      "answers": {
+        "bond.conviction": [
+          "That was 2002. How long does a sentence last?"
+        ]
+      },
+      "source": "fraud_conviction"
+    },
+    {
+      "id": "neither-party",
+      "issue": "national",
+      "kind": "principle",
+      "short": "Neither party's candidate",
+      "claim": "Bond is running as an independent.",
+      "say": [
+        "I'm done being told there are only two kinds of people.",
+        "Bond has no party. Nobody to call before the vote.",
+        "The other two each have a whole party behind them. Bond would only have us.",
+        "An independent. When did you last get to vote for one of those?",
+        "Maybe somebody with no team could just read the bill.",
+        "I'd like both parties to have to come and ask."
+      ],
+      "ask": [
+        "Would it be so bad to have somebody with no party at all?",
+        "Did you ever vote for an independent?"
+      ],
+      "answers": {
+        "bond.what-about-ice": [
+          "I've heard both parties on that. I can't say it helped."
+        ],
+        "hathaway.own-mind": [
+          "Or have no party to say no to."
+        ]
+      },
+      "source": "party: Independent"
+    },
+    {
+      "id": "left-out",
+      "issue": "trust",
+      "subject": "debate",
+      "kind": "record",
+      "after_news": "debate-night",
+      "short": "Left out of the debate",
+      "claim": "Bond was not invited to the only debate, and published written answers instead.",
+      "say": [
+        "Three names on the ballot and two at the debate. Who decided that?",
+        "I'd have liked to hear all three and make up my own mind.",
+        "You don't learn much about someone by shutting the door on them.",
+        "Let all three talk. We're grown. We can sort it out.",
+        "If you're on the ballot, you ought to be in the debate."
+      ],
+      "ask": [
+        "Why were there only two of them at the debate?",
+        "Shouldn't all three have been up there?"
+      ],
+      "answers": {
+        "bond.never-debated": [
+          "Bond was left out. That isn't the same as not showing up.",
+          "Bond wrote out answers and gave them to the papers. Did you read them?"
+        ],
+        "bond.no-details": [
+          "Hard to give details when nobody hands you the microphone."
+        ],
+        "bond.what-about-ice": [
+          "Bond wrote an answer on that, after the debate. Safety, not fear. It's a start."
+        ]
+      },
+      "source": "debate_participation; Patch, April 2, 2026"
+    },
+    {
+      "id": "knows-money",
+      "issue": "jobs",
+      "kind": "record",
+      "short": "Knows how money works",
+      "claim": "Bond has a Dartmouth degree, a Harvard MBA and years as a Wall Street fund manager.",
+      "say": [
+        "A Harvard MBA and years running a fund. Bond can read a budget.",
+        "I'd like one person down there who knows what a balance sheet is.",
+        "I'd like somebody who's handled real money, and knows what can go wrong with it.",
+        "Somebody down there ought to be able to read a budget before they sign it.",
+        "I balance a checkbook. I'd like it if they could."
+      ],
+      "ask": [
+        "Wouldn't it help to have somebody who's run a fund?",
+        "Does it matter to you that Bond knows how money works?"
+      ],
+      "answers": {
+        "bond.what-about-taxes": [
+          "Bond can read a budget. That's where a tax starts."
+        ]
+      },
+      "source": "background"
+    },
+    {
+      "id": "affordability",
+      "issue": "cost-of-living",
+      "kind": "principle",
+      "short": "For affordability",
+      "claim": "Bond supports affordability measures. Few details are available.",
+      "say": [
+        "Bond talks about what things cost. So do I, every time I'm at the register.",
+        "There isn't much on paper. But what things cost is the right subject.",
+        "Affordability. It's one word, and it's the one I'd have picked.",
+        "Eggs, gas, rent. I don't need a speech about it.",
+        "What things cost. At least that's what people really talk about."
+      ],
+      "ask": [
+        "Bond says affordability. Is there more to it than the word?",
+        "Who's talking about what things cost? Bond is, isn't that right?"
+      ],
+      "answers": {
+        "bond.no-details": [
+          "It's short, I know. It's still the right subject."
+        ],
+        "mejia.twenty-five": [
+          "A higher wage doesn't lower the rent."
+        ]
+      },
+      "source": "positions: Affordability"
+    },
+    {
+      "id": "healthcare-access",
+      "issue": "healthcare",
+      "kind": "principle",
+      "short": "Access to healthcare",
+      "claim": "Bond supports healthcare access. Few details are available.",
+      "say": [
+        "Bond's for access to healthcare. I'd start there too, before the fighting.",
+        "Getting in the doctor's door is the first problem. Bond at least says so.",
+        "I don't need a slogan. I need an appointment.",
+        "Try getting a doctor before the end of the month.",
+        "First get people in to see somebody. Argue about the rest after."
+      ],
+      "ask": [
+        "Bond says access to healthcare. Is that the same as paying for it?",
+        "Shouldn't getting in the door come first?"
+      ],
+      "answers": {
+        "mejia.medicare-for-all": [
+          "I'd settle for getting an appointment first."
+        ]
+      },
+      "source": "positions: Healthcare"
+    },
+    {
+      "id": "better-schools",
+      "issue": "education",
+      "kind": "principle",
+      "short": "Better schools",
+      "claim": "Bond supports education improvements. Few details are available.",
+      "say": [
+        "Bond wants better schools. Nobody's against that, and somehow it never comes first.",
+        "Bond's list is short, and schools are on it.",
+        "Start with the schools and you fix a lot of the rest.",
+        "The schools are why people move here. Somebody ought to say so.",
+        "I'd put the schools at the top, too."
+      ],
+      "ask": [
+        "Why doesn't anybody start with the schools? Bond says schools.",
+        "Did you know Bond has the schools on the list?"
+      ],
+      "answers": {
+        "mejia.college-and-loans": [
+          "Fix the schools first. Then we'll talk about college."
+        ],
+        "hathaway.cap-the-rate": [
+          "That helps at eighteen. I'm thinking about eight."
+        ]
+      },
+      "source": "positions: Education"
+    },
+    {
+      "id": "conviction",
+      "issue": "trust",
+      "kind": "record",
+      "against": true,
+      "short": "The fraud conviction",
+      "claim": "Bond was convicted of fraud in 2002 and sentenced to more than 12 years in federal prison. The clients who lost money included pension funds, and Bond admitted taking more than $6.9 million in kickbacks.",
+      "say": [
+        "A pension fund scheme. Nearly seven million dollars. I can't get past that.",
+        "Twelve and a half years isn't a parking ticket.",
+        "Bond went to prison over pension money. That's somebody's retirement.",
+        "Convicted of fraud, and asking for my vote.",
+        "People worked their whole lives for that pension money.",
+        "I can forgive the fraud. I don't have to hire it."
+      ],
+      "ask": [
+        "Wasn't it a pension fund? Seven million dollars?",
+        "Can you get past the conviction? I'm asking."
+      ],
+      "answers": {
+        "bond.served": [
+          "Served the time, yes. It was still a pension fund."
+        ],
+        "bond.knows-money": [
+          "That's exactly what worries me."
+        ],
+        "bond.left-out": [
+          "I'd have had one question, and it's about the pension fund."
+        ]
+      },
+      "source": "fraud_conviction"
+    },
+    {
+      "id": "no-details",
+      "issue": "cost-of-living",
+      "kind": "principle",
+      "against": true,
+      "short": "Not much on paper",
+      "claim": "Few details are available on what Bond would do.",
+      "say": [
+        "I went looking for Bond's plan. I wanted more than headings.",
+        "For affordability, for schools. Who isn't?",
+        "I'd read the plan if there were more to read.",
+        "You can't argue with Bond's list. You can't do much else with it either.",
+        "I asked around about Bond. Nobody could tell me what the plan is.",
+        "A good subject isn't a plan."
+      ],
+      "ask": [
+        "Have you found anything on what Bond would actually do?",
+        "Is there more to Bond's plan that I've missed?"
+      ],
+      "answers": {
+        "bond.affordability": [
+          "Everybody's for affordability. How?"
+        ],
+        "bond.better-schools": [
+          "Better how? That's the whole question."
+        ],
+        "bond.healthcare-access": [
+          "Access is a word. I'd want a page."
+        ]
+      },
+      "source": "positions: limited details available"
+    },
+    {
+      "id": "never-debated",
+      "issue": "national",
+      "subject": "debate",
+      "kind": "record",
+      "against": true,
+      "after_news": "debate-night",
+      "short": "Never faced the other two",
+      "claim": "Bond was not in the only debate, so voters did not see Bond questioned beside the other two.",
+      "say": [
+        "One debate, and Bond wasn't in it. I've only seen the other two pushed.",
+        "I'd want to see someone take a hard question first.",
+        "How do you pick somebody who wasn't in the debate?",
+        "I can't tell you how Bond handles being told no."
+      ],
+      "ask": [
+        "How do you judge somebody you've never seen in a debate?",
+        "Did you ever hear Bond take on the other two?"
+      ],
+      "answers": {
+        "bond.left-out": [
+          "Whoever's fault it is, I still never saw Bond questioned."
+        ],
+        "bond.neither-party": [
+          "Independent, sure. I still never saw Bond up against the other two."
+        ]
+      },
+      "source": "debate_participation"
+    },
+    {
+      "id": "what-about-ice",
+      "issue": "immigration",
+      "kind": "principle",
+      "against": true,
+      "short": "Where is Bond on ICE?",
+      "claim": "Few details are available on what Bond would do about immigration enforcement.",
+      "say": [
+        "I couldn't tell you what Bond would do about ICE. That's my whole question.",
+        "On immigration I know where two of them stand.",
+        "If you're scared of a raid, you need more from Bond than a sentence or two.",
+        "There are people here who need a straight answer on ICE. From all three.",
+        "Keep ICE or end it? The other two have said. I'd ask Bond that first."
+      ],
+      "ask": [
+        "Where is Bond on ICE? Do you know?",
+        "What would Bond change about ICE, do you think?"
+      ],
+      "answers": {
+        "bond.neither-party": [
+          "Then what would Bond do about the raids? I'd want to know."
+        ]
+      },
+      "source": "positions: limited details available"
+    },
+    {
+      "id": "what-about-taxes",
+      "issue": "taxes",
+      "kind": "principle",
+      "against": true,
+      "short": "What about property taxes?",
+      "claim": "Few details are available on what Bond would do about property taxes.",
+      "say": [
+        "Ask what Bond would do about property taxes. I'd like to know, too.",
+        "I've got a tax bill, and I couldn't tell you what Bond would do about it.",
+        "The other two argue about my taxes. With Bond I'd be guessing.",
+        "Property tax is the bill I mind the most. I'd want Bond's whole plan, not a line.",
+        "Somebody tell me how Bond would get a property tax bill down."
+      ],
+      "ask": [
+        "What would Bond do about property taxes? Does anybody know?",
+        "What would Bond do for somebody with my tax bill?"
+      ],
+      "answers": {
+        "bond.knows-money": [
+          "Then what would Bond do about my tax bill?"
+        ]
+      },
+      "source": "positions: limited details available"
+    }
+  ]
 }

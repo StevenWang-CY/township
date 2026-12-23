@@ -52,5 +52,325 @@
     "roads": -0.2,
     "debt": -0.3,
     "windfall": 0.6
-  }
+  },
+  "arguments": [
+    {
+      "id": "reason-to-stop",
+      "issue": "development",
+      "kind": "principle",
+      "short": "A reason to stop here",
+      "claim": "A riverwalk, a market commons and a canoe put-in would give people a reason to park, walk and spend money on Main Street.",
+      "say": [
+        "People drive straight through us. Give them somewhere to stop.",
+        "A riverwalk and a real market green. That's a reason to park the car.",
+        "Every town around here can pave a road. We've got a ruined mill on a slow green river.",
+        "You don't stop in Millbrook now. You slow down for it.",
+        "Put in a walk and a place to launch a canoe, and somebody buys a sandwich after.",
+        "What do we have that the next town doesn't? That river. And you can hardly get to it."
+      ],
+      "ask": [
+        "Would people really stop for a walk by the river?",
+        "When did you last see somebody from out of town on Main Street, on purpose?"
+      ],
+      "answers": {
+        "greenway.mown-forever": [
+          "There's two million set aside in the plan just to keep it up.",
+          "That's what the endowment is for. Two million of it."
+        ],
+        "greenway.village-side": [
+          "A busy Main Street pays taxes too. That helps both sides.",
+          "Fill up Main Street and the Crossing's bill gets lighter, not heavier."
+        ],
+        "bonds.one-time-money": [
+          "We already own nine acres on a river. When do we ever get to use them?",
+          "Then spend it once, on something people come to see."
+        ]
+      }
+    },
+    {
+      "id": "empty-storefronts",
+      "issue": "development",
+      "kind": "record",
+      "short": "Three empty storefronts",
+      "claim": "Three storefronts on Main Street stand empty, and foot traffic is the only lasting fix. Comparable riverfront commons in the region cut village vacancy within five years.",
+      "say": [
+        "Three storefronts empty on Main. Nothing fills them but feet.",
+        "Other river towns filled their storefronts inside five years. We could.",
+        "Count the dark windows on Main Street. I get to three before the corner.",
+        "A shop needs people walking past it. When did you last see that on Main?",
+        "Drop the rent all you like. Nobody opens a shop on a street with no one on it.",
+        "You can see your own reflection in half of Main Street."
+      ],
+      "ask": [
+        "Would a park fill those three storefronts? Did it work anywhere else?",
+        "What does it take to get a shop back on Main?"
+      ],
+      "answers": {
+        "greenway.bridge-still-posted": [
+          "Fix the bridge and it still leads to three empty storefronts.",
+          "Fine, fix the bridge. And what are people crossing it to get to?"
+        ],
+        "greenway.chestnut-row-rents": [
+          "Three dark windows never kept anybody's rent down.",
+          "A dead street isn't cheap to live on either."
+        ],
+        "bonds.levy-cut": [
+          "Twenty dollars a month off the bill, and Main Street still dark by six.",
+          "That's twenty dollars a month. Where on Main would you spend it?"
+        ]
+      }
+    },
+    {
+      "id": "smokestack-stays",
+      "issue": "heritage",
+      "kind": "story",
+      "short": "The smokestack stays",
+      "claim": "The ruins would be stabilized and the smokestack kept under a signed covenant, with a walk that names the mill's trades.",
+      "say": [
+        "They put it in writing: the smokestack stays.",
+        "The loom floor, the dye house, the wheelhouse. Somebody would finally write the names down.",
+        "That mill has sat behind a fence since '89. I'd like to walk through it once.",
+        "The Historical Society wouldn't sign until the ruins were protected. They signed.",
+        "Six hundred jobs went out of that building. It ought to say so somewhere."
+      ],
+      "ask": [
+        "Is it true they'd have to keep the smokestack? In writing?",
+        "What do you want to happen to the old mill?"
+      ]
+    },
+    {
+      "id": "crumbling-bank",
+      "issue": "flood",
+      "kind": "number",
+      "short": "Two rescues off that bank",
+      "claim": "The plan regrades and replants the eroding bank at the ruins, the same bank that has seen two water rescues in three years.",
+      "say": [
+        "Two water rescues in three years off that bank. The plan regrades it.",
+        "That bank is going into the river whether we vote for a park or not.",
+        "Walk down by the ruins after a wet week and look how much ground is gone.",
+        "The greenway isn't only a path. They'd plant the bank and hold it up."
+      ],
+      "ask": [
+        "Didn't they have to pull somebody off that bank? Twice?",
+        "If we don't do the park, who holds up that bank?"
+      ],
+      "answers": {
+        "greenway.flood-plain": [
+          "The bank is washing out either way. This plan at least plants it.",
+          "It floods now, with nothing holding it. They'd regrade the whole bank."
+        ],
+        "roads.culvert-nine": [
+          "A new pipe won't hold that bank up.",
+          "Fix the pipe, and the bank still goes in the river."
+        ]
+      }
+    },
+    {
+      "id": "keep-the-young",
+      "issue": "youth",
+      "kind": "principle",
+      "short": "Somewhere worth staying",
+      "claim": "Trails, a put-in and a commons are the cheapest argument a small town can make to its own twenty-somethings for staying.",
+      "say": [
+        "Ask anyone under thirty what there is to stay for. Then show them the river.",
+        "Kids grow up here, and then they grow up somewhere else. Give them a reason.",
+        "A trail's the cheapest way I know to tell young people we want them here.",
+        "A trail, somewhere to put a boat in, somewhere to sit. They move away for less than that.",
+        "The young ones aren't asking for much. A place to be."
+      ],
+      "ask": [
+        "What would it take to make the young ones stay?",
+        "If you were twenty, would you stay here? Would a trail do it?"
+      ],
+      "answers": {
+        "greenway.chestnut-row-rents": [
+          "Families are leaving now, and nobody's built a park yet.",
+          "People are already going. It isn't the park doing it."
+        ],
+        "bonds.their-own-park": [
+          "They can't pick their own park from two states away.",
+          "A clean book's no use to them once they've gone."
+        ],
+        "roads.forty-kids": [
+          "Get them to school on a good road, sure. At eighteen they'll take it out of town."
+        ]
+      }
+    },
+    {
+      "id": "donor-match",
+      "issue": "windfall",
+      "kind": "number",
+      "after_news": "greenway-match",
+      "short": "Two million, matched",
+      "claim": "A donor has pledged a dollar-for-dollar match of up to $2 million, but only if the town commits the surplus at the November 3 meeting.",
+      "say": [
+        "Somebody put two million dollars on the table. It goes away if we don't move.",
+        "A dollar for every dollar, up to two million. When does that happen here?",
+        "The match takes the trail over the river, all the way to Community Fields.",
+        "I don't much care who the donor is. I care that it's two million."
+      ],
+      "ask": [
+        "Is it true somebody will match it, dollar for dollar? What's the catch?",
+        "Do we really lose the two million if we wait?"
+      ],
+      "answers": {
+        "greenway.village-side": [
+          "The match carries the trail over the river to Community Fields. Both sides."
+        ],
+        "bonds.one-time-money": [
+          "One-time money, yes. And a match you get offered once."
+        ],
+        "roads.everyone-uses-them": [
+          "Nobody's offering to match the asphalt."
+        ]
+      }
+    },
+    {
+      "id": "mown-forever",
+      "issue": "windfall",
+      "kind": "principle",
+      "against": true,
+      "short": "A park is mowed forever",
+      "claim": "Mowing, plowing, policing and insurance outlive any endowment, and a park with no money in year ten looks worse than no park at all.",
+      "say": [
+        "Who mows the new park in year ten? Nobody ever answers that one.",
+        "You don't buy a park once. You buy it every spring.",
+        "A ribbon costs nothing. It's the fifteenth summer I worry about.",
+        "Every park looks good the day it opens. Go and look at one a town forgot.",
+        "Mowing, plowing, insurance. None of that is in the pretty picture of the park."
+      ],
+      "ask": [
+        "Who mows it when the money's gone?",
+        "What does a park cost in year ten? Has anybody said?"
+      ],
+      "answers": {
+        "greenway.reason-to-stop": [
+          "People will stop once. Then somebody has to keep it nice.",
+          "And who's paying to mow it the year nobody comes?"
+        ],
+        "greenway.smokestack-stays": [
+          "Saving it once is the easy part. Old walls want money every year."
+        ],
+        "greenway.donor-match": [
+          "Does the donor come back and mow it?"
+        ],
+        "greenway.keep-the-young": [
+          "A park gone to weeds won't keep anybody."
+        ]
+      }
+    },
+    {
+      "id": "bridge-still-posted",
+      "issue": "roads",
+      "kind": "number",
+      "against": true,
+      "short": "The bridge stays at eight tons",
+      "claim": "It does not fix the posted bridge, a single culvert or one mile of poor pavement. What is failing now stays failing.",
+      "say": [
+        "Lovely walk. And the fire engine still can't cross the bridge beside it.",
+        "Pretty doesn't fix a bridge.",
+        "Twelve million dollars, and the sign on the bridge would still say eight tons.",
+        "You'd have a trail right up to a bridge the school bus can't use.",
+        "All that nice walk, and a school bus still can't get over the river."
+      ],
+      "ask": [
+        "And the bridge? Does the park do anything about the bridge?",
+        "So we'd have a trail, and the engine still goes the long way around?"
+      ],
+      "answers": {
+        "greenway.empty-storefronts": [
+          "You won't fill a shop if the delivery truck can't get to it.",
+          "Any shop needs a truck, and the truck can't cross."
+        ],
+        "greenway.crumbling-bank": [
+          "And when somebody falls in, how does the engine get there? The long way.",
+          "Hold up the bank, and the bridge beside it still can't take an engine."
+        ]
+      }
+    },
+    {
+      "id": "flood-plain",
+      "issue": "flood",
+      "kind": "record",
+      "against": true,
+      "short": "It sits in the flood plain",
+      "claim": "The riverfront is in the flood plain. A bad spring could put new trail under water and the repair bill on the town.",
+      "say": [
+        "That whole stretch by the mill is flood plain. The river gets a vote every April.",
+        "Build a park there and the river sends you the bill.",
+        "One bad spring and we'd be fishing our new benches out of the dam.",
+        "I've seen where the water comes up to. It's right where they drew the path."
+      ],
+      "ask": [
+        "Isn't all of that under water every April?",
+        "What happens to a park when the river comes up?"
+      ],
+      "answers": {
+        "greenway.reason-to-stop": [
+          "Nobody parks for a walk that's under water.",
+          "People will stop to watch that park float by."
+        ],
+        "greenway.smokestack-stays": [
+          "They can sign all the papers they like. The river hasn't signed anything.",
+          "A signature doesn't keep the water out."
+        ],
+        "greenway.crumbling-bank": [
+          "You can plant that bank. The river still comes over it."
+        ]
+      }
+    },
+    {
+      "id": "chestnut-row-rents",
+      "issue": "youth",
+      "kind": "story",
+      "against": true,
+      "short": "Rents on Chestnut Row",
+      "claim": "The same park that fills storefronts can raise rents on Chestnut Row and push out the mill families it says it honors.",
+      "say": [
+        "Make the river pretty and watch what Chestnut Row rents for.",
+        "Nice for the people who own. Ask the ones who rent.",
+        "The families that worked in that mill are the first ones a park would price out.",
+        "Somebody gets a better view, and somebody else gets a letter from the landlord."
+      ],
+      "ask": [
+        "What does a nice park do to the rents on Chestnut Row?",
+        "Who gets to stay, once it's pretty?"
+      ],
+      "answers": {
+        "greenway.keep-the-young": [
+          "Young people stay if they can pay the rent. That part isn't on the drawing.",
+          "The young ones rent. Ask what a view does to the rent."
+        ],
+        "greenway.empty-storefronts": [
+          "The shops fill up, the rents go up, and then who's left living here?"
+        ]
+      }
+    },
+    {
+      "id": "village-side",
+      "issue": "development",
+      "kind": "principle",
+      "against": true,
+      "short": "All on the Village side",
+      "claim": "The walk is on the Village side of the river, while most of the tax base that pays for it is in Harlow Crossing.",
+      "say": [
+        "The park's all on the Village side. Most of the money comes from the Crossing.",
+        "Funny how the pretty thing always lands on the same side of the river.",
+        "Look at the map. Now look at who pays the taxes.",
+        "The Crossing pays for most of it and gets to drive over and look."
+      ],
+      "ask": [
+        "Is there anything in it for the Crossing side?",
+        "Why is it always the Village side of the river?"
+      ],
+      "answers": {
+        "greenway.reason-to-stop": [
+          "People would stop in the Village. The Crossing gets the bill."
+        ],
+        "greenway.donor-match": [
+          "The match might cross the river. The twelve million doesn't."
+        ]
+      }
+    }
+  ]
 }

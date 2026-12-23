@@ -1,10 +1,9 @@
 {
   "name": "Parsippany-Troy Hills",
   "county": "Morris County",
-  "tagline": "The Suburban Melting Pot",
+  "tagline": "Route 46 and the lake",
   "accent_color": "#2DA8A8",
   "map": {"kind": "tiled", "path": "assets/maps/nj11-2026/parsippany.tmj", "preview_path": "assets/maps/nj11-2026/parsippany-preview.png"},
-  "ambient_sound": "parsippany_ambient.ogg",
   "weather_schedule": ["clear", "cloudy", "rain", "clear", "snow"],
   "demographics": {
     "population": 56397,
@@ -22,15 +21,15 @@
   },
   "character": "District's largest town, dramatically Asian-American (primarily Indian/South Asian). Corporate hub, swing-voter territory.",
   "landmarks": [
-    { "name": "Route 46", "x": 100, "y": 350, "width": 1000, "height": 35, "color": "#B0A090", "type": "road", "description": "Wide commercial corridor through Parsippany" },
-    { "name": "Corporate Park", "x": 800, "y": 150, "width": 200, "height": 150, "color": "#607090", "type": "building", "description": "Glass-and-brick corporate office park" },
-    { "name": "Lake Parsippany", "x": 200, "y": 150, "width": 180, "height": 140, "color": "#70B8D0", "type": "park", "description": "Lakeside community area with canoes" },
-    { "name": "Hindu Temple", "x": 600, "y": 200, "width": 100, "height": 100, "color": "#D4A060", "type": "church", "description": "Hindu temple serving the South Asian community" },
-    { "name": "Indian Grocery", "x": 450, "y": 250, "width": 120, "height": 60, "color": "#2DA8A8", "type": "building", "description": "Indian grocery and sweets along Route 46" },
-    { "name": "Public Library", "x": 350, "y": 500, "width": 120, "height": 80, "color": "#A0C4E8", "type": "building", "description": "Parsippany Public Library" },
-    { "name": "Residential Area", "x": 150, "y": 500, "width": 160, "height": 120, "color": "#C4B5A0", "type": "housing", "description": "Suburban split-level residential subdivisions" },
-    { "name": "NJ Transit Stop", "x": 700, "y": 500, "width": 100, "height": 60, "color": "#8B7355", "type": "transport", "description": "Park-and-ride bus stop" },
-    { "name": "Community Center", "x": 900, "y": 450, "width": 130, "height": 90, "color": "#A0C4B0", "type": "building", "role": "polling_place", "description": "Community programming and recreation center" }
+    { "name": "Route 46", "x": 100, "y": 320, "width": 1000, "height": 32, "color": "#B0A090", "type": "road", "description": "Wide commercial corridor through Parsippany" },
+    { "name": "Corporate Park", "x": 784, "y": 64, "width": 160, "height": 112, "color": "#607090", "type": "building", "description": "Glass-and-brick corporate office park" },
+    { "name": "Lake Parsippany", "x": 40, "y": 160, "width": 400, "height": 80, "color": "#70B8D0", "type": "park", "description": "Lakeside community area with canoes" },
+    { "name": "Hindu Temple", "x": 560, "y": 128, "width": 128, "height": 112, "color": "#D4A060", "type": "church", "description": "Hindu temple serving the South Asian community" },
+    { "name": "Indian Grocery", "x": 352, "y": 224, "width": 160, "height": 96, "color": "#2DA8A8", "type": "building", "description": "Indian grocery and sweets along Route 46" },
+    { "name": "Public Library", "x": 304, "y": 512, "width": 160, "height": 96, "color": "#A0C4E8", "type": "building", "description": "Parsippany Public Library" },
+    { "name": "Residential Area", "x": 96, "y": 496, "width": 192, "height": 112, "color": "#C4B5A0", "type": "housing", "description": "Suburban split-level residential subdivisions" },
+    { "name": "NJ Transit Stop", "x": 576, "y": 480, "width": 192, "height": 48, "color": "#8B7355", "type": "transport", "description": "Park-and-ride bus stop" },
+    { "name": "Community Center", "x": 800, "y": 464, "width": 176, "height": 96, "color": "#A0C4B0", "type": "building", "role": "polling_place", "description": "Community programming and recreation center" }
   ],
   "color_theme": {
     "primary": "#E8A245",

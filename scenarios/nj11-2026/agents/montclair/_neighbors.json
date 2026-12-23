@@ -7,14 +7,14 @@
       "name": "Laura Carter",
       "age": 66,
       "occupation": "Library assistant",
-      "household": "Roommates",
+      "household": "Lives alone",
       "income_bracket": "~$38k",
       "language": "English",
       "political_registration": "unaffiliated",
       "initial_lean": "mejia",
       "top_concerns": [
         "keeping the clinic open",
-        "college costs for the kids",
+        "what college costs now",
         "traffic on the highway"
       ],
       "home": "Bay Street Station",
@@ -89,7 +89,7 @@
       "name": "Ana Núñez",
       "age": 57,
       "occupation": "Hospital unit clerk",
-      "household": "Single parent of one",
+      "household": "Married, kids grown",
       "income_bracket": "~$48k",
       "language": "English",
       "political_registration": "democrat",
@@ -150,7 +150,7 @@
       ],
       "idle_thoughts": [
         "The price of eggs again.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.76,
       "persuadability": 0.39,
@@ -235,7 +235,7 @@
       "name": "Min Choi",
       "age": 72,
       "occupation": "Retired teacher",
-      "household": "Single parent of one",
+      "household": "Married, kids grown",
       "income_bracket": "pension",
       "language": "English",
       "political_registration": "democrat",
@@ -317,15 +317,15 @@
       "name": "Terrence Harris",
       "age": 67,
       "occupation": "Accounts payable specialist",
-      "household": "Single parent of one",
+      "household": "Widowed, lives alone",
       "income_bracket": "~$68k",
       "language": "English",
       "political_registration": "democrat",
       "initial_lean": "mejia",
       "top_concerns": [
         "small businesses hanging on",
-        "how ICE enforcement is landing on neighbours",
-        "college costs for the kids"
+        "how ICE enforcement is landing on neighbors",
+        "what college costs now"
       ],
       "home": "Bay Street Station",
       "workplace": "Watchung Plaza",
@@ -536,7 +536,7 @@
       ],
       "idle_thoughts": [
         "Someone left a flyer on the porch.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.54,
       "persuadability": 0.51,
@@ -821,7 +821,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Should call my sister back."
       ],
       "turnout": 0.56,
@@ -991,7 +991,7 @@
       "top_concerns": [
         "small businesses hanging on",
         "traffic on the highway",
-        "college costs for the kids"
+        "what college costs now"
       ],
       "home": "Bay Street Station",
       "workplace": "Boutique Row",
@@ -1132,7 +1132,7 @@
       ],
       "idle_thoughts": [
         "The bus was late again.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.42,
       "persuadability": 0.53,

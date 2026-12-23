@@ -1,10 +1,9 @@
 {
   "name": "Dover",
   "county": "Morris County",
-  "tagline": "The Working-Class Heart",
+  "tagline": "Blackwell Street and the station",
   "accent_color": "#E8763B",
   "map": {"kind": "tiled", "path": "assets/maps/nj11-2026/dover.tmj", "preview_path": "assets/maps/nj11-2026/dover-preview.png"},
-  "ambient_sound": "dover_ambient.ogg",
   "weather_schedule": ["clear", "cloudy", "rain", "clear", "snow"],
   "demographics": {
     "population": 18435,
@@ -32,15 +31,15 @@
   },
   "character": "Majority-Hispanic working-class town. 51.5% foreign-born. Median income less than half of Randolph's. The community most directly affected by ICE enforcement and healthcare affordability. Profoundly underrepresented in NJ-11 political coverage.",
   "landmarks": [
-    { "name": "Blackwell Street", "x": 200, "y": 380, "width": 800, "height": 30, "color": "#D4A574", "type": "road", "description": "Historic main street" },
-    { "name": "Dover Station", "x": 100, "y": 550, "width": 140, "height": 90, "color": "#8B7355", "type": "transport", "description": "NJ Transit commuter rail station" },
-    { "name": "St. Mary's Church", "x": 750, "y": 180, "width": 110, "height": 120, "color": "#C9B896", "type": "church", "description": "Catholic church serving the community" },
-    { "name": "La Finca Restaurant", "x": 350, "y": 280, "width": 100, "height": 70, "color": "#E8763B", "type": "building", "description": "Colombian/Latino restaurant" },
-    { "name": "Public Library", "x": 550, "y": 500, "width": 120, "height": 80, "color": "#A0C4E8", "type": "building", "role": "polling_place", "description": "Dover Public Library" },
-    { "name": "Factory", "x": 950, "y": 300, "width": 160, "height": 120, "color": "#7A7A7A", "type": "building", "description": "Factory and warehouse district" },
-    { "name": "Public Housing", "x": 150, "y": 150, "width": 140, "height": 90, "color": "#C4B5A0", "type": "housing", "description": "Public housing complex" },
-    { "name": "Bodega Row", "x": 500, "y": 280, "width": 120, "height": 60, "color": "#E8A060", "type": "building", "description": "Bodegas, taquerias, barber shops" },
-    { "name": "Town Park", "x": 400, "y": 600, "width": 180, "height": 140, "color": "#7CB87C", "type": "park", "description": "Public park and gathering space" }
+    { "name": "Blackwell Street", "x": 200, "y": 328, "width": 800, "height": 48, "color": "#D4A574", "type": "road", "description": "Historic main street" },
+    { "name": "Dover Station", "x": 64, "y": 480, "width": 160, "height": 112, "color": "#8B7355", "type": "transport", "description": "NJ Transit commuter rail station" },
+    { "name": "St. Mary's Church", "x": 800, "y": 160, "width": 128, "height": 112, "color": "#C9B896", "type": "church", "description": "Catholic church serving the community" },
+    { "name": "La Finca Restaurant", "x": 288, "y": 176, "width": 144, "height": 112, "color": "#E8763B", "type": "building", "description": "Colombian/Latino restaurant" },
+    { "name": "Public Library", "x": 576, "y": 464, "width": 160, "height": 112, "color": "#A0C4E8", "type": "building", "role": "polling_place", "description": "Dover Public Library" },
+    { "name": "Factory", "x": 944, "y": 176, "width": 192, "height": 112, "color": "#7A7A7A", "type": "building", "description": "Factory and warehouse district" },
+    { "name": "Public Housing", "x": 48, "y": 32, "width": 288, "height": 112, "color": "#C4B5A0", "type": "housing", "description": "Public housing complex" },
+    { "name": "Bodega Row", "x": 432, "y": 224, "width": 256, "height": 112, "color": "#E8A060", "type": "building", "description": "Bodegas, taquerias, barber shops" },
+    { "name": "Town Park", "x": 384, "y": 464, "width": 176, "height": 152, "color": "#7CB87C", "type": "park", "description": "Public park and gathering space" }
   ],
   "color_theme": {
     "primary": "#D4A056",
