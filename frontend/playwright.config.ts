@@ -22,7 +22,8 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     colorScheme: "light",
-    reducedMotion: "reduce",
+    // Tests that are about movement turn it back on.
+    contextOptions: { reducedMotion: "reduce" },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

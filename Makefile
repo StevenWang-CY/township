@@ -16,8 +16,11 @@ PYTHON ?= python3
 else
 PYTHON ?= $(UV) run --locked --extra dev python
 endif
+# uvicorn waits for a run in progress before it stops, and a campaign is long:
+# Ctrl-C (or a reload) gives it this many seconds.
+UVICORN_STOP := --timeout-graceful-shutdown 3
 
-.PHONY: help install dev dev-backend dev-frontend test test-e2e lint format build demo demo-build demo-preview demo-cache capture-setup capture-media sim docker maps
+.PHONY: help install dev dev-backend dev-frontend test test-e2e social lint format build demo demo-build demo-preview demo-cache capture-setup capture-media sim docker maps
 
 help: ## Show this help
 	@printf "\n  \033[1mTownship\033[0m — AI residents deliberating in a living pixel town\n\n"
@@ -40,7 +43,7 @@ dev: ## Run backend (:8001) + frontend (:5173) together; Ctrl-C stops both
 	wait
 
 dev-backend: ## Backend only: uvicorn with auto-reload on :8001 (override with PORT=)
-	$(PYTHON) -m uvicorn backend.main:app --reload --port $(PORT)
+	$(PYTHON) -m uvicorn backend.main:app --reload --port $(PORT) $(UVICORN_STOP)
 
 dev-frontend: ## Frontend only: Vite dev server on :5173 (proxies /api + /ws)
 	cd frontend && npm run dev
@@ -53,6 +56,9 @@ test: ## Run backend tests (no API keys needed) + frontend type-check
 
 test-e2e: ## Run the zero-backend Chromium, mobile, and WCAG browser suite
 	cd frontend && npm run test:e2e
+
+social: ## Check how residents meet, talk and change their minds: seeded campaigns, offline, every number held to a range
+	$(PYTHON) scripts/social_report.py
 
 lint: ## Ruff over backend + tests, ESLint over the frontend
 	$(PYTHON) -m ruff check backend tests
@@ -68,7 +74,7 @@ build: ## Production frontend build → frontend/dist
 demo: build ## Zero-key local app: build the UI, then serve it with the deterministic mock
 	@echo "Township demo — MockProvider, no API keys required."
 	@echo "Open http://localhost:$(PORT) once the server is up."
-	LLM_PROVIDER=mock $(PYTHON) -m uvicorn backend.main:app --port $(PORT)
+	LLM_PROVIDER=mock $(PYTHON) -m uvicorn backend.main:app --port $(PORT) $(UVICORN_STOP)
 
 demo-build: ## Build the zero-backend demo player (stages scenarios/*/demo caches) → frontend/dist-demo
 	cd frontend && npm run demo:build
@@ -76,24 +82,26 @@ demo-build: ## Build the zero-backend demo player (stages scenarios/*/demo cache
 demo-preview: ## Serve the built demo player locally (run 'make demo-build' first)
 	cd frontend && npm run demo:preview
 
-demo-cache: ## Record a campaign as a demo feed: SCENARIO=nj11-2026 PRESET=campaign DAYS=21 PROVIDER=claude-cli OUT=scenarios/$(SCENARIO)/demo/campaign_cache.json
+demo-cache: ## Record a campaign as a demo feed and cut its stories: SCENARIO=nj11-2026 PRESET=campaign DAYS=21 PROVIDER=claude-cli OUT=scenarios/$(SCENARIO)/demo/campaign_cache.json
 	$(eval SCENARIO ?= nj11-2026)
 	$(eval PRESET ?= campaign)
 	$(eval DAYS ?= 21)
 	$(eval PROVIDER ?= mock)
 	$(eval OUT ?= scenarios/$(SCENARIO)/demo/campaign_cache.json)
-	LLM_PROVIDER=$(PROVIDER) township run --scenario $(SCENARIO) --preset $(PRESET) --days $(DAYS) --provider $(PROVIDER) --yes --demo-out $(OUT)
+	LLM_PROVIDER=$(PROVIDER) $(PYTHON) -m backend.cli run --scenario $(SCENARIO) --preset $(PRESET) --days $(DAYS) --provider $(PROVIDER) --yes --demo-out $(OUT)
+	cd frontend && npm run story -- $(SCENARIO)
 
-maps: ## Regenerate the tileset, every town map + preview + postcard, the atlases, and the frontend tile metadata
+maps: ## Regenerate the tilesets, every town map + pictures + postcard, the atlases, and the frontend tile metadata
 	$(PYTHON) -m scripts.mapgen.moderntiles
 	@for dir in scenarios/*/; do \
 		id=$$(basename "$$dir"); \
-		if [ -d "$$dir/towns" ]; then $(PYTHON) -m scripts.mapgen.build_maps --scenario "$$id" --all --preview; fi; \
+		if [ -d "$$dir/towns" ]; then $(PYTHON) -m scripts.mapgen.build_maps --scenario "$$id" --all --preview || exit 1; fi; \
 	done
 	$(PYTHON) scripts/mapgen/render_postcards.py --all
 	$(PYTHON) -m scripts.mapgen.overworld --all
 	$(PYTHON) scripts/mapgen/export_window_gids.py
 	$(PYTHON) scripts/mapgen/export_road_gids.py
+	$(PYTHON) -m scripts.mapgen.bake --all
 	$(PYTHON) scripts/mapgen/validate_registry.py
 
 capture-setup: ## Install Playwright Chromium for automated product captures

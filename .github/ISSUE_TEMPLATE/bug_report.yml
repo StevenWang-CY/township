@@ -8,14 +8,14 @@ body:
     attributes:
       label: What happened
       description: What did you see? Error messages verbatim, please.
-      placeholder: The simulation started but the Dashboard shows every town at 0 agents...
+      placeholder: The run started, but the Ledger is empty and nobody is in Dover...
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: What you expected
-      placeholder: All four towns populated with their residents.
+      placeholder: All four towns with their residents in them.
     validations:
       required: true
   - type: textarea
@@ -26,7 +26,7 @@ body:
       placeholder: |
         1. make install
         2. make dev
-        3. Open /dashboard
+        3. Open the Ledger (/dashboard)
         4. ...
     validations:
       required: true
@@ -37,11 +37,13 @@ body:
       description: Which provider/mode were you running when it broke?
       options:
         - Mock (zero-key)
-        - Replay (cached simulation)
-        - Ollama (local)
+        - A recording (the hosted demo, or a replay)
+        - Claude subscription (claude CLI)
         - Anthropic API
         - AWS Bedrock
         - OpenAI API
+        - OpenRouter
+        - Ollama or LM Studio (local)
         - Not sure / other
     validations:
       required: true

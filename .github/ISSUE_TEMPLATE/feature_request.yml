@@ -8,7 +8,7 @@ body:
     attributes:
       label: The problem
       description: What's missing, awkward, or impossible today? Describe the need before the fix.
-      placeholder: When a simulation is running there's no way to tell which round we're in without watching the backend logs...
+      placeholder: To compare two runs of the same scenario I have to open both and line them up by hand...
     validations:
       required: true
   - type: textarea

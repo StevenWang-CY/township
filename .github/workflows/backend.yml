@@ -60,6 +60,14 @@ jobs:
               "$GITHUB_WORKSPACE/.venv/bin/township" run \
                 --scenario wheel-authored --provider mock --rounds 1
             test -n "$(find "$artifact_dir/runs" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+            # A shipped package has neighbors, whose words are data the wheel
+            # has to carry. A talk that cannot start is logged, not fatal.
+            LLM_PROVIDER=mock MOCK_DELAY_S=0 \
+              TOWNSHIP_RUNS_DIR="$artifact_dir/runs" \
+              TOWNSHIP_CACHE_PATH="$artifact_dir/latest-cache.json" \
+              "$GITHUB_WORKSPACE/.venv/bin/township" run \
+                --scenario millbrook-budget --provider mock 2>&1 | tee shipped.log
+            ! grep -E "Traceback|never got started|fell over" shipped.log
             LLM_PROVIDER=mock MOCK_DELAY_S=0 \
               "$GITHUB_WORKSPACE/.venv/bin/python" - <<'PY'
           from pathlib import Path

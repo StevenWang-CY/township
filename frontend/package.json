@@ -13,12 +13,14 @@
     "demo:build": "VITE_DEMO_MODE=1 vite build --outDir dist-demo --base ./",
     "postdemo:build": "node scripts/demo-404.mjs",
     "demo:preview": "vite preview --outDir dist-demo",
+    "story": "node scripts/build-story.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
     "lint": "eslint .",
     "test:visual": "VISUAL=1 playwright test --project=chromium-1x --project=chromium-2x",
-    "test:visual:update": "VISUAL=1 playwright test --project=chromium-1x --project=chromium-2x --update-snapshots"
+    "test:visual:update": "VISUAL=1 playwright test --project=chromium-1x --project=chromium-2x --update-snapshots",
+    "test:interactions": "playwright test --config playwright.interactions.config.ts"
   },
   "keywords": [
     "generative-agents",
@@ -29,13 +31,13 @@
   "author": "Chuyue Wang and Township contributors",
   "license": "MIT",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "dependencies": {
     "phaser": "^3.90.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
@@ -55,6 +57,6 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.1",
     "vite": "^8.1.5",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.11"
   }
 }
