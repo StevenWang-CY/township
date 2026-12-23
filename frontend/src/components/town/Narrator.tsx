@@ -55,7 +55,7 @@ export default function Narrator({ scene }: { scene: TownScene | null }) {
   if (value.kind === "card") {
     return (
       <div key={value.id} className={`day-card${leaving ? " leaving" : ""}`} aria-hidden="true">
-        <p className="day-card-date">{typeset(value.text)}</p>
+        <p className="day-card-date">{heading(typeset(value.text))}</p>
         {value.line && <p className="day-card-line">{heading(typeset(value.line))}</p>}
       </div>
     );
