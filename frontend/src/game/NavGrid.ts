@@ -8,10 +8,11 @@
  * pixels of detour wins), cut across grass when it is worth it, and avoid
  * the rail ballast.
  *
- * Routes are 4-connected with the heading carried in the search state and
- * a small turn penalty, so a walk is a handful of long straight legs with
- * clean 90° corners — the shape a four-direction sprite can actually walk
- * without sliding sideways. Pure module: no Phaser scene dependency.
+ * Routes are 4-connected. Each cell retains its best arrival and heading,
+ * with a small turn penalty favoring a handful of long straight legs and
+ * clean 90° corners — the shape a four-direction sprite can actually walk.
+ * This is deterministic heuristic routing, not a globally optimal search
+ * over every possible heading. Pure module: no Phaser scene dependency.
  *
  * Coordinates are world pixels throughout; cells are NAV_CELL px wide.
  */
@@ -58,12 +59,15 @@ export const GROUND_COST: Record<GroundKind, number> = {
   lot: 1.2,
 };
 const COST_BY_ID = [GROUND_COST.grass, GROUND_COST.sidewalk, GROUND_COST.road, GROUND_COST.rough, GROUND_COST.crosswalk, GROUND_COST.lot];
+/** What it adds to walk along the very edge of the pavement: people keep a
+ *  step from the wall and from the kerb, and to the middle of a path. */
+const EDGE_COST = 0.3;
 /** Cost of changing heading (px-equivalent): fewer, longer legs. */
 export const TURN_PENALTY = 6;
-/** Heuristic weight. Grass costs 1.6× the baseline the admissible estimate
- *  assumes, so a small weight keeps the search a narrow band along the
- *  route instead of a wide ellipse; routes stay visually optimal (corners
- *  and crossings come from the costs, not the estimate). */
+/** Heuristic weight. A small bias narrows exploration toward the goal.
+ *  Ground costs and turn penalties favor visually coherent routes, but
+ *  this weighted estimate and the shortcut pass do not guarantee the
+ *  globally cheapest route. */
 const H_WEIGHT = 1.3;
 /** The last hop onto an exact target may be this long and oblique. */
 export const FINAL_HOP_PX = 12;
@@ -74,7 +78,13 @@ export interface NavGridOptions {
   margin?: number;
   cell?: number;
   pad?: number;
+  /** Close off pockets: ground nobody can walk to (between two market
+   *  stalls, inside a hedge) is no place for anybody to be put. */
+  seal?: boolean;
 }
+
+/** A pocket is less than this share of all the walkable ground. */
+const POCKET = 0.04;
 
 const LOS_STEP = 4;
 /** Headings: up, right, down, left. */
@@ -217,6 +227,76 @@ export class NavGrid {
         }
       }
     }
+    if (opts.seal) this.sealPockets();
+    this.shyFromEdges();
+  }
+
+  /** Paving next to anything that is not paving costs a little more. */
+  private shyFromEdges(): void {
+    const paved = (idx: number) => !this.blocked[idx]
+      && (this.kind[idx] === KIND_ID.sidewalk || this.kind[idx] === KIND_ID.crosswalk || this.kind[idx] === KIND_ID.lot);
+    const edges: number[] = [];
+    for (let idx = 0; idx < this.cost.length; idx++) {
+      if (!paved(idx)) continue;
+      const c = idx % this.cols;
+      const r = (idx - c) / this.cols;
+      for (let d = 0; d < 4; d++) {
+        const nc = c + DIR_DC[d];
+        const nr = r + DIR_DR[d];
+        if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows || paved(nr * this.cols + nc)) continue;
+        edges.push(idx);
+        break;
+      }
+    }
+    for (const idx of edges) this.cost[idx] += EDGE_COST;
+  }
+
+  /** Flood the ground from every side, and fill in what the flood of the town
+   *  itself never reached. */
+  private sealPockets(): void {
+    const { blocked, cols, rows, queue } = this;
+    const area = new Int32Array(blocked.length);
+    const sizes = [0];
+    for (let from = 0; from < blocked.length; from++) {
+      if (blocked[from] || area[from]) continue;
+      const id = sizes.length;
+      let head = 0;
+      let tail = 0;
+      queue[tail++] = from;
+      area[from] = id;
+      while (head < tail) {
+        const at = queue[head++];
+        const c = at % cols;
+        const r = (at - c) / cols;
+        for (let d = 0; d < 4; d++) {
+          const nc = c + DIR_DC[d];
+          const nr = r + DIR_DR[d];
+          if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+          const to = nr * cols + nc;
+          if (blocked[to] || area[to]) continue;
+          area[to] = id;
+          queue[tail++] = to;
+        }
+      }
+      sizes.push(tail);
+    }
+    const least = POCKET * sizes.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < blocked.length; i++) if (area[i] && sizes[area[i]] < least) blocked[i] = 1;
+  }
+
+  /** Something is put down where people walk, for as long as it is wanted.
+   *  They go round its own outline, no wider. Returns what takes it away. */
+  putDown(rect: Rect): () => void {
+    const taken: number[] = [];
+    for (let y = Math.floor(rect.y / this.cell); y * this.cell < rect.y + rect.h; y++) {
+      for (let x = Math.floor(rect.x / this.cell); x * this.cell < rect.x + rect.w; x++) {
+        const idx = this.cellOf((x + 0.5) * this.cell, (y + 0.5) * this.cell);
+        if (idx < 0 || this.blocked[idx]) continue;
+        this.blocked[idx] = 1;
+        taken.push(idx);
+      }
+    }
+    return () => { for (const idx of taken.splice(0)) this.blocked[idx] = 0; };
   }
 
   /* ── Queries ─────────────────────────────────────────────── */
@@ -409,7 +489,7 @@ export class NavGrid {
    * Corner-waypoint path from `from` to `to` (world px), excluding `from`.
    * Every leg is axis-aligned except the final hop onto the exact `to`
    * (≤ FINAL_HOP_PX), so a four-direction sprite never slides. Ends exactly
-   * at `to` whenever `to` is (within a cell of) walkable ground. Returns
+   * at `to` when it is walkable, otherwise at the nearest safe cell. Returns
    * null when no route exists or the search budget is exhausted; callers
    * then stay put or ask for `nearestReachable`. With `noRoad`, a route
    * that would set foot on asphalt outside a crossing counts as no route
@@ -417,8 +497,29 @@ export class NavGrid {
    */
   findPath(from: Pt, to: Pt, opts?: { maxExpansions?: number; avoid?: AvoidPt[]; noRoad?: boolean }): Pt[] | null {
     const path = this.search(from, to, opts);
+    // Exact coordinates and the final axis-alignment pass must obey the
+    // same obstacle grid as the search. A failed route is safer than a
+    // waypoint tween through scenery.
+    if (path && !this.pathIsWalkable(from, path)) return null;
     if (path && opts?.noRoad && this.touchesRoad(from, path)) return null;
     return path;
+  }
+
+  private pathIsWalkable(from: Pt, path: Pt[]): boolean {
+    let prev = from;
+    let escapingStart = !this.isWalkable(from.x, from.y);
+    for (const p of path) {
+      const steps = Math.max(1, Math.ceil(Math.hypot(p.x - prev.x, p.y - prev.y) / (this.cell / 2)));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x = prev.x + (p.x - prev.x) * t;
+        const y = prev.y + (p.y - prev.y) * t;
+        if (this.isWalkable(x, y)) escapingStart = false;
+        else if (!escapingStart || Math.hypot(x - from.x, y - from.y) > FINAL_HOP_PX) return false;
+      }
+      prev = p;
+    }
+    return !escapingStart;
   }
 
   /** Does any point along the legs of `path` fall on asphalt (crossings excepted)? */
@@ -437,26 +538,40 @@ export class NavGrid {
     return false;
   }
 
-  private search(from: Pt, to: Pt, opts?: { maxExpansions?: number; avoid?: AvoidPt[] }): Pt[] | null {
-    const goal = this.nearestWalkable(to.x, to.y, 96);
+  private search(from: Pt, to: Pt, opts?: { maxExpansions?: number; avoid?: AvoidPt[]; noRoad?: boolean }): Pt[] | null {
+    const goal = this.nearestWalkable(to.x, to.y, 96, { avoidRoad: opts?.noRoad });
     if (!goal) return null;
-    const goalHop = Math.hypot(goal.x - to.x, goal.y - to.y);
-    const finalPt = goalHop <= FINAL_HOP_PX ? to : goal;
+    // Snapping out of scenery is intentional. Never restore the requested
+    // coordinate just because it is only a few pixels inside a wall.
+    const finalPt = this.isWalkable(to.x, to.y) ? to : goal;
+    if (opts?.noRoad && this.kindAt(finalPt.x, finalPt.y) === "road") return null;
     const start = this.nearestWalkable(from.x, from.y, 96) ?? from;
     const sIdx = this.cellOf(start.x, start.y);
     const gIdx = this.cellOf(goal.x, goal.y);
     if (sIdx < 0 || gIdx < 0) return null;
+    const finish = (points: Pt[]): Pt[] => {
+      const route = this.rectify(start, points);
+      if (start.x === from.x && start.y === from.y) return route;
+      // A door/platform can fall just inside the grid's padded cell.
+      // Keep its short escape to free ground before aligning the route;
+      // aligning a far corner against the original blocked row would
+      // turn that tiny correction into a walk through the whole wall.
+      const prefix: Pt[] = [];
+      if (start.x !== from.x && start.y !== from.y) prefix.push({ x: start.x, y: from.y });
+      prefix.push(start);
+      return [...prefix, ...route];
+    };
     const avoid = opts?.avoid && opts.avoid.length > 0 ? opts.avoid : undefined;
-    if (sIdx === gIdx) return this.rectify(from, [finalPt]);
+    if (sIdx === gIdx) return finish([finalPt]);
 
     // Shortcuts: a straight axis-aligned leg, or an L (longer axis first).
-    const adx = Math.abs(goal.x - from.x);
-    const ady = Math.abs(goal.y - from.y);
-    if ((adx < 2 || ady < 2) && this.legClear(from, goal, avoid)) return this.rectify(from, [finalPt]);
-    const corner = adx >= ady ? { x: goal.x, y: from.y } : { x: from.x, y: goal.y };
+    const adx = Math.abs(goal.x - start.x);
+    const ady = Math.abs(goal.y - start.y);
+    if ((adx < 2 || ady < 2) && this.legClear(start, goal, avoid)) return finish([finalPt]);
+    const corner = adx >= ady ? { x: goal.x, y: start.y } : { x: start.x, y: goal.y };
     if (this.isWalkable(corner.x, corner.y) && !this.isRoad(corner.x, corner.y)
-      && this.legClear(from, corner, avoid) && this.legClear(corner, goal, avoid)) {
-      return this.rectify(from, [corner, finalPt]);
+      && this.legClear(start, corner, avoid) && this.legClear(corner, goal, avoid)) {
+      return finish([corner, finalPt]);
     }
 
     // Avoid discs → cell set for this search (never the start cell).
@@ -522,6 +637,7 @@ export class NavGrid {
         if (nc < 0 || nr < 0 || nc >= cols || nr >= this.rows) continue;
         const nb = nr * cols + nc;
         if (this.blocked[nb] || closed[nb] === gen) continue;
+        if (opts?.noRoad && this.kind[nb] === KIND_ID.road) continue;
         if (avoidCells && avoidCells.has(nb)) continue;
         const tentative = g[cur]
           + this.cell * 0.5 * (this.cost[cur] + this.cost[nb])
@@ -553,7 +669,7 @@ export class NavGrid {
     }
     if (corners.length === 0) corners.push(goal);
     corners[corners.length - 1] = finalPt;
-    return this.rectify(from, corners);
+    return finish(corners);
   }
 
   /**
@@ -633,22 +749,3 @@ export class NavGrid {
   }
 }
 
-/** Trim a waypoint path so its total length is at most `maxLen` px. */
-export function truncatePath(from: Pt, path: Pt[], maxLen: number): Pt[] {
-  const out: Pt[] = [];
-  let prev = from;
-  let budget = maxLen;
-  for (const p of path) {
-    const len = Math.hypot(p.x - prev.x, p.y - prev.y);
-    if (len <= budget) {
-      out.push(p);
-      budget -= len;
-      prev = p;
-      continue;
-    }
-    const t = budget / len;
-    out.push({ x: prev.x + (p.x - prev.x) * t, y: prev.y + (p.y - prev.y) * t });
-    break;
-  }
-  return out;
-}

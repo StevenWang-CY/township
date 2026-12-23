@@ -1,0 +1,63 @@
+{
+ "_note": "Pixel art shared by the scene and scripts/mapgen: one character per texel.",
+ "lamp": {
+  "palette": {
+   "k": "#2b2430",
+   "d": "#3d3a47",
+   "m": "#575563",
+   "l": "#7d7b88",
+   "g": "#c9d2c6",
+   "h": "#eef0e2",
+   "s": "#a3b0a8"
+  },
+  "lit": {
+   "g": "#ffdf9c",
+   "h": "#fff6da",
+   "s": "#f0b765"
+  },
+  "rows": [
+   ".....k.....",
+   "....kdk....",
+   "...kdldk...",
+   "..kdlmmdk..",
+   ".kkkkkkkkk.",
+   "..kghhggk..",
+   "..kghggsk..",
+   "..kghggsk..",
+   "..kggggsk..",
+   "...kggsk...",
+   "...kkkkk...",
+   "....kdk....",
+   "...kdldk...",
+   "....kdk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "....kmk....",
+   "...kdldk...",
+   "....kmk....",
+   "....kmk....",
+   "...kdldk...",
+   "..kddlddk..",
+   "..kkkkkkk.."
+  ]
+ }
+}

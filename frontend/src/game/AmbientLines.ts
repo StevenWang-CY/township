@@ -19,16 +19,16 @@ export interface ExchangeLines {
 /** Generic exchanges keyed by issue. */
 export const CONCERN_EXCHANGES: Record<string, ExchangeLines[]> = {
   immigration: [
-    { a: "Have you heard how the new rules affect families?",  b: "People need clear answers, not rumors." },
-    { a: "The paperwork keeps changing.",                       b: "And every change lands on real people." },
+    { a: "They changed the forms again.",                       b: "And the old ones don't count, I guess." },
+    { a: "Still helping your cousin with the papers?",          b: "Every Sunday. We're on page nine." },
   ],
   healthcare: [
-    { a: "The ACA premium went up again, did you see?",        b: "Brutal. Every year, brutal." },
-    { a: "My doctor doesn't take my insurance anymore.",        b: "Wait — since when?" },
+    { a: "The premium went up again, did you see?",             b: "Brutal. Every year, brutal." },
+    { a: "My doctor doesn't take my insurance anymore.",        b: "Since when?" },
   ],
   taxes: [
-    { a: "How are property taxes treating you?",                b: "Don't even start." },
-    { a: "They're talking another reassessment.",               b: "I might have to sell, honestly." },
+    { a: "Did your tax bill come?",                             b: "It came. I haven't opened it." },
+    { a: "They're talking about another reassessment.",         b: "I might have to sell, honestly." },
   ],
   schools: [
     { a: "Did you go to the school board meeting?",             b: "Couldn't. Kid had a soccer thing." },
@@ -36,34 +36,34 @@ export const CONCERN_EXCHANGES: Record<string, ExchangeLines[]> = {
   ],
   housing: [
     { a: "Rents are ridiculous around here.",                   b: "We're looking farther out every week." },
-    { a: "You hear about that affordable housing proposal?",    b: "I want to see the actual numbers." },
+    { a: "You hear about the apartments they want to build?",   b: "I've heard four different numbers." },
   ],
   economy: [
     { a: "Gas is back up over four bucks.",                     b: "And bread. Have you seen bread?" },
     { a: "Work's been slow at the shop.",                        b: "Tell me about it." },
   ],
   safety: [
-    { a: "I saw flashing lights on Main again last night.",     b: "Third time this month." },
-    { a: "We need more lighting on that block.",                b: "I've been saying that for a year." },
+    { a: "I saw flashing lights again last night.",             b: "Third time this month." },
+    { a: "That corner needs a light.",                          b: "I've been saying that for a year." },
   ],
   environment: [
     { a: "The creek smells off again.",                          b: "I called the township. Crickets." },
-    { a: "Did you see how warm it was yesterday?",              b: "The seasons feel different now." },
+    { a: "You can't dress for this weather.",                   b: "I keep a coat in the car all year." },
   ],
   education: [
     { a: "Kids' reading scores came back.",                      b: "And?" },
-    { a: "We need real teachers, not aides.",                    b: "Try telling Trenton that." },
+    { a: "There are twenty-nine in her class this year.",        b: "Twenty-nine. I couldn't do it." },
   ],
 };
 
 /** Generic fallback exchanges if no concern matches. */
 export const FALLBACK_EXCHANGES: ExchangeLines[] = [
-  { a: "Did you catch the public meeting?",                      b: "Half of it. I still have questions." },
-  { a: "Have you made up your mind?",                            b: "I'm still reading through it all." },
-  { a: "I keep going back and forth.",                           b: "Same. There are real tradeoffs." },
-  { a: "Long winter, huh.",                                       b: "Felt like it. Spring's a relief." },
-  { a: "What matters most to you in this decision?",             b: "Tell me what you think first." },
-  { a: "A lot of notices around town lately.",                    b: "More than I remember." },
+  { a: "Did you stay to the end of that meeting?",               b: "Till nine. They were still on item two." },
+  { a: "Have you made up your mind?",                            b: "Ask me again after supper." },
+  { a: "Everybody has an opinion this month.",                   b: "I have two. I'm saving one." },
+  { a: "Did you sleep?",                                         b: "Some. You?" },
+  { a: "So where did you land?",                                 b: "You first." },
+  { a: "A lot of signs up this week.",                           b: "My neighbor has three. It's a small yard." },
 ];
 
 /** Relationship-flavored lines, keyed by relationship type. */
@@ -73,8 +73,8 @@ export const RELATIONSHIP_EXCHANGES: Record<string, ExchangeLines[]> = {
     { a: "We need to grab coffee.",     b: "Soon. I mean it this time." },
   ],
   neighbor: [
-    { a: "I saw your light on late.",   b: "Couldn't sleep. Too much on my mind." },
-    { a: "Need anything from the store?", b: "You're a saint." },
+    { a: "I saw your light on late.",   b: "Couldn't sleep. The dishes got done, anyway." },
+    { a: "Need anything from the store?", b: "Eggs. You're a saint." },
   ],
   acquaintance: [
     { a: "How's the weather treating you?", b: "Could be worse. Always could." },
@@ -136,4 +136,23 @@ export function pickExchange(
     return pool[Math.floor(Math.random() * pool.length)];
   }
   return FALLBACK_EXCHANGES[Math.floor(Math.random() * FALLBACK_EXCHANGES.length)];
+}
+
+/* ── Unspoken thoughts for personas that ship none ─────────── */
+
+const THOUGHTS = [
+  "I never did read the whole thing.",
+  "Milk, eggs, and the other thing.",
+  "That porch needs paint.",
+  "Did I lock the back door?",
+  "One straight answer. Just one.",
+  "That commute gets longer every year.",
+  "Nice light this time of day.",
+  "I said I'd call back. I didn't call back.",
+];
+
+export function fallbackThought(agentId: string, salt: number): string {
+  let h = salt >>> 0;
+  for (let i = 0; i < agentId.length; i++) h = Math.imul(h ^ agentId.charCodeAt(i), 0x01000193) >>> 0;
+  return THOUGHTS[h % THOUGHTS.length];
 }

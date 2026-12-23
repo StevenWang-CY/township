@@ -50,7 +50,85 @@ function samples(from: Pt, path: Pt[], step = 4): Pt[] {
   return pts;
 }
 
+describe("something put down for the day", () => {
+  it("is walked round while it is there, and not after", () => {
+    const g = streetTown();
+    const box = { x: 296, y: 440, w: 12, h: 8 };
+    const from = { x: 240, y: 444 };
+    const to = { x: 360, y: 444 };
+    const over = (path: Pt[] | null) => [from, ...(path ?? [])].some((a, i, all) => i > 0 && g.lineOfSight(all[i - 1], a) === false);
+    const takeAway = g.putDown(box);
+    expect(g.isWalkable(300, 444)).toBe(false);
+    const round = g.findPath(from, to);
+    expect(round?.some((p) => Math.abs(p.y - 444) > 2), "it goes above or below").toBe(true);
+    expect(over(round), "and never through").toBe(false);
+    takeAway();
+    expect(g.isWalkable(300, 444)).toBe(true);
+    expect(g.findPath(from, to)).toHaveLength(1);
+  });
+
+  it("does not open up a wall it stood against", () => {
+    const g = streetTown({ rects: [{ x: 400, y: 460, w: 80, h: 40 }] });
+    expect(g.isWalkable(440, 480)).toBe(false);
+    g.putDown({ x: 392, y: 452, w: 60, h: 40 })();
+    expect(g.isWalkable(440, 480)).toBe(false);
+  });
+});
+
 describe("NavGrid paths", () => {
+  it("snaps a blocked target to safe ground without restoring the wall coordinate", () => {
+    const grid = new NavGrid([{ x: 100, y: 100, w: 100, h: 100 }]);
+    const from = { x: 80, y: 160 };
+    const path = grid.findPath(from, { x: 101, y: 160 });
+    expect(path).not.toBeNull();
+    for (const point of samples(from, path!, 1)) expect(grid.isWalkable(point.x, point.y)).toBe(true);
+    expect(path![path!.length - 1].x).toBeLessThan(100);
+  });
+
+  it("finds a longer road-free route instead of rejecting the cheaper asphalt route", () => {
+    const grid = new NavGrid([], (x, y) => x >= 196 && x < 200 && y < 360 ? "road" : "sidewalk", {
+      width: 400, height: 400, margin: 8,
+    });
+    const from = { x: 180, y: 100 };
+    const path = grid.findPath(from, { x: 220, y: 100 }, { noRoad: true });
+    expect(path).not.toBeNull();
+    expect(path!.some((point) => point.y >= 360)).toBe(true);
+    expect(grid.touchesRoad(from, path!)).toBe(false);
+  });
+
+  it("keeps exact-coordinate legs clear through a narrow corner", () => {
+    const grid = new NavGrid([
+      { x: 80, y: 40, w: 80, h: 72 },
+      { x: 172, y: 124, w: 80, h: 72 },
+    ], () => "sidewalk", { width: 320, height: 240, margin: 8 });
+    const from = { x: 61, y: 63 };
+    const to = { x: 271, y: 181 };
+    const path = grid.findPath(from, to);
+    expect(path).not.toBeNull();
+    expectAxisAligned(from, path!);
+    for (const point of samples(from, path!, 1)) expect(grid.isWalkable(point.x, point.y)).toBe(true);
+  });
+
+  it("preserves the short escape from an authored platform before taking a long leg", () => {
+    // The Dover platform sits 2.4px above the rail collision: within its
+    // padded navigation cell. The first corner must use the snapped free
+    // row, rather than extend that blocked starting row across the station.
+    const grid = new NavGrid([{ x: 0, y: 672, w: 272, h: 80 }]);
+    const from = { x: 56, y: 669.6 };
+    const path = grid.findPath(from, { x: 216, y: 637.6 });
+    expect(path).not.toBeNull();
+    expectAxisAligned(from, path!);
+    let escaped = false;
+    for (const point of samples(from, path!, 1)) {
+      if (grid.isWalkable(point.x, point.y)) escaped = true;
+      else {
+        expect(escaped).toBe(false);
+        expect(Math.hypot(point.x - from.x, point.y - from.y)).toBeLessThanOrEqual(12);
+      }
+    }
+    expect(escaped).toBe(true);
+  });
+
   it("returns only axis-aligned legs (final hop excepted)", () => {
     const grid = streetTown({ rects: [{ x: 500, y: 100, w: 120, h: 80 }, { x: 700, y: 520, w: 60, h: 160 }] });
     const pairs: Array<[Pt, Pt]> = [
@@ -117,6 +195,21 @@ describe("NavGrid paths", () => {
     expect(near).not.toBeNull();
     expect(Math.hypot(near.x - to.x, near.y - to.y)).toBeLessThan(Math.hypot(from.x - to.x, from.y - to.y));
     expect(grid.isWalkable(near.x, near.y)).toBe(true);
+  });
+
+  it("seals a pocket nobody can walk to, and leaves the rest of the town alone", () => {
+    // Four stalls round a patch of ground, and a wall down the whole map.
+    const ring = [{ x: 480, y: 480, w: 80, h: 16 }, { x: 480, y: 544, w: 80, h: 16 }, { x: 480, y: 480, w: 16, h: 80 }, { x: 544, y: 480, w: 16, h: 80 }];
+    const wall = { x: 700, y: 0, w: 16, h: 800 };
+    const open = new NavGrid([...ring, wall]);
+    const sealed = new NavGrid([...ring, wall], undefined, { seal: true });
+    expect(open.isWalkable(520, 520)).toBe(true);
+    expect(sealed.isWalkable(520, 520)).toBe(false);
+    const out = sealed.nearestWalkable(520, 520);
+    expect(out && sealed.findPath(out, { x: 200, y: 200 })).not.toBeNull();
+    // The far side of a river is still a place.
+    expect(sealed.isWalkable(1000, 400)).toBe(true);
+    expect(sealed.isWalkable(200, 200)).toBe(true);
   });
 
   it("bends around an avoid point on the straight route", () => {
