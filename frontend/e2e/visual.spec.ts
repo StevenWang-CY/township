@@ -8,74 +8,71 @@
  *
  * See docs/media/README.md for the docker one-liner. Chrome at 1× and 2×.
  */
-import { test, expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { BOOT_MS, openTown, toEnd, type Hooks } from "./helpers";
 
-const VISUAL = process.env.VISUAL === "1";
-test.skip(!VISUAL, "visual baselines run inside the Playwright image (VISUAL=1)");
+test.skip(process.env.VISUAL !== "1", "visual baselines run inside the Playwright image (VISUAL=1)");
 
-const DOM_TOLERANCE = { maxDiffPixelRatio: 0.01 };
-const CANVAS_TOLERANCE = { maxDiffPixelRatio: 0.02 };
+const PAGE = { maxDiffPixelRatio: 0.01 };
+const PICTURE = { maxDiffPixelRatio: 0.02 };
 
-async function waitForTownScene(page: Page) {
+/** Past the card with the date on it, which lies over the whole town. */
+async function pastTheCard(page: Page) {
   await page.waitForFunction(() => {
-    const w = window as typeof window & { __town?: { freeze?: () => void; setWorldTime?: (h: number, m: number) => void } };
-    return Boolean(w.__town?.freeze && w.__town?.setWorldTime);
-  }, null, { timeout: 45_000 });
-  // Residents seated, ambience settled.
-  await page.waitForTimeout(2500);
+    const { engine } = (window as unknown as Hooks).__demoPlayer;
+    const open = engine.timing?.placed.find((p) => p.step.kind === "pass");
+    if (open) engine.seekToTime(open.start + 600);
+    return Boolean(open);
+  }, null, { timeout: BOOT_MS });
+  await expect(page.locator(".day-card")).toHaveCount(0);
 }
 
-async function stillTown(page: Page, hour: number) {
+/** The town at an hour, everybody seated and nothing moving. */
+async function still(page: Page, hour: number) {
   await page.evaluate((h) => {
-    const w = window as typeof window & { __town: { setWorldTime: (h: number, m: number) => void; freeze: () => void } };
-    w.__town.setWorldTime(h, 0);
-    w.__town.freeze();
+    const { __town: town, __demoPlayer: player } = window as unknown as Hooks;
+    player.pause();
+    town.setWeather("clear");
+    town.setWorldTime(h, 0);
   }, hour);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(900);
+  await page.evaluate(() => (window as unknown as Hooks).__town.freeze());
+  await page.waitForTimeout(300);
 }
 
-test("atlas", async ({ page }) => {
-  await page.goto("/#/map");
-  await page.locator(".atlas-site").first().waitFor({ timeout: 30_000 });
-  await page.waitForTimeout(1500);
-  await expect(page).toHaveScreenshot("atlas.png", DOM_TOLERANCE);
-});
+for (const [name, hour] of [["day", 14], ["night", 21]] as const) {
+  test(`the town by ${name}`, async ({ page }) => {
+    await openTown(page, "dover", "?capture=1");
+    await pastTheCard(page);
+    await still(page, hour);
+    await expect(page).toHaveScreenshot(`town-${name}.png`, PICTURE);
+  });
+}
 
-test("town by day", async ({ page }) => {
-  await page.goto("/?capture=1#/town/dover");
-  await waitForTownScene(page);
-  await stillTown(page, 14);
-  await expect(page).toHaveScreenshot("town-day.png", CANVAS_TOLERANCE);
-});
-
-test("town by night", async ({ page }) => {
-  await page.goto("/?capture=1#/town/dover");
-  await waitForTownScene(page);
-  await stillTown(page, 21);
-  await expect(page).toHaveScreenshot("town-night.png", CANVAS_TOLERANCE);
-});
-
-test("results moment and the dashboard at the end", async ({ page }) => {
-  await page.goto("/?capture=1#/town/dover");
-  await waitForTownScene(page);
-  const slider = page.getByRole("slider", { name: "Replay position" });
-  await slider.focus();
-  await page.keyboard.press("End");
-  await page.locator(".results-overlay").waitFor({ timeout: 20_000 });
-  await stillTown(page, 19);
-  await expect(page).toHaveScreenshot("results.png", CANVAS_TOLERANCE);
-  // Stay in the same document: a goto would reload the player at round 0.
-  await page.getByRole("link", { name: "Open the dashboard" }).click();
-  await page.locator(".ballot-bar").first().waitFor({ timeout: 20_000 });
-  await expect(page.locator(".dashboard-causal")).toBeVisible();
-  await page.waitForTimeout(800);
-  await expect(page).toHaveScreenshot("dashboard-end.png", { ...DOM_TOLERANCE, fullPage: true });
-});
-
-test("phone town", async ({ page }) => {
+test("the town on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?capture=1#/town/dover");
-  await waitForTownScene(page);
-  await stillTown(page, 14);
-  await expect(page).toHaveScreenshot("town-phone.png", CANVAS_TOLERANCE);
+  await openTown(page, "dover", "?capture=1");
+  await pastTheCard(page);
+  await still(page, 14);
+  await expect(page).toHaveScreenshot("town-phone.png", PICTURE);
+});
+
+test("the count, and the ledger once it is in", async ({ page }) => {
+  await openTown(page, "dover", "?capture=1");
+  await toEnd(page);
+  await page.locator(".results-overlay").waitFor({ timeout: BOOT_MS });
+  await still(page, 19);
+  await expect(page).toHaveScreenshot("results.png", PICTURE);
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Ledger", exact: true }).click();
+  await page.locator(".lg-river").waitFor({ timeout: BOOT_MS });
+  await page.waitForTimeout(900);
+  await expect(page).toHaveScreenshot("ledger-end.png", PAGE);
+});
+
+test("the map", async ({ page }) => {
+  await page.goto("/#/map");
+  await page.locator(".atlas-site").first().waitFor({ timeout: BOOT_MS });
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveScreenshot("atlas.png", PAGE);
 });

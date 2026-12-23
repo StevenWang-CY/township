@@ -13,13 +13,15 @@
 services:
   backend:
     build: .
-    command: python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8001
+    command: python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8001 --timeout-graceful-shutdown 3
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health', timeout=3)"]
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       LLM_MAX_CONCURRENT: ${LLM_MAX_CONCURRENT:-10}
       MOCK_DELAY_S: ${MOCK_DELAY_S:-0.05}
+      TOWNSHIP_BEAT_PAUSE_S: ${TOWNSHIP_BEAT_PAUSE_S:-6}
+      LLM_BUDGET_USD: ${LLM_BUDGET_USD:-}
 
       # Hosted providers. Empty credentials are harmless until selected.
       AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
@@ -45,7 +47,7 @@ services:
 
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173,http://localhost:3000}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
       SCENARIO: ${SCENARIO:-nj11-2026}
       TOWNSHIP_RUNS_DIR: /app/runs
       TOWNSHIP_STATE_DIR: /app/data/state
@@ -70,6 +72,10 @@ services:
       - backend
     volumes:
       - ./frontend:/app
+      # The app puts these three beside itself when it starts (scripts/stage-legal.mjs).
+      - ./LICENSE:/LICENSE:ro
+      - ./THIRD_PARTY_NOTICES.md:/THIRD_PARTY_NOTICES.md:ro
+      - ./RESPONSIBLE_USE.md:/RESPONSIBLE_USE.md:ro
       # Linux-native node_modules live in a named volume so they never
       # clobber the host's (macOS) install.
       - frontend_node_modules:/app/node_modules

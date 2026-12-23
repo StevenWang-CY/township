@@ -36,6 +36,9 @@ jobs:
       - name: Script unit tests
         run: npm run test:scripts
 
+      - name: Game and interface unit tests
+        run: npm run test:unit
+
       - name: Build
         run: npm run build
 
@@ -44,6 +47,9 @@ jobs:
 
       - name: Zero-backend browser and accessibility tests
         run: npm run test:e2e
+
+      - name: Conversation and control lifecycle tests
+        run: npm run test:interactions
 
   visual:
     # Screenshot baselines are rasterised inside the Playwright image so every
@@ -62,3 +68,12 @@ jobs:
       - name: Visual baselines
         run: |
           if [ -d e2e/__snapshots__ ]; then npm run test:visual; else echo "no baselines committed yet — skipping"; fi
+
+      # What each page looked like here. After an intended change, and once
+      # somebody has looked at them, these are the next baselines.
+      - name: Keep the pictures of a failed comparison
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-differences
+          path: /tmp/township-playwright-results

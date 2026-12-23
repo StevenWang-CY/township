@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Welcome! Adding a resident is how most people start contributing to
+        Adding a resident is how most people start contributing to
         Township, and we'd love yours. You don't need to write the full
         Markdown persona file yet — pitch the person here first, we'll help
         you shape them, and then the file itself is a small, well-documented
@@ -61,7 +61,7 @@ body:
         Which perspective, demographic, or experience is missing or thin in
         this town's current cast? Skim the existing residents in
         scenarios/<scenario>/agents/<town>/ first.
-      placeholder: Dover has no retirees on fixed incomes; property-tax debates are missing that voice entirely.
+      placeholder: The four written residents of Harlow Crossing are all over 45. Nobody there is starting out.
     validations:
       required: true
   - type: textarea
