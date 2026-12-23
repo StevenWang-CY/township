@@ -97,7 +97,7 @@
   --type-display: 500 clamp(30px, 22px + 1.55vw, 44px) / 1.1 var(--font-display);
   --type-title: 500 clamp(24px, 21.6px + 0.45vw, 28px) / 1.2 var(--font-display);
   /* A cover: the title page, the date a day opens with, the last headline. */
-  --type-poster: 500 clamp(40px, min(7.4vw, 10.5vh), 92px) / 1 var(--font-display);
+  --type-poster: 500 clamp(40px, min(7.4vw, 16vh - 47px), 92px) / 1 var(--font-display);
   --type-text: 400 18px / 27px var(--font-display);
   /* The same, for lines that stand alone: names, captions, speech. */
   --type-line: 400 18px / 24px var(--font-display);
