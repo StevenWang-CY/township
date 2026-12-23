@@ -16,6 +16,7 @@ Covers:
 import asyncio
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,12 +25,16 @@ import pytest
 from starlette.testclient import TestClient
 
 from backend.core.event_bus import EventBus
+from backend.core.numbers import in_words
 from backend.core.scenario import load_scenario
 from backend.main import app
 from backend.providers.mock import MockProvider
 from backend.routes.runs import RUN_ID_RE, resolve_run_dir
+from backend.simulation import run_record
 from backend.simulation.orchestrator import SimulationOrchestrator
+from backend.simulation.recap import generate_recap
 from backend.simulation.replay import load_cache_summary, replay
+from backend.simulation.run_record import RunRecord
 
 MILLBROOK_DIR = Path(__file__).resolve().parents[1] / "scenarios" / "millbrook-budget"
 
@@ -122,8 +127,10 @@ def test_recap_quality(completed_run):
     assert first_line.startswith("# ")
     assert len(first_line) > 10
     assert len(recap.split()) >= 120, "recap too thin to be a narrative"
-    assert str(district.total_agents) in recap
-    assert scenario.config.dates.decision_day in recap
+    assert in_words(district.total_agents).capitalize() in recap
+    assert "November 3, 2026" in recap  # the day of the vote, said the way people say it
+    # An account of one run. It never predicts, and never talks in percentages.
+    assert not re.search(r"\d%|\bpredict|\bpoll(s|ing)?\b(?!\.)", recap.split("\n\n", 2)[2])
     # The template interpolates the leader's human label, never a raw id.
     leader = max(district.prediction, key=lambda k: district.prediction[k])
     assert scenario.option_label[leader] in recap
@@ -131,6 +138,54 @@ def test_recap_quality(completed_run):
 
 
 # ── Runs API ───────────────────────────────────────────────────
+
+
+def test_a_recap_quotes_people_exactly(tmp_path, monkeypatch):
+    """Whatever stands between quotation marks was said, or printed, in the run."""
+    monkeypatch.setenv("TOWNSHIP_RUNS_DIR", str(tmp_path))
+    scenario = load_scenario(MILLBROOK_DIR)
+    orchestrator = SimulationOrchestrator(MockProvider(), EventBus(), scenario)
+    asyncio.run(orchestrator.run_full_simulation(preset="campaign"))
+    events = orchestrator._serialized_events()
+    on_record = {e["text"] for e in events if e["type"] == "agent_speech"}
+    on_record |= {f"{e['headline'].rstrip('.')}." for e in events if e["type"] == "news_injected"}
+    quotes = re.findall(r"“([^”]+)”", orchestrator.last_recap)
+    assert len(quotes) >= 3
+    straight = str.maketrans("‘’“”", "''\"\"")
+    known = [line.translate(straight) for line in on_record]
+    labels = {row["short"] for o in scenario.options_data.values() for row in o["arguments"]}
+    for quote in quotes:
+        # The whole of what they said, or all but the few words in front of it.
+        assert any(line.endswith(quote.translate(straight)) for line in known), quote
+        assert quote not in labels, "the name of an argument is not something anybody said"
+    # The count is the count.
+    count = orchestrator.district_summary.election["district"]
+    assert f"chose {scenario.option_label[count['winner']]} by" in orchestrator.last_recap
+    assert f"of the {count['eligible']} residents who could vote did" in orchestrator.last_recap
+
+
+def test_the_recap_names_residents_who_cannot_vote_outside_the_count(tmp_path, monkeypatch):
+    monkeypatch.setenv("TOWNSHIP_RUNS_DIR", str(tmp_path))
+    scenario = load_scenario(MILLBROOK_DIR)
+    orchestrator = SimulationOrchestrator(MockProvider(), EventBus(), scenario)
+    dana = orchestrator.get_agent_state("dana-whitcomb")
+    dana.definition.can_vote = False
+    try:
+        asyncio.run(orchestrator.run_full_simulation(preset="campaign", days=2))
+    finally:
+        dana.definition.can_vote = True
+    assert "Dana Whitcomb could not vote and is in no count." in orchestrator.last_recap
+
+    # A provider that fails, or answers with next to nothing, gets the plain account.
+    class Silent:
+        provider_name = "openai"
+
+        async def call_agent(self, **_):
+            return {"text": "Things happened.", "stop_reason": "end_turn"}
+
+    events = orchestrator._serialized_events()
+    told = asyncio.run(generate_recap(scenario, orchestrator.district_summary, events, Silent()))
+    assert told.startswith("# In this run, ") and "Dana Whitcomb could not vote" in told
 
 
 def test_api_runs_list_and_get(completed_run, monkeypatch):
@@ -405,9 +460,9 @@ def test_run_directory_publication_is_atomic_and_collision_safe(tmp_path, monkey
     started = datetime(2026, 7, 21, 12, 0, tzinfo=UTC)
 
     def persist_one(_index: int):
-        orchestrator = SimulationOrchestrator(MockProvider(), EventBus(), scenario)
-        orchestrator._run_started_at = started
-        return orchestrator._persist_run("# Complete", [], {"total_cost": 0})
+        record = RunRecord(scenario)
+        record.started_at = started
+        return record.save_run("# Complete", [], None, {"total_cost": 0}, [])
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         run_dirs = list(pool.map(persist_one, range(2)))
@@ -419,21 +474,18 @@ def test_run_directory_publication_is_atomic_and_collision_safe(tmp_path, monkey
 
 
 def test_failed_run_staging_never_exposes_a_partial_run(tmp_path, monkeypatch):
-    import backend.simulation.orchestrator as orchestrator_module
-
     monkeypatch.setenv("TOWNSHIP_RUNS_DIR", str(tmp_path))
-    scenario = load_scenario(MILLBROOK_DIR)
-    orchestrator = SimulationOrchestrator(MockProvider(), EventBus(), scenario)
-    real_save = orchestrator_module.save_json_atomic
+    record = RunRecord(load_scenario(MILLBROOK_DIR))
+    real_save = run_record.save_json_atomic
 
     def fail_summary(path, value, minify=False):
         if Path(path).name == "summary.json":
             raise OSError("simulated disk failure")
         return real_save(path, value, minify=minify)
 
-    monkeypatch.setattr(orchestrator_module, "save_json_atomic", fail_summary)
+    monkeypatch.setattr(run_record, "save_json_atomic", fail_summary)
     with pytest.raises(OSError, match="simulated disk failure"):
-        orchestrator._persist_run("# Incomplete", [], {"total_cost": 0})
+        record.save_run("# Incomplete", [], None, {"total_cost": 0}, [])
     assert list(tmp_path.iterdir()) == []
 
 

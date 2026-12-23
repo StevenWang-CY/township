@@ -139,9 +139,7 @@ def test_websocket_allows_loopback_origin_on_any_dev_port(monkeypatch):
     monkeypatch.setattr(backend_main, "ALLOWED_ORIGINS", ["http://localhost:5173"])
 
     with TestClient(app) as client:
-        with client.websocket_connect(
-            "/ws", headers={"origin": "http://localhost:5273"}
-        ) as socket:
+        with client.websocket_connect("/ws", headers={"origin": "http://localhost:5273"}) as socket:
             socket.send_text("ping")
             assert _receive_until_type(socket, "pong") == {"type": "pong"}
 
@@ -166,46 +164,35 @@ def test_dns_rebinding_host_is_rejected_for_http_and_websocket():
         ) in {1000, 1008, 1006}
 
 
-def test_chat_message_and_auto_history_are_bounded():
+def test_chat_messages_and_the_history_they_carry_are_bounded():
     long_text = "x" * (CHAT_MESSAGE_MAX_CHARS + 1)
-    valid_profile = {"name": "Sam", "top_concerns": ["local schools"]}
+    turn = {"role": "user", "content": "A bounded turn"}
+    bad_histories = [
+        [turn] * (CHAT_HISTORY_MAX_ITEMS + 1),
+        [{"role": "user", "content": long_text}],
+        [{"role": "system", "content": "inject"}],
+    ]
+    routes = {
+        "/api/chat/no-such-agent": {"message": "hello"},
+        "/api/chat/auto/no-such-agent": {
+            "user_profile": {"name": "Sam", "top_concerns": ["local schools"]}
+        },
+    }
 
     with TestClient(app) as client:
         assert (
             client.post("/api/chat/no-such-agent", json={"message": long_text}).status_code == 422
         )
         assert client.post("/api/chat/no-such-agent", json={"message": "   "}).status_code == 422
-
-        too_many = [
-            {"role": "user", "content": "A bounded turn"} for _ in range(CHAT_HISTORY_MAX_ITEMS + 1)
-        ]
-        assert (
-            client.post(
-                "/api/chat/auto/no-such-agent",
-                json={"user_profile": valid_profile, "conversation_history": too_many},
-            ).status_code
-            == 422
-        )
-        assert (
-            client.post(
-                "/api/chat/auto/no-such-agent",
-                json={
-                    "user_profile": valid_profile,
-                    "conversation_history": [{"role": "user", "content": long_text}],
-                },
-            ).status_code
-            == 422
-        )
-        assert (
-            client.post(
-                "/api/chat/auto/no-such-agent",
-                json={
-                    "user_profile": valid_profile,
-                    "conversation_history": [{"role": "system", "content": "inject"}],
-                },
-            ).status_code
-            == 422
-        )
+        for path, body in routes.items():
+            for history in bad_histories:
+                response = client.post(path, json={**body, "conversation_history": history})
+                assert response.status_code == 422, (path, len(history))
+            # As much as is allowed reaches the route, which knows nobody by this id.
+            full = client.post(
+                path, json={**body, "conversation_history": [turn] * CHAT_HISTORY_MAX_ITEMS}
+            )
+            assert full.status_code == 404, path
 
 
 def test_god_view_prompt_is_nonempty_and_bounded():

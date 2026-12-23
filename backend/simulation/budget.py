@@ -1,18 +1,32 @@
 """
 Budget guard for API-key providers.
 
-A campaign is dozens of beats; the guard stops a run cleanly before the next
-beat would push spend past the limit. Providers that cost nothing at the
-margin (the mock, the subscription CLI) report `total_cost` 0 and never trip
-it. The limit comes from the start request or `LLM_BUDGET_USD`.
+A campaign is dozens of beats; the guard stops a run cleanly before a beat,
+even the first, that would push spend past the limit. Providers that cost
+nothing at the margin (the mock, the subscription CLI, a model on your own
+machine) never trip it. The limit comes from the start request or
+`LLM_BUDGET_USD`. A run that is picked up again has a limit of its own.
 """
 
 from __future__ import annotations
 
 import os
 
-# Seeded from a measured 405-call / $7.33 Sonnet run.
+from ..providers.base import lookup_costs
+
+#: From a measured 405-call / $7.33 Sonnet run.
 DEFAULT_MEAN_COST_USD = 0.018
+_MEASURED_ON = "claude-sonnet-4-5"
+_FREE = frozenset({"mock", "claude-cli", "ollama", "lmstudio"})
+
+
+def usual_cost(model: str | None) -> float:
+    """What a call probably costs, before any has been paid for: the measured
+    one, at this model's prices when they are known."""
+    price = lookup_costs(model or "").get("input")
+    if not price:
+        return DEFAULT_MEAN_COST_USD
+    return DEFAULT_MEAN_COST_USD * price / lookup_costs(_MEASURED_ON)["input"]
 
 
 class BudgetGuard:
@@ -28,9 +42,9 @@ class BudgetGuard:
         base = baseline or (provider.get_usage_report() if provider is not None else {})
         self._base_cost = float(base.get("total_cost", 0.0) or 0.0)
         self._base_calls = int(base.get("total_calls", 0) or 0)
-        # Providers that bill nothing at the margin never trip the guard.
+        self._usual_cost = usual_cost(base.get("default_model"))
         name = str(base.get("provider") or getattr(provider, "provider_name", "") or "")
-        self.free = name in {"mock", "claude-cli"} or base.get("billing") == "subscription"
+        self.free = name in _FREE or base.get("billing") == "subscription"
 
     @property
     def spent(self) -> float:
@@ -47,7 +61,7 @@ class BudgetGuard:
         calls = self.calls
         if calls >= 10 and self.spent > 0:
             return self.spent / calls
-        return DEFAULT_MEAN_COST_USD if self.spent > 0 or calls == 0 else 0.0
+        return self._usual_cost if self.spent > 0 or calls == 0 else 0.0
 
     def estimate(self, planned_calls: int) -> float:
         return planned_calls * self.mean_cost

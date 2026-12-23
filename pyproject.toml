@@ -83,6 +83,7 @@ Repository = "https://github.com/StevenWang-CY/township"
 include = ["backend*", "scenarios"]
 
 [tool.setuptools.package-data]
+"backend.community" = ["*.json"]
 scenarios = ["**/*"]
 
 [tool.ruff]

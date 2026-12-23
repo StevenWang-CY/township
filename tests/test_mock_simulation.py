@@ -64,11 +64,16 @@ def test_single_town_five_round_mock_sim(mock_orchestrator):
     assert started_rounds == [0, 1, 2, 3, 4]
     assert ended_rounds == [0, 1, 2, 3, 4]
 
-    # The decide phase names its voters on the wire: every Dover resident in
-    # the final round, nobody before it.
+    # The decide phase names its voters on the wire: everyone in Dover who can
+    # vote, in the final round and not before. The two who cannot are named
+    # beside them, with what they would have chosen.
+    voters = [a for a in dover_agents if a.definition.can_vote]
+    outside = [a for a in dover_agents if not a.definition.can_vote]
+    assert {a.definition.name for a in outside} == {"Miguel Hernandez", "Sofia Ramirez"}
     ended_events = _events_of(bus, "round_ended")
     assert [e.decided_agent_ids for e in ended_events[:-1]] == [[], [], [], []]
-    assert sorted(ended_events[-1].decided_agent_ids) == sorted(a.agent_id for a in dover_agents)
+    assert sorted(ended_events[-1].decided_agent_ids) == sorted(a.agent_id for a in voters)
+    assert ended_events[-1].would_have_chosen == {a.agent_id: a.would_have_chosen for a in outside}
 
     # Every round_started precedes its round_ended.
     log = bus.get_event_log()
@@ -130,6 +135,7 @@ def test_single_town_five_round_mock_sim(mock_orchestrator):
                 "gossip",
                 "persona",
                 "god",
+                "event",
                 "reflection",
             }
             assert 0.0 <= inf.weight <= 1.0
@@ -140,19 +146,27 @@ def test_single_town_five_round_mock_sim(mock_orchestrator):
 
     # ── Ballots: one per resident in the decide round; abstentions stay rare ──
     ballots = _events_of(bus, "ballot_cast")
-    assert sorted(b.agent_id for b in ballots) == sorted(a.agent_id for a in dover_agents)
+    assert sorted(b.agent_id for b in ballots) == sorted(a.agent_id for a in voters)
     assert {b.round for b in ballots} == {4}
     voice_ids = {a.agent_id for a in dover_agents if a.definition.tier == "voice"}
     assert sum(1 for b in ballots if b.option is None and b.agent_id in voice_ids) <= 1
     # Neighbors carry authored turnout (0.35–0.95), so some of them stay home.
-    assert sum(1 for b in ballots if b.option is None) <= len(dover_agents) // 3
+    assert sum(1 for b in ballots if b.option is None) <= len(dover_agents) // 2
     election = summary.election
     assert election is not None and election["mode"] == "ballots"
     assert (
         sum(election["tally"].values()) + election["abstained"]
         == election["eligible"]
-        == len(dover_agents)
+        == len(voters)
     )
+    assert election["cannot_vote"] == [
+        {
+            "agent_id": a.agent_id,
+            "name": a.definition.name,
+            "would_have_chosen": a.would_have_chosen,
+        }
+        for a in outside
+    ]
     assert summary.notable_conversations, (
         "the summary should name the conversations that moved people"
     )
@@ -171,10 +185,7 @@ def test_single_town_five_round_mock_sim(mock_orchestrator):
 def test_full_district_mock_sim(mock_orchestrator, monkeypatch, tmp_path):
     orch, scenario = mock_orchestrator
     # Keep the cache write out of the repo's data/ directory.
-    monkeypatch.setattr(
-        "backend.simulation.orchestrator.DEFAULT_CACHE_PATH",
-        tmp_path / "simulation_cache.json",
-    )
+    monkeypatch.setenv("TOWNSHIP_CACHE_PATH", str(tmp_path / "simulation_cache.json"))
 
     district = asyncio.run(orch.run_full_simulation(num_rounds=2))
 

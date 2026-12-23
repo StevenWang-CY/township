@@ -5,8 +5,11 @@ The fake never makes a network call, so the whole suite runs with no AWS /
 OpenAI / ElevenLabs credentials. It returns tool-use payloads that match the
 real Anthropic tool schemas (backend/tools/schemas.py).
 """
+
 import os
 import sys
+import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -21,17 +24,34 @@ if REPO_ROOT not in sys.path:
 os.environ["LLM_PROVIDER"] = "mock"
 os.environ["MOCK_DELAY_S"] = "0"
 os.environ["TOWNSHIP_BEAT_PAUSE_S"] = "0"
+# On a CI runner the CLI colors its messages, and "--town" comes in two pieces.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
 # A test that clears LLM_PROVIDER must never auto-detect the claude CLI on a
 # contributor's machine: that would spawn a real, subscription-billed call.
 os.environ.setdefault("TOWNSHIP_NO_CLI_AUTODETECT", "1")
 
-# Keep player-state persistence (relationships/journal) out of the repo's
-# data/state/ during tests. Must happen before any `backend` import — the
-# route modules bind their state paths at import time.
-if "TOWNSHIP_STATE_DIR" not in os.environ:
-    import tempfile
+# Keep what a run and a visitor leave behind (relationships, the journal, the
+# latest run's replay) out of the repo's data/ during tests. Must happen before
+# any `backend` import: the paths are bound at import time.
+_KEPT = Path(tempfile.mkdtemp(prefix="township-tests-"))
+os.environ.setdefault("TOWNSHIP_STATE_DIR", str(_KEPT / "state"))
+os.environ.setdefault("TOWNSHIP_CACHE_PATH", str(_KEPT / "simulation_cache.json"))
 
-    os.environ["TOWNSHIP_STATE_DIR"] = tempfile.mkdtemp(prefix="township-state-")
+
+def drawn_towns() -> list[tuple[str, str]]:
+    """Every (scenario, town) somebody has laid out and built a map for. A new
+    package loads and plays without either, and what is asked of a finished
+    place is not asked of it."""
+    root = Path(REPO_ROOT)
+    layouts = root / "scripts" / "mapgen" / "layouts"
+    maps = root / "frontend" / "public" / "assets" / "maps"
+    return sorted(
+        (town.parent.parent.name, town.stem)
+        for town in root.glob("scenarios/*/towns/*.json")
+        for scenario in [town.parent.parent.name]
+        if (layouts / scenario.replace("-", "_") / f"{town.stem.replace('-', '_')}.py").is_file()
+        and (maps / scenario / f"{town.stem}.tmj").is_file()
+    )
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -71,6 +91,7 @@ def _hide_claude_cli_from_factory(monkeypatch):
 
 SCENARIOS_DIR = os.path.join(REPO_ROOT, "scenarios")
 NJ11_SCENARIO_DIR = os.path.join(SCENARIOS_DIR, "nj11-2026")
+MILLBROOK_SCENARIO_DIR = os.path.join(SCENARIOS_DIR, "millbrook-budget")
 
 
 def load_nj11_scenario():
@@ -78,6 +99,13 @@ def load_nj11_scenario():
     from backend.core.scenario import load_scenario
 
     return load_scenario(NJ11_SCENARIO_DIR)
+
+
+def load_millbrook_scenario():
+    """Load the fictional town-budget package (fresh instance per call)."""
+    from backend.core.scenario import load_scenario
+
+    return load_scenario(MILLBROOK_SCENARIO_DIR)
 
 
 def _ok(text: str = "", tool_use=None) -> dict:
@@ -98,8 +126,9 @@ class FakeClient:
         self.mode = mode  # "normal" | "error"
         self.calls: list = []
 
-    async def call_agent(self, system_prompt, messages, tools=None,
-                         max_tokens: int = 500, model: str = "fake") -> dict:
+    async def call_agent(
+        self, system_prompt, messages, tools=None, max_tokens: int = 500, model: str = "fake"
+    ) -> dict:
         names = [t["name"] for t in (tools or [])]
         self.calls.append(names)
 
@@ -115,51 +144,70 @@ class FakeClient:
             }
 
         if "FormOpinion" in names:
-            return _ok(tool_use={
-                "name": "FormOpinion",
-                "input": {
-                    "candidate": "mejia",
-                    "confidence": 82,
-                    "reasoning": "After everything, I'm with Mejia on healthcare.",
-                    "top_issues": ["healthcare", "immigration"],
-                    "dealbreaker": None,
-                },
-                "id": "tu_form",
-            })
+            return _ok(
+                tool_use={
+                    "name": "FormOpinion",
+                    "input": {
+                        "candidate": "mejia",
+                        "confidence": 82,
+                        "reasoning": "After everything, I'm with Mejia on healthcare.",
+                        "top_issues": ["healthcare", "immigration"],
+                        "dealbreaker": None,
+                    },
+                    "id": "tu_form",
+                }
+            )
         if "ReactToNews" in names:
-            return _ok(tool_use={
-                "name": "ReactToNews",
-                "input": {
-                    "emotional_response": "hopeful",
-                    "impact_on_vote": "changes_mind",
-                    "reasoning": "This genuinely changes how I see the race.",
-                    "would_share_with": "my family",
-                },
-                "id": "tu_news",
-            })
+            return _ok(
+                tool_use={
+                    "name": "ReactToNews",
+                    "input": {
+                        "emotional_response": "hopeful",
+                        "impact_on_vote": "changes_mind",
+                        "reasoning": "This genuinely changes how I see the race.",
+                        "would_share_with": "my family",
+                    },
+                    "id": "tu_news",
+                }
+            )
         if "ClassifyInteraction" in names:
-            return _ok(tool_use={
-                "name": "ClassifyInteraction",
-                "input": {"tone": "curious", "trust_delta": 4,
-                          "reasoning": "They asked real questions."},
-                "id": "tu_classify",
-            })
+            return _ok(
+                tool_use={
+                    "name": "ClassifyInteraction",
+                    "input": {
+                        "tone": "curious",
+                        "trust_delta": 4,
+                        "reasoning": "They asked real questions.",
+                    },
+                    "id": "tu_classify",
+                }
+            )
         if "Discuss" in names:
-            return _ok(tool_use={
-                "name": "Discuss",
-                "input": {"response": "I hear you on that.", "topic": "taxes",
-                          "sentiment": "neutral", "key_takeaway": "We talked taxes.",
-                          "gesture": "nod"},
-                "id": "tu_discuss",
-            })
+            return _ok(
+                tool_use={
+                    "name": "Discuss",
+                    "input": {
+                        "response": "I hear you on that.",
+                        "topic": "taxes",
+                        "sentiment": "neutral",
+                        "key_takeaway": "We talked taxes.",
+                        "gesture": "nod",
+                    },
+                    "id": "tu_discuss",
+                }
+            )
         return _ok(text="Business is steady, gracias for asking.")
 
     def get_usage_report(self) -> dict:
         return {
-            "total_input_tokens": 0, "total_output_tokens": 0,
-            "total_cache_read_tokens": 0, "total_cache_write_tokens": 0,
-            "total_tokens": 0, "total_cost": 0.0,
-            "total_calls": len(self.calls), "default_model": "fake",
+            "total_input_tokens": 0,
+            "total_output_tokens": 0,
+            "total_cache_read_tokens": 0,
+            "total_cache_write_tokens": 0,
+            "total_tokens": 0,
+            "total_cost": 0.0,
+            "total_calls": len(self.calls),
+            "default_model": "fake",
             "provider": "fake",
         }
 

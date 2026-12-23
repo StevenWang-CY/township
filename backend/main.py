@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -29,6 +30,7 @@ from .routes.runs import router as runs_router
 from .routes.scenario import router as scenario_router
 from .routes.simulation import router as simulation_router
 from .routes.towns import router as towns_router
+from .routes.transcribe import MAX_AUDIO_BYTES
 from .routes.transcribe import router as transcribe_router
 from .routes.tts import router as tts_router
 from .simulation.orchestrator import SimulationOrchestrator
@@ -109,12 +111,17 @@ _DEFAULT_ORIGINS = "http://localhost:5173,http://localhost:4173,http://localhost
 ALLOWED_ORIGINS = [
     o.strip() for o in os.environ.get("ALLOWED_ORIGINS", _DEFAULT_ORIGINS).split(",") if o.strip()
 ]
-_DEFAULT_HOSTS = "localhost,127.0.0.1,testserver"
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("ALLOWED_HOSTS", _DEFAULT_HOSTS).split(",")
-    if host.strip()
-]
+
+
+def hosts_from(setting: str) -> list[str]:
+    """The names the server answers to: the public ones it is given, and always
+    this computer's own. Health checks and a proxy in front ask for it by
+    those, and a rebound DNS name never can."""
+    named = (host.strip() for host in setting.split(","))
+    return list(dict.fromkeys(["localhost", "127.0.0.1", *filter(None, named)]))
+
+
+ALLOWED_HOSTS = hosts_from(os.environ.get("ALLOWED_HOSTS", "testserver"))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -128,6 +135,39 @@ app.add_middleware(
     allowed_hosts=ALLOWED_HOSTS,
     www_redirect=False,
 )
+
+
+class BodyLimit:
+    """Refuses a request that sends more than the largest upload there is,
+    before the framework has written it all to disk."""
+
+    def __init__(self, app, limit: int) -> None:
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        declared = Headers(scope=scope).get("content-length", "")
+        if declared.isdigit() and int(declared) > self.limit:
+            refusal = JSONResponse({"error": "too_large"}, status_code=413)
+            return await refusal(scope, receive, send)
+        received = 0
+
+        # What is sent in chunks declares no length: count it as it comes.
+        async def counted():
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > self.limit:
+                raise StarletteHTTPException(status_code=413, detail="too_large")
+            return message
+
+        return await self.app(scope, counted, send)
+
+
+# Room for the form around the recording.
+app.add_middleware(BodyLimit, limit=MAX_AUDIO_BYTES + 1024 * 1024)
 
 
 def _hostname_from_header(host_header: str) -> str | None:
@@ -224,9 +264,9 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIST = os.path.join(PROJECT_ROOT, "frontend", "dist")
 _SERVE_FRONTEND = os.path.isdir(FRONTEND_DIST)
 
-# Active scenario — chosen via SCENARIO env (default: the NJ-11 flagship).
-# Falls back to the deprecated data/ + agents/ layout when scenarios/<id>
-# is absent (one-release compatibility shim).
+# Active scenario, chosen via SCENARIO (default: the NJ-11 flagship). It is
+# looked for in TOWNSHIP_SCENARIOS_DIR, then ./scenarios, then the packages
+# that ship with Township.
 SCENARIO_ID = os.environ.get("SCENARIO", "nj11-2026")
 scenario = load_scenario_with_fallback(SCENARIO_ID)
 

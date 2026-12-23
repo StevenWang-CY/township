@@ -58,14 +58,20 @@ def count_for_town(scenario, town_id: str, per_town: int | None = None) -> int:
     return MIN_PER_TOWN + round((MAX_PER_TOWN - MIN_PER_TOWN) * (pop - pmin) / (pmax - pmin))
 
 
-def _allocate(rng: random.Random, n: int, mix: dict[str, float]) -> list[str]:
+def _allocate(rng: random.Random, n: int, mix: dict[str, float], lot: str) -> list[str]:
     """Largest-remainder quotas for `n` draws from `mix`, shuffled: a town of
-    twelve keeps its authored lean mix instead of a coin-flip caricature of it."""
+    twelve keeps its authored lean mix instead of a coin-flip caricature of it.
+    Between level remainders `lot` decides, so that no stance has one neighbor
+    more in every town for coming first in the alphabet."""
     total = sum(mix.values()) or 1.0
     exact = {k: n * v / total for k, v in mix.items()}
     counts = {k: int(x) for k, x in exact.items()}
     short = n - sum(counts.values())
-    for k in sorted(exact, key=lambda k: (-(exact[k] - counts[k]), k))[:short]:
+
+    def next_in_line(k: str) -> tuple[float, float]:
+        return round(counts[k] - exact[k], 9), random.Random(f"{lot}|{k}").random()
+
+    for k in sorted(exact, key=next_in_line)[:short]:
         counts[k] += 1
     slots = [k for k, c in sorted(counts.items()) for _ in range(c)]
     rng.shuffle(slots)
@@ -169,6 +175,24 @@ def _concerns_for(
     return picked
 
 
+def _household_for(rng: random.Random, pool: list, age: int, name: str) -> str:
+    """Who they live with, as people their age do. The pool's entries are plain
+    text, or ``{"text", "ages": [from, to]}``. One draw is taken whatever comes of
+    it, so nobody else in the file changes."""
+    options = [h if isinstance(h, dict) else {"text": h} for h in pool]
+
+    def suits(h: dict) -> bool:
+        youngest, oldest = h.get("ages", (0, 200))
+        return youngest <= age <= oldest
+
+    drawn = rng.choice(options)
+    if suits(drawn):
+        return drawn["text"]
+    return random.Random(f"household|{name}|{age}").choice(
+        [h for h in options if suits(h)] or [drawn]
+    )["text"]
+
+
 def _registration_for(rng: random.Random, lean: str, scenario, cfg: dict) -> str:
     groups = {o.id: (o.group or "").lower() for o in scenario.config.options}
     partisan = any(groups.values())
@@ -201,7 +225,8 @@ def generate_neighbors(
     cfg = community_config(scenario)
     town_cfg = (cfg.get("towns") or {}).get(town_id, {})
     town = scenario.towns[town_id]
-    rng = random.Random(f"{scenario.id}|{town_id}|{seed}")
+    lot = f"{scenario.id}|{town_id}|{seed}"
+    rng = random.Random(lot)
     n = count_for_town(scenario, town_id, per_town)
     kinds = _landmarks_by_kind(town)
     homes = (
@@ -243,7 +268,7 @@ def generate_neighbors(
         for v in voices
     }
 
-    lean_slots = _allocate(rng, n, lean_mix)
+    lean_slots = _allocate(rng, n, lean_mix, lot)
     used_names: set[str] = set()
     out = []
     for _i in range(n):
@@ -288,7 +313,7 @@ def generate_neighbors(
         if occ["template"] == "student":
             age = rng.randint(19, 27)
         language = rng.choice(pools["languages"].get(pool_key, pools["languages"]["default"]))
-        household = rng.choice(pools["households"])
+        household = _household_for(rng, pools["households"], age, name)
         # Ties: one voice who shares a place, up to two neighbors at the same home.
         ties = []
         my_places = {r["location"] for r in routine}
@@ -434,20 +459,53 @@ def load_neighbors_file(path: Path, town_id: str, scenario) -> list[AgentDefinit
 def write_neighbors(
     scenario, seed: int = 7, per_town: int | None = None, force: bool = False
 ) -> list[Path]:
-    """Generate and write every town's `_neighbors.json`; returns the paths."""
-    written = []
+    """Generate and write every town's `_neighbors.json`, and take whoever is
+    gone out of `cast.json`. The package loads with what is written, or it is
+    left as it was. Returns the paths."""
+    from backend.core.scenario import load_scenario
+
+    folder = Path(scenario.scenario_dir)
+    files: dict[Path, str] = {}
     taken: set[str] = set()
+    gone: set[str] = set()
     for town_id in scenario.town_ids:
-        town_dir = Path(scenario.scenario_dir) / "agents" / town_id
-        town_dir.mkdir(parents=True, exist_ok=True)
-        path = town_dir / NEIGHBORS_FILENAME
-        if path.exists() and not force:
-            raise FileExistsError(f"{path} exists; pass --force to overwrite")
+        path = folder / "agents" / town_id / NEIGHBORS_FILENAME
+        if path.exists():
+            if not force:
+                raise FileExistsError(f"{path} exists; pass --force to overwrite")
+            gone.update(agent_id_from_name(nb["name"]) for nb in _load_json(path)["neighbors"])
         data = generate_neighbors(scenario, town_id, seed=seed, per_town=per_town, avoid_ids=taken)
         taken.update(agent_id_from_name(nb["name"]) for nb in data["neighbors"])
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        written.append(path)
-    return written
+        files[path] = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    cast = folder / "cast.json"
+    if cast.is_file() and (looks := _looks_without(gone - taken, _load_json(cast))):
+        files[cast] = looks
+
+    before = {path: path.read_bytes() if path.exists() else None for path in files}
+    try:
+        for path, text in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        load_scenario(folder)
+    except BaseException:
+        for path, was in before.items():
+            path.unlink(missing_ok=True) if was is None else path.write_bytes(was)
+        raise
+    return list(files)
+
+
+def _looks_without(gone: set[str], cast: dict[str, dict[str, dict]]) -> str | None:
+    """`cast.json` as it is kept, one resident to a line, without those who are
+    gone. None when it describes none of them."""
+    if not any(gone & set(looks) for looks in cast.values()):
+        return None
+    parts = []
+    for part, looks in cast.items():
+        rows = [
+            f"    {json.dumps(i)}: {json.dumps(look)}" for i, look in looks.items() if i not in gone
+        ]
+        parts.append(f'  "{part}": {{\n' + ",\n".join(rows) + "\n  }")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
 def slug(text: str) -> str:

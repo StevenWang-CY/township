@@ -60,6 +60,13 @@ async def get_scenario(request: Request):
             {"round": r.round, "phases": list(r.phases), "clock": r.clock}
             for r in config.round_plan
         ],
+        # Authored appearances, keyed by resident id (frontend/src/game/people).
+        "cast": scenario.cast,
+        # What people here argue about, so a page can name the subject of a
+        # talk and find it in a resident's own words.
+        "issues": [
+            {"id": i.id, "label": i.label, "keywords": list(i.keywords)} for i in config.issues
+        ],
         "campaign": campaign_facts(config),
         "presets": scenario.presets,
         "dates": {

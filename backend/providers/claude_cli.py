@@ -5,10 +5,16 @@ subscription instead of an API key.
 Every `call_agent` runs one non-interactive `claude -p` process. The system
 prompt travels on `--system-prompt`, the conversation on stdin, and when the
 engine offers tools the chosen tool's input schema goes on `--json-schema`,
-so the CLI's `structured_output` *is* the tool call. The CLI's own tools are
-disabled (`--tools ""`), nothing is persisted (`--no-session-persistence`),
-and the single JSON result envelope is parsed back into the provider
-contract (`backend/providers/base.py`).
+so the CLI's `structured_output` *is* the tool call. Nothing is persisted
+(`--no-session-persistence`), and the single JSON result envelope is parsed
+back into the provider contract (`backend/providers/base.py`).
+
+A resident gets the model and nothing else of the person running the server.
+The CLI's own tools are off (`--tools ""`), and so are its MCP servers
+(`--strict-mcp-config`), its settings and hooks (`--setting-sources local`, run
+from an empty folder that has none) and its CLAUDE.md files
+(`CLAUDE_CODE_DISABLE_CLAUDE_MDS`). A visitor's message goes into the same
+prompt; it must find no private notes there and nothing to reach for.
 
 Env vars (none of them secrets; the CLI holds the subscription login):
 - CLAUDE_CLI_MODEL           full model id (default claude-sonnet-5). Always a
@@ -35,7 +41,12 @@ launched from inside Claude Code.
 
 Billing: `cost` is always 0.0 (subscription). The CLI's `total_cost_usd`,
 what the same calls would have cost on the API, is summed separately and
-reported as `equivalent_cost_usd`.
+reported as `equivalent_cost_usd`. The CLI would rather bill an API key it
+finds in its environment than use the sign-in, so it is not shown one; to pay
+by key, use LLM_PROVIDER=anthropic.
+
+Signed out: no retry helps, so such a call fails at once, and `status()` says
+what has to be done (`needs_owner`).
 """
 
 import asyncio
@@ -44,9 +55,11 @@ import logging
 import os
 import re
 import shutil
+import tempfile
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
 
 from .base import COST_ALIASES, UsageTracker
@@ -63,11 +76,18 @@ DEFAULT_LIMIT_RETRIES = 6
 BACKOFF_S: tuple[float, ...] = (2.0, 15.0, 60.0)
 # Claude Code marks the shells it spawns; the child never sees these.
 NESTED_SESSION_VARS: tuple[str, ...] = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")
+# With one of these set, the CLI bills an API account and not the subscription.
+KEY_VARS: tuple[str, ...] = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 
 # Usage-limit / rate-limit wording in `result` or stderr, matched on whole
 # words after folding `_`/`-` to spaces ("rate_limit_error", "overloaded_error").
 # A bare "rate" is deliberately not a marker: it would match "generate".
 _LIMIT_RE = re.compile(r"\b(?:limit(?:s|ed)?|rate ?limit\w*|overloaded|capacity)\b")
+# Nobody is signed in, or the account has nothing left to pay with.
+_OWNER_RE = re.compile(
+    r"/login\b|\bnot logged in\b|\binvalid (?:x )?api key\b|\bauthentication\b"
+    r"|\boauth token\b|\bcredit balance\b"
+)
 _ERROR_CLIP = 500
 
 Runner = Callable[[list[str], bytes, dict[str, str]], Awaitable[tuple[int, bytes, bytes]]]
@@ -84,7 +104,7 @@ class CLIAttemptError(Exception):
         super().__init__(message)
         self.message = message
         self.limit = limit  # usage/rate limit: pause instead of backing off
-        self.fatal = fatal  # retrying cannot help (binary missing)
+        self.fatal = fatal  # retrying cannot help (binary missing, signed out)
 
 
 # ── Pure helpers (unit-tested directly) ─────────────────────────
@@ -94,6 +114,22 @@ def looks_like_limit(text: str) -> bool:
     """True when an error message reads like a usage or rate limit."""
     normalized = re.sub(r"[_\-]+", " ", (text or "").lower())
     return bool(_LIMIT_RE.search(normalized))
+
+
+def needs_owner(text: str) -> bool:
+    """True when only whoever runs the server can put it right: signed out, or
+    out of credit."""
+    normalized = re.sub(r"[_\-]+", " ", (text or "").lower())
+    return bool(_OWNER_RE.search(normalized))
+
+
+def _refusal(kind: str, detail: str) -> CLIAttemptError:
+    """The CLI's own words for why it would not answer."""
+    if needs_owner(detail):
+        return CLIAttemptError(
+            f"The claude CLI cannot be used until somebody signs in: {_clip(detail)}", fatal=True
+        )
+    return CLIAttemptError(f"{kind}: {_clip(detail)}", limit=looks_like_limit(detail))
 
 
 def _compact_json(value: Any) -> str:
@@ -265,10 +301,10 @@ def _json_object_or_none(text: str) -> dict | None:
 
 
 async def run_claude_process(
-    argv: list[str], stdin: bytes, env: dict[str, str]
+    argv: list[str], stdin: bytes, env: dict[str, str], cwd: str | None = None
 ) -> tuple[int, bytes, bytes]:
     """
-    Spawn `argv` directly (never through a shell) and return
+    Spawn `argv` directly (never through a shell) in `cwd` and return
     (returncode, stdout, stderr). Cancellation, which is how the provider's
     `asyncio.wait_for` timeout arrives, kills the child before propagating
     so a hung CLI never leaks.
@@ -279,6 +315,7 @@ async def run_claude_process(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
         env=env,
+        cwd=cwd,
     )
     try:
         stdout, stderr = await proc.communicate(stdin)
@@ -320,8 +357,10 @@ class ClaudeCLIProvider:
         self._timeout_s = float(timeout_s)
         self._limit_pause_s = _env_number("CLAUDE_CLI_LIMIT_PAUSE_S", DEFAULT_LIMIT_PAUSE_S)
         self._limit_retries = int(_env_number("CLAUDE_CLI_LIMIT_RETRIES", DEFAULT_LIMIT_RETRIES))
-        # Injectable for tests: no real process, no real waiting.
-        self._runner: Runner = runner or run_claude_process
+        # Injectable for tests: no real process, no real waiting. The real one
+        # runs in an empty folder of its own, where there is nothing to pick up.
+        self._elsewhere = None if runner else tempfile.TemporaryDirectory(prefix="township-cli-")
+        self._runner: Runner = runner or partial(run_claude_process, cwd=self._elsewhere.name)
         self._sleep: Sleep = sleep
         self._usage = UsageTracker()
         self._equivalent_cost_usd = 0.0
@@ -330,6 +369,7 @@ class ClaudeCLIProvider:
         self._pausing = 0
         self._paused_reason: str | None = None
         self._paused_until: datetime | None = None
+        self._needs_owner: str | None = None
         logger.info(
             "claude CLI provider initialised: binary=%s model=%s max_concurrent=%d timeout=%gs",
             self._binary,
@@ -365,6 +405,9 @@ class ClaudeCLIProvider:
             system_prompt or "",
             "--tools",
             "",
+            "--strict-mcp-config",
+            "--setting-sources",
+            "local",
             "--model",
             model or self._model,
             "--no-session-persistence",
@@ -377,8 +420,11 @@ class ClaudeCLIProvider:
 
     @staticmethod
     def child_env() -> dict[str, str]:
-        """The parent environment minus Claude Code's nested-session markers."""
-        return {k: v for k, v in os.environ.items() if k not in NESTED_SESSION_VARS}
+        """The parent environment without an API key to bill or a sign of the
+        session we may be running in, and with the owner's notes left out."""
+        hidden = (*NESTED_SESSION_VARS, *KEY_VARS)
+        kept = {k: v for k, v in os.environ.items() if k not in hidden}
+        return kept | {"CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"}
 
     # ── One attempt ────────────────────────────────────────────
 
@@ -403,23 +449,16 @@ class ClaudeCLIProvider:
         except CLIAttemptError as parse_error:
             if returncode != 0:
                 detail = err or out.strip() or "no output"
-                raise CLIAttemptError(
-                    f"exit {returncode}: {_clip(detail)}", limit=looks_like_limit(detail)
-                ) from None
+                raise _refusal(f"exit {returncode}", detail) from None
             raise parse_error
 
         subtype = envelope.get("subtype")
         if envelope.get("is_error") or subtype != "success":
             result_text = str(envelope.get("result") or "").strip()
             detail = " ".join(part for part in (result_text, err) if part) or str(subtype)
-            raise CLIAttemptError(
-                f"{subtype or 'error'}: {_clip(detail)}", limit=looks_like_limit(detail)
-            )
+            raise _refusal(str(subtype or "error"), detail)
         if returncode != 0:
-            detail = err or "no stderr"
-            raise CLIAttemptError(
-                f"exit {returncode}: {_clip(detail)}", limit=looks_like_limit(detail)
-            )
+            raise _refusal(f"exit {returncode}", err or "no stderr")
         return envelope
 
     # ── Retry policy ───────────────────────────────────────────
@@ -492,11 +531,14 @@ class ClaudeCLIProvider:
             try:
                 envelope = await self._call_with_retries(argv, stdin, env)
             except CLIAttemptError as failure:
+                if failure.fatal:
+                    self._needs_owner = failure.message
                 return self._error_result(failure.message)
             except Exception as e:  # the engine marks the agent ERROR; never raise
                 logger.exception("claude CLI provider: unexpected failure")
                 return self._error_result(f"{type(e).__name__}: {e}")
 
+        self._needs_owner = None
         result = self._success_result(envelope, tool_names)
         if result["stop_reason"] == "error":
             self._errors += 1
@@ -564,12 +606,14 @@ class ClaudeCLIProvider:
     # ── Reporting ──────────────────────────────────────────────
 
     def status(self) -> dict:
-        """Live provider state for the engine/UI: pause, counters."""
+        """Live provider state for the engine/UI: pause, counters, and what only
+        the person running the server can put right."""
         paused = self._pausing > 0
         return {
             "paused": paused,
             "paused_reason": self._paused_reason if paused else None,
             "until": self._paused_until.isoformat() if paused and self._paused_until else None,
+            "needs_owner": self._needs_owner,
             "calls": self._calls,
             "errors": self._errors,
         }
@@ -585,3 +629,4 @@ class ClaudeCLIProvider:
         self._equivalent_cost_usd = 0.0
         self._calls = 0
         self._errors = 0
+        self._needs_owner = None

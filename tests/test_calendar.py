@@ -114,3 +114,46 @@ def test_millbrook_campaign_expands():
     plan = sc.plan_for("campaign")
     assert sorted({r.day for r in plan}) == list(range(1, 12))
     assert any(r.phases == ["results"] for r in plan)
+
+
+@pytest.mark.parametrize("package", ["nj11-2026", "millbrook-budget"])
+def test_every_scheduled_headline_is_read_out_once(package):
+    """A headline is only heard on a beat that has a news phase. One that is
+    scheduled and never heard changes a campaign without anybody noticing."""
+    scenario = load_scenario_with_fallback(package)
+    plan = scenario.plan_for("campaign")
+    heard = [(r.day, news_id) for r in plan if "news" in r.phases for news_id in r.news_ids]
+    schedule = scenario.campaign.news_schedule
+    assert [row for row in heard if row[1] in {s.news_id for s in schedule}] == [
+        (s.day, s.news_id) for s in schedule
+    ]
+
+
+@pytest.mark.parametrize(
+    ("day", "beat", "lands_on"),
+    [
+        (8, "morning", "morning"),  # a Sunday morning, which has no news of its own
+        (8, "midday", "morning"),  # a Sunday has no midday, and no news at all
+        (8, None, "morning"),
+        (5, None, "midday"),  # a weekday's news comes at midday
+        (5, "midnight", "midday"),
+        (5, "evening", "evening"),
+    ],
+)
+def test_a_headline_brings_the_news_to_the_beat_it_lands_on(day, beat, lands_on):
+    raw = load_scenario_with_fallback("millbrook-budget").config.model_dump()
+    raw["campaign"]["news_schedule"] = [{"day": day, "beat": beat, "news_id": "pension-warning"}]
+    carrying = [r for r in expand_campaign(ScenarioConfig.model_validate(raw)) if r.news_ids]
+    assert [(r.day, r.beat, r.phases[0]) for r in carrying] == [(day, lands_on, "news")]
+
+
+def test_two_events_cannot_share_a_beat():
+    raw = load_scenario_with_fallback("millbrook-budget").config.model_dump()
+    fair = {"day": 3, "beat": "evening", "kind": "fair", "label": "Pie supper"}
+    raw["campaign"]["events"] = [fair, {**fair, "label": "Town hall"}]
+    with pytest.raises(ValueError, match="'Pie supper' and 'Town hall' are at the same time"):
+        ScenarioConfig.model_validate(raw)
+    # Without a beat of its own, an event takes the next free one.
+    raw["campaign"]["events"] = [fair, {**fair, "beat": None, "label": "Town hall"}]
+    plan = expand_campaign(ScenarioConfig.model_validate(raw))
+    assert {r.label for r in plan if r.day == 3 and r.event} == {"Pie supper", "Town hall"}

@@ -73,7 +73,6 @@ def test_nj11_scenario_loads_and_matches_legacy_behavior():
 
     # Cross-town machinery preserved verbatim.
     assert len(s.config.cross_town_pairs) == 6
-    assert s.config.cross_town_meeting_place == "Morris County Community Event"
     assert s.config.weather_schedule == ["clear", "cloudy", "rain", "clear", "snow"]
     assert s.config.gossip_rounds == [2, 3]
 
@@ -94,9 +93,10 @@ def test_nj11_scenario_loads_and_matches_legacy_behavior():
     assert "Medicare for All" in ctx
     assert "Reported debate summary:" in ctx
     assert 'Key moment: "' not in ctx
-    # The short context is the legacy chat prose.
-    assert "You're a voter in NJ-11" in s.context_short()
-    assert "New Jersey's 11th Congressional District" in s.context_block()
+    # Both contexts are read by three residents who cannot vote.
+    assert s.context_short().startswith("You live in NJ-11")
+    assert s.context_block().startswith("You live in New Jersey's 11th Congressional District")
+    assert "you are a voter" not in (s.context_short() + s.context_block()).lower()
 
 
 # ── GET /api/scenario bootstrap payload ────────────────────────
@@ -143,6 +143,19 @@ def test_api_scenario_bootstrap_shape():
     assert dover["county"] == "Morris County"
     assert dover["tagline"]
     assert dover["population"] > 0
+
+
+@pytest.mark.parametrize("package", ["nj11-2026", "millbrook-budget"])
+def test_the_api_and_the_static_build_name_the_same_issues(monkeypatch, package):
+    """The static build copies them out of the manifest as they are written
+    (frontend/scripts/stage-demo.mjs), so the route may not say it differently."""
+    scenario = load_scenario_with_fallback(package)
+    manifest = json.loads((scenario.scenario_dir / "scenario.json").read_text(encoding="utf-8"))
+    with TestClient(app) as c:
+        monkeypatch.setattr(app.state, "scenario", scenario)
+        issues = c.get("/api/scenario").json()["issues"]
+    assert issues == manifest["issues"]
+    assert all(row["id"] and row["label"] and row["keywords"] for row in issues)
 
 
 # ── build_tools: dynamic stance enum ───────────────────────────
@@ -321,6 +334,22 @@ def test_town_landmark_contract_fails_at_package_load(tmp_path):
 
     with pytest.raises(ValueError, match="landmark"):
         load_scenario(package)
+
+
+def test_an_older_package_may_still_carry_the_retired_fields(tmp_path):
+    """They are accepted, read by nothing, and passed on to nobody."""
+    package = _copy_nj11_package(tmp_path)
+    manifest_path, town_path = package / "scenario.json", package / "towns" / "dover.json"
+    for path, retired in (
+        (manifest_path, {"cross_town_meeting_place": "Community Event"}),
+        (town_path, {"ambient_sound": "dover_ambient.ogg"}),
+    ):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps(data | retired), encoding="utf-8")
+
+    scenario = load_scenario(package)
+    assert "cross_town_meeting_place" not in scenario.config.model_dump()
+    assert "ambient_sound" not in scenario.towns["dover"]
 
 
 def test_town_art_paths_and_landmark_extents_are_package_qualified(tmp_path):

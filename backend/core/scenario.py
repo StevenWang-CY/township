@@ -33,6 +33,8 @@ from typing import Any, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .agent_loader import agent_id_from_name, load_all_agents, validate_agent_ids
+from .argument_spec import ArgumentSpec, check_library, check_lines
+from .looks import CastSpec
 from .types import AgentDefinition
 
 logger = logging.getLogger(__name__)
@@ -386,7 +388,7 @@ class LandmarkSpec(BaseModel):
     description: str | None = None
     #: Civic role the map generator and the town scene act on. Today only
     #: ``"polling_place"`` is meaningful: that landmark hosts the election's
-    #: polling station (VOTE HERE sign, ballot box, banners, results bunting).
+    #: polling station (ballot box, a rope for the line, banners, results bunting).
     role: str | None = None
 
     @field_validator("name", "type")
@@ -466,6 +468,9 @@ class TownSpec(BaseModel):
     demographics: DemographicsSpec
     landmarks: list[LandmarkSpec] = Field(min_length=1)
     map: TownMapSpec | None = None
+    # Retired: a town's sound is made from its map, its hour and its weather.
+    # Older packages still name a file, and it is ignored.
+    ambient_sound: Any = Field(default=None, exclude=True)
 
     @field_validator("name")
     @classmethod
@@ -534,6 +539,11 @@ class OptionDataSpec(BaseModel):
     fraud_conviction: OptionNarrativeNoteSpec | None = None
     # ── Model II: issue id → where this option stands (-1 against .. 1 for) ──
     alignment: dict[str, float] = Field(default_factory=dict)
+    # What this option costs, honestly. Reasons against it when no
+    # ``arguments`` are authored.
+    tradeoffs: list[str] = Field(default_factory=list)
+    # The reasons people give for and against it (see core/argument_spec.py).
+    arguments: list[ArgumentSpec] = Field(default_factory=list)
 
     @field_validator("alignment")
     @classmethod
@@ -809,6 +819,21 @@ class CampaignSpec(BaseModel):
             raise ValueError("campaign election_date must not precede start_date")
         return self
 
+    @model_validator(mode="after")
+    def _one_event_at_a_time(self) -> Self:
+        taken: dict[tuple[int, str], str] = {}
+        for event in self.events:
+            if event.beat is None:
+                continue  # it goes to whichever beat of its day is free
+            when = (event.day, event.beat)
+            if when in taken:
+                raise ValueError(
+                    f"day {event.day}, {event.beat}: {taken[when]!r} and {event.label!r} are at the "
+                    "same time, and a beat holds one event"
+                )
+            taken[when] = event.label
+        return self
+
 
 class ScenarioConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -826,7 +851,9 @@ class ScenarioConfig(BaseModel):
     round_plan: list[RoundSpec]
     news: list[NewsItem] = Field(default_factory=list)
     cross_town_pairs: list[CrossTownPair] = Field(default_factory=list)
-    cross_town_meeting_place: str = "Community Event"
+    # Retired: friends from two towns meet at a landmark in one of them. Older
+    # packages still name a place of their own, and it is ignored.
+    cross_town_meeting_place: str | None = Field(default=None, exclude=True)
     weather_schedule: list[Literal["clear", "cloudy", "rain", "snow", "fog"]] = Field(
         default_factory=list
     )
@@ -852,14 +879,6 @@ class ScenarioConfig(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("scenario title, question, and context must not be empty")
-        return value
-
-    @field_validator("cross_town_meeting_place")
-    @classmethod
-    def _visible_meeting_place(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("cross_town_meeting_place must not be empty")
         return value
 
     @field_validator("options")
@@ -897,7 +916,13 @@ class ScenarioConfig(BaseModel):
                 f"round_plan rounds must be unique and 0-based contiguous "
                 f"(expected {expected}, got {numbers})"
             )
-        return sorted(v, key=lambda s: s.round)
+        plan = sorted(v, key=lambda s: s.round)
+        if "seed" not in plan[0].phases:
+            raise ValueError(
+                "round_plan round 0 must have the 'seed' phase: "
+                "nobody has a view to talk about before it"
+            )
+        return plan
 
     @model_validator(mode="after")
     def _coherent_rosters_and_schedules(self) -> Self:
@@ -970,6 +995,7 @@ class Scenario:
         god_scenarios: list[dict] | None = None,
         god_scenarios_path: Path | None = None,
         demo_cache_path: Path | None = None,
+        cast: dict[str, dict] | None = None,
     ):
         self.config = config
         self.scenario_dir = scenario_dir
@@ -978,6 +1004,8 @@ class Scenario:
         self.agents = agents
         self.extras = extras  # context/*.json keyed by file stem
         self.god_scenarios = god_scenarios or []
+        # Authored appearances (cast.json): {"looks": {...}, "partners": {...}}.
+        self.cast = cast or {"looks": {}, "partners": {}}
         # Curated God's View injections. The legacy data/ layout shipped this
         # under a different filename, so the loader owns the path — not the
         # route (backend/routes/gods_view.py just reads whatever this points at).
@@ -1103,19 +1131,23 @@ class Scenario:
             parts.append(f"{o.name} ({o.group})" if o.group else o.name)
         return ", ".join(parts)
 
-    def build_full_context(self) -> str:
+    def build_full_context(self, order: list[str] | None = None) -> str:
         """
         The comprehensive briefing given to agents in the seed round:
         title + question + dates + every option's rich data, plus any
         optional extras (debate excerpts, logistics) the scenario ships.
+        ``order`` is the order this reader meets the options in: whatever
+        comes first in a prompt gets a little more of a model's sympathy, so
+        the engine deals every order out equally.
         """
+        order = order or self.option_ids
         parts: list[str] = []
         parts.append(f"## {self.title.upper()} — WHERE THE OPTIONS STAND\n")
         parts.append(f"The question: {self.question}")
         parts.append(self.config.dates.prose)
         parts.append("")
 
-        for option in self.config.options:
+        for option in sorted(self.config.options, key=lambda o: order.index(o.id)):
             data = self.options_data.get(option.id, {})
             header = f"### {data.get('name', option.name)}"
             group = data.get("party") or option.group
@@ -1150,10 +1182,12 @@ class Scenario:
                 parts.append(
                     f"**{ex.get('topic', '?')}** (tension: {ex.get('tension_level', '?')}/5)"
                 )
-                for key, value in ex.items():
-                    if key.endswith("_position") and value:
-                        speaker = key[: -len("_position")].replace("_", " ").title()
-                        parts.append(f"  {speaker}: {value}")
+                said = {
+                    k.removesuffix("_position"): v for k, v in ex.items() if k.endswith("_position")
+                }
+                for who in [*order, *(k for k in said if k not in order)]:
+                    if said.get(who):
+                        parts.append(f"  {who.replace('_', ' ').title()}: {said[who]}")
                 # Context authors may summarize reporting rather than preserve
                 # an exact transcript. Never add quotation marks the source
                 # data did not claim; keep legacy key_quote packages readable
@@ -1545,6 +1579,14 @@ def load_scenario(scenario_dir: Path | str) -> Scenario:
                 )
         god_scenarios = [item.model_dump() for item in validated]
 
+    cast_path = _scenario_descendant(scenario_dir, "cast.json", label="cast file")
+    cast = CastSpec()
+    if cast_path.is_file():
+        cast = CastSpec.model_validate(_load_json(cast_path))
+        cast.check_roster(
+            {agent_id_from_name(a.name) for roster in agents.values() for a in roster}
+        )
+
     demo_cache_path = _scenario_descendant(
         scenario_dir,
         "demo/simulation_cache.json",
@@ -1579,6 +1621,15 @@ def load_scenario(scenario_dir: Path | str) -> Scenario:
 
     # News-id sanity: every round_plan news_id must exist.
     news_ids = {n.id for n in config.news}
+    roster = [a for town_agents in agents.values() for a in town_agents]
+    agent_ids = {agent_id_from_name(a.name) for a in roster}
+    argument_ids = {
+        f"{option}.{spec['id']}"
+        for option, data in options_data.items()
+        for spec in data["arguments"]
+    }
+    check_library(options_data, declared_issues, news_ids, agent_ids)
+    check_lines(roster, argument_ids, news_ids, agent_ids)
     for spec in config.round_plan:
         missing = [i for i in spec.news_ids if i not in news_ids]
         if missing:
@@ -1602,6 +1653,7 @@ def load_scenario(scenario_dir: Path | str) -> Scenario:
         god_scenarios=god_scenarios,
         god_scenarios_path=god_scenarios_path,
         demo_cache_path=demo_cache_path,
+        cast=cast.model_dump(),
     )
 
 

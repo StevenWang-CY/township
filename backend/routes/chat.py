@@ -7,9 +7,18 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
+from ..core.agent_loader import agent_id_from_name
 from ..core.storage import STATE_DIR, DebouncedSaver, load_json_strict
 from ..core.wire import opinion_to_wire
-from ..tools.schemas import get_tools
+from ..simulation.prompts import (
+    CANNOT_VOTE,
+    NOT_A_SCRIPT,
+    ONLY_WHAT_YOU_ARE_TOLD,
+    how_they_talk,
+    people_known,
+    what_they_say,
+)
+from ..tools.schemas import classify_interaction_tool, get_tools, read_answer
 from .player_state import (
     PLAYER_CAPABILITY_MAX_USERS,
     capability_state_is_valid,
@@ -33,6 +42,17 @@ _REL_PATH = STATE_DIR / "relationships.json"
 _rel_saver = DebouncedSaver(_REL_PATH, lambda: _RELATIONSHIPS)
 
 
+def _forget_profiles(saved) -> bool:
+    """An earlier version also kept what visitors had said about themselves.
+    Whether there was any of it to forget."""
+    forgot = False
+    for met in saved.values() if isinstance(saved, dict) else ():
+        for rel in met.values() if isinstance(met, dict) else ():
+            if isinstance(rel, dict) and rel.pop("player_revealed_to_them", None) is not None:
+                forgot = True
+    return forgot
+
+
 def load_relationship_state() -> None:
     """Hydrate the in-memory store from disk (app startup)."""
     _RELATIONSHIPS.clear()
@@ -44,6 +64,7 @@ def load_relationship_state() -> None:
     except Exception as exc:
         lock_private_state(f"relationship store could not be read: {exc}")
         return
+    forgot = _forget_profiles(saved)
     if not _valid_relationship_store(saved):
         lock_private_state("relationship store has an invalid schema")
         return
@@ -55,6 +76,8 @@ def load_relationship_state() -> None:
     if not capability_state_is_valid():
         return
     _RELATIONSHIPS.update(saved)
+    if forgot:
+        _rel_saver.mark_dirty()
     if saved:
         logger.info(
             "Loaded relationships for %s user(s) from %s",
@@ -106,7 +129,6 @@ def _valid_relationship_store(value) -> bool:
         "last_chat_at",
         "last_message_at",
         "last_classification",
-        "player_revealed_to_them",
     }
     required = set(_default_rel())
     for user_id, agent_map in value.items():
@@ -137,31 +159,6 @@ def _valid_relationship_store(value) -> bool:
             for field in ("last_chat_at", "last_message_at", "last_classification"):
                 item = rel.get(field)
                 if item is not None and (not isinstance(item, str) or len(item) > 128):
-                    return False
-            revealed = rel.get("player_revealed_to_them")
-            if revealed is not None:
-                if not isinstance(revealed, dict) or not set(revealed) <= {
-                    "name",
-                    "town",
-                    "leaning",
-                    "concerns",
-                }:
-                    return False
-                if any(
-                    not isinstance(item, str) or len(item) > PROFILE_TEXT_MAX_CHARS
-                    for key, item in revealed.items()
-                    if key != "concerns"
-                ):
-                    return False
-                concerns = revealed.get("concerns", [])
-                if (
-                    not isinstance(concerns, list)
-                    or len(concerns) > PROFILE_CONCERNS_MAX_ITEMS
-                    or any(
-                        not isinstance(item, str) or len(item) > PROFILE_TEXT_MAX_CHARS
-                        for item in concerns
-                    )
-                ):
                     return False
     return True
 
@@ -217,6 +214,11 @@ def _trust_block(trust: int) -> str:
 
 CHAT_MESSAGE_MAX_CHARS = 4_000
 CHAT_HISTORY_MAX_ITEMS = 12
+#: How many of their own lines a resident is reminded of before a chat, and how
+#: many for each kind of moment. More than in a town talk: a visitor may ask
+#: about anything.
+_CHAT_OWN_LINES = 16
+_CHAT_WAYS = 4
 PROFILE_TEXT_MAX_CHARS = 200
 PROFILE_CONCERNS_MAX_ITEMS = 10
 
@@ -271,8 +273,13 @@ class ConversationMessage(BaseModel):
     content: ChatText
 
 
+#: What the two of them have said so far, oldest first.
+ChatHistory = Annotated[list[ConversationMessage], Field(max_length=CHAT_HISTORY_MAX_ITEMS)]
+
+
 class ChatRequest(BaseModel):
     message: ChatText
+    conversation_history: ChatHistory = Field(default_factory=list)
     user_profile: ChatUserProfile | None = None
     user_id: UserId | None = None
 
@@ -290,9 +297,7 @@ class ChatResponse(BaseModel):
 
 class AutoChatRequest(BaseModel):
     user_profile: ChatUserProfile
-    conversation_history: Annotated[
-        list[ConversationMessage], Field(max_length=CHAT_HISTORY_MAX_ITEMS)
-    ] = Field(default_factory=list)
+    conversation_history: ChatHistory = Field(default_factory=list)
     user_id: UserId | None = None
 
 
@@ -400,8 +405,8 @@ async def chat_with_agent(
         # their trust state is request-local rather than shared under "local".
         rel = _default_rel()
 
-    # Persist what the player has revealed about themselves so future turns and
-    # other systems can reference it (§5.2).
+    # Told to the resident for this one talk, and kept nowhere: what a visitor
+    # writes about themselves stays in their browser.
     profile = (
         req.user_profile.model_dump(exclude_none=True, exclude_defaults=True)
         if req.user_profile
@@ -410,25 +415,13 @@ async def chat_with_agent(
     # Build system prompt with full context (including trust)
     system_prompt = _build_chat_system_prompt(agent_state, scenario, trust=rel["trust"])
 
-    # Enrich the user message with profile context if available
-    if profile:
-        p = profile
-        user_intro = (
-            f"A person named {p.get('name', 'someone')} from {p.get('town', 'the area')}, "
-            f"who cares about {', '.join(p.get('top_concerns', ['local issues']))}, "
-            f'approaches you and says: "{req.message}"'
-        )
-    else:
-        user_intro = f'A person approaches you and says: "{req.message}"'
-
     messages = [
         {
             "role": "user",
             "content": (
-                f"{user_intro}\n\n"
-                f"Respond naturally in character. If they're asking about {scenario.title}, "
-                f"share your genuine views. If they ask about something else, respond "
-                f"as yourself. Keep it conversational — 2-4 sentences."
+                f"{_so_far_and_now(req.conversation_history, req.message, profile, scenario)}\n\n"
+                f"Answer them, as yourself, whether it is about {scenario.title} or about "
+                f"anything else. One to three sentences, the way people talk."
             ),
         }
     ]
@@ -452,9 +445,6 @@ async def chat_with_agent(
         )
 
     response_text = result.get("text") or "..."
-
-    if profile:
-        _record_player_reveal(rel, profile, persist=False)
 
     # Update relationship (best-effort classify call)
     await _classify_and_update_trust(
@@ -533,11 +523,12 @@ async def auto_chat(
         {
             "role": "user",
             "content": (
-                f"You're having a casual conversation with {agent_state.definition.name}, "
-                f"a {agent_state.definition.occupation} in {agent_state.definition.town}."
+                f"You're having a casual conversation with {agent_state.definition.name} of "
+                f"{_town_name(scenario, agent_state.definition.town)} "
+                f"({agent_state.definition.occupation})."
                 f"{user_context}\n\n"
                 f"{opening_line} "
-                f"Speak as yourself — 2-3 sentences. Be genuine and specific to your concerns."
+                f"Speak as yourself, in a sentence or two, about your own life."
             ),
         }
     ]
@@ -564,29 +555,12 @@ async def auto_chat(
     # ── Step 2: Generate agent's response ────────────────────
     agent_system = _build_chat_system_prompt(agent_state, scenario, trust=rel["trust"])
 
-    if p:
-        user_intro = (
-            f"A person named {p.get('name', 'someone')} from {p.get('town', 'the area')}, "
-            f"who cares about {', '.join(p.get('top_concerns', ['local issues']))}, "
-            f'says: "{user_message}"'
-        )
-    else:
-        user_intro = f'Someone says: "{user_message}"'
-
-    # Include conversation history for context
-    history_ctx = ""
-    if req.conversation_history:
-        history_ctx = "\n\nEarlier in this conversation:\n"
-        for msg in req.conversation_history[-6:]:
-            role = p.get("name", "Them") if msg.role == "user" else "You"
-            history_ctx += f"{role}: {msg.content}\n"
-
     agent_messages = [
         {
             "role": "user",
             "content": (
-                f"{history_ctx}\n\n{user_intro}\n\n"
-                f"Respond naturally in character. Keep it conversational — 2-4 sentences."
+                f"{_so_far_and_now(req.conversation_history, user_message, p, scenario)}\n\n"
+                f"Answer them, as yourself. One to three sentences, the way people talk."
             ),
         }
     ]
@@ -610,9 +584,6 @@ async def auto_chat(
         )
 
     agent_response = agent_result.get("text") or "..."
-
-    if p:
-        _record_player_reveal(rel, p, persist=False)
 
     # Update relationship (best-effort classify call)
     await _classify_and_update_trust(
@@ -649,24 +620,29 @@ async def auto_chat(
 # ─── Helpers ──────────────────────────────────────────────────
 
 
-def _record_player_reveal(rel: dict, profile: dict, *, persist: bool = True) -> None:
-    """Persist what the player has told this agent about themselves (§5.2).
+def _town_name(scenario, town: str) -> str:
+    """A profile names a town by its id; people do not."""
+    return (scenario.towns.get(town) or {}).get("name") or town
 
-    Stored on the relationship dict under `player_revealed_to_them` so the agent
-    'remembers' who they're talking to across turns.
-    """
-    revealed = rel.setdefault("player_revealed_to_them", {})
-    if profile.get("name"):
-        revealed["name"] = profile.get("name")
-    if profile.get("town"):
-        revealed["town"] = profile.get("town")
-    leaning = profile.get("political_leaning") or profile.get("leaning")
-    if leaning:
-        revealed["leaning"] = leaning
-    if profile.get("top_concerns"):
-        revealed["concerns"] = list(profile.get("top_concerns"))
-    if persist:
-        _rel_saver.mark_dirty()
+
+def _so_far_and_now(
+    history: list[ConversationMessage], message: str, profile: dict | None, scenario
+) -> str:
+    """What the two of them have said, and what has just been said, for a
+    resident who ought to remember the one and answer the other."""
+    who, them = "A person", "Them"
+    if profile:
+        them = profile.get("name", them)
+        who = (
+            f"A person named {profile.get('name', 'someone')} from "
+            f"{_town_name(scenario, profile.get('town', 'the area'))}, who cares about "
+            f"{', '.join(profile.get('top_concerns', ['local issues']))},"
+        )
+    now = f'{who} {"says" if history else "approaches you and says"}: "{message}"'
+    if not history:
+        return now
+    said = "\n".join(f"{them if m.role == 'user' else 'You'}: {m.content}" for m in history)
+    return f"Earlier in this conversation:\n{said}\n\n{now}"
 
 
 async def _classify_and_update_trust(
@@ -711,22 +687,10 @@ async def _classify_and_update_trust(
             model=agent_state.definition.model,
         )
 
-        classification = "curious"
-        trust_delta = 0
-
-        if result.get("tool_use") and result["tool_use"].get("name") == "ClassifyInteraction":
-            tool_input = result["tool_use"].get("input", {})
-            raw_classification = tool_input.get("tone", "curious")
-            classification = (
-                raw_classification
-                if isinstance(raw_classification, str)
-                and raw_classification in {"agreeable", "challenging", "curious", "hostile"}
-                else "curious"
-            )
-            try:
-                trust_delta = max(-15, min(15, int(tool_input.get("trust_delta", 0))))
-            except (TypeError, ValueError):
-                trust_delta = 0
+        used = result.get("tool_use") or {}
+        said = read_answer(used.get("input"), classify_interaction_tool)
+        classification = said.get("tone", "curious")
+        trust_delta = said.get("trust_delta", 0)
 
         # Apply trust change (clamped) and update bookkeeping
         new_trust = max(-100, min(100, int(rel["trust"]) + trust_delta))
@@ -767,21 +731,18 @@ def _build_user_persona_prompt(profile: dict, scenario) -> str:
         f"About you: {personality}\n\n"
         f"{scenario.context_short()}\n\n"
         f"You're having a casual conversation with a neighbor about {scenario.title}. "
-        f"Speak naturally as yourself — 2-3 sentences. Reference your personal concerns "
-        f"and experiences. Be genuine, curious, and opinionated based on your background. "
-        f"Don't be generic — be specific to your situation."
+        f"Talk the way you would over a fence: a sentence or two, something from your own "
+        f"life, and one question at most. Never make up a fact about anyone on the ballot."
     )
 
 
 def _build_chat_system_prompt(agent_state, scenario, trust: int = 0) -> str:
-    """Build a comprehensive system prompt for chat interactions."""
-    parts = []
-
-    # Base persona
-    parts.append(agent_state.definition.system_prompt)
+    """Who this resident is, where they stand and what has happened to them
+    lately, for whoever speaks as them to a visitor."""
+    definition, option_labels = agent_state.definition, scenario.option_label
+    parts = [definition.system_prompt]
 
     # Scenario context (short form) + the option roster by label
-    option_labels = scenario.option_label
     options_line = ", ".join(
         option_labels[oid] for oid in scenario.valid_stance_ids if oid in option_labels
     )
@@ -790,18 +751,37 @@ def _build_chat_system_prompt(agent_state, scenario, trust: int = 0) -> str:
         + scenario.context_short()
         + f"\nThe options on the table: {options_line}."
     )
+    if not definition.can_vote:
+        parts.append("\n" + CANNOT_VOTE)
 
-    # Current opinion
+    names = {agent_id_from_name(d.name): d.name for rows in scenario.agents.values() for d in rows}
+    known = people_known(agent_state, names)
+    if known:
+        parts.append("\n\n--- PEOPLE YOU KNOW ---\n" + "\n".join(known))
+
+    parts.append(
+        f"\n\n--- YOUR LIFE ---\nAge: {definition.age}\nWork: {definition.occupation}\n"
+        f"Home: {definition.household}\nTown: {_town_name(scenario, definition.town)}"
+    )
+    parts.append(
+        "\n\n--- WHAT MATTERS TO YOU ---\nTop concerns: " + "; ".join(definition.top_concerns)
+    )
+
+    # Where they stand; before anyone has been asked, where their author put them.
     opinion = agent_state.current_opinion
     if opinion:
         parts.append(
             f"\n\n--- YOUR CURRENT STANCE ---\n"
-            f"Leaning: {opinion.candidate} (confidence: {opinion.confidence}%)\n"
+            f"Leaning: {option_labels.get(opinion.candidate, opinion.candidate)} "
+            f"(confidence: {opinion.confidence}%)\n"
             f"Why: {opinion.reasoning}\n"
-            f"Top issues: {', '.join(opinion.top_issues)}"
+            f"Top issues: {'; '.join(opinion.top_issues)}"
         )
         if opinion.dealbreaker:
             parts.append(f"Dealbreaker: {opinion.dealbreaker}")
+    else:
+        lean = option_labels.get(definition.initial_lean, definition.initial_lean)
+        parts.append(f"\n\n--- YOUR CURRENT STANCE ---\nLeaning: {lean}")
 
     # Recent memories for context
     recent = agent_state.get_recent_memories(10)
@@ -810,14 +790,23 @@ def _build_chat_system_prompt(agent_state, scenario, trust: int = 0) -> str:
             "\n\n--- WHAT YOU'VE BEEN UP TO LATELY ---\n" + "\n".join(f"- {m}" for m in recent)
         )
 
+    lines = what_they_say(agent_state, scenario, _CHAT_OWN_LINES)
+    if lines:
+        parts.append("\n\n--- IN YOUR OWN WORDS ---\n" + "\n".join(lines))
+    stance = opinion.candidate if opinion else definition.initial_lean
+    ways = how_they_talk(agent_state, stance == scenario.undecided_id, _CHAT_WAYS)
+    parts.append("\n\n--- HOW YOU TALK ---\n" + "\n".join(ways))
+
     # Chat instructions
     parts.append(
         "\n\n--- CHAT INSTRUCTIONS ---\n"
-        "Someone is talking to you directly. Respond in character with your own voice "
-        "and speech patterns. Be warm but authentic. If you mix languages, do so naturally. "
-        "Don't break character or mention that you're an AI. "
-        "Keep responses conversational and concise (2-4 sentences). "
-        f"If asked about {scenario.title}, share your genuine current views."
+        "Someone is talking to you directly. Answer what they said, first, in your own voice; "
+        "if you mix languages, do so naturally. You are talking, not giving a speech: one to "
+        "three sentences, at most one number, and a greeting only if they have just greeted you. "
+        f"If they ask about {scenario.title}, say what you really think at the moment. "
+        "Stay in character. If they sincerely ask whether you are real, say plainly that you "
+        "are a fictional resident of a simulation, and carry on.\n"
+        f"{NOT_A_SCRIPT}\n{ONLY_WHAT_YOU_ARE_TOLD}"
     )
 
     # ── Trust block (always appended last) ─────────────────────

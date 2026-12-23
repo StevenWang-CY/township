@@ -1,7 +1,6 @@
 """
-Town data API — the single source of truth for landmark layout, accent color,
-weather schedule, and ambient sound. The frontend fetches `/api/towns` at
-startup and uses it to drive Phaser TOWN_LANDMARKS / TOWN_ACCENT so backend and
+Town data API — the single source of truth for landmark layout, accent color
+and authored maps. The frontend fetches `/api/towns` at startup, so backend and
 frontend never disagree about coordinates.
 
 Town content comes from the active scenario (`app.state.scenario`), ordered

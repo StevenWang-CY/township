@@ -5,9 +5,9 @@ Every choice is seeded from a hash of the inputs (system prompt + last user
 message + tool name), so identical inputs always produce identical outputs
 and the whole test suite / demo runs without a network. Flavor is derived
 from the prompts themselves: the agent's name is parsed from the persona
-("You are Carlos Restrepo, ..."), and concerns are pulled from "Top issues:"
-lines, "top concerns" mentions, or civic keywords found in the prompt text,
-with a generic fallback.
+("You are Carlos Restrepo, ..."), and concerns are pulled from "Top concerns:"
+or "Top issues:" lines, or civic keywords found in the prompt text, with a
+generic fallback. What a resident says to a visitor is in mock_chat.py.
 
 Env vars:
 - MOCK_DELAY_S — per-call async sleep (default 0.05) so the live UI animates.
@@ -21,6 +21,7 @@ import os
 import re
 from typing import Any
 
+from . import mock_chat
 from .base import UsageTracker
 
 logger = logging.getLogger(__name__)
@@ -32,10 +33,11 @@ DEFAULT_MOCK_DELAY_S = 0.05
 _NAME_RE = re.compile(r"You are ([A-Z][a-zA-Z'’.\-]+(?:\s[A-Z][a-zA-Z'’.\-]+){0,3})")
 
 _CONCERN_LINE_RES = [
-    re.compile(r"[Tt]op issues:\s*([^\n]+)"),
     re.compile(r"[Tt]op concerns[^:\n]*:\s*([^\n]+)"),
-    re.compile(r"who cares about ([^\n\"]+)"),
+    re.compile(r"[Tt]op issues:\s*([^\n]+)"),
 ]
+# Not followed by a closing bracket that was opened earlier.
+_OUTSIDE_BRACKETS = r"(?![^()]*\))"
 
 # Civic topics scanned for in the prompt body when no explicit list exists.
 _CIVIC_KEYWORDS = [
@@ -63,44 +65,28 @@ _CIVIC_KEYWORDS = [
 _GENERIC_CONCERNS = ["the cost of living", "property taxes", "local schools"]
 
 # ── Deterministic flavor templates ─────────────────────────────
+# For a caller with nothing prepared. In a run the engine has found the words
+# already (see ``_as_written``), so none of these is ever spoken in a town.
 
 _DISCUSS_TEMPLATES = [
-    "Honestly, {concern} is what keeps me up at night. I want a real plan "
-    "before decision day, not another speech.",
-    "I keep coming back to {concern}. Everyone around here feels it, and "
-    "none of the options fully convince me yet.",
-    "You know how I feel about {concern} — it hits people like us first. "
-    "I'm listening for whoever actually addresses it.",
-    "Between you and me, {concern} has only gotten worse this year. That's "
-    "the lens I'm bringing to this decision.",
-    "My family talks about {concern} at the dinner table every week. "
-    "Whoever speaks to that gets my attention.",
+    "I keep coming back to {concern}. I'd like a plan, not another speech.",
+    "Nobody around here is done talking about {concern}. I know I'm not.",
+    "You know where I am on {concern}. It lands on people like us first.",
+    "Between you and me, {concern} got worse this year.",
+    "We talk about {concern} at dinner. Then somebody changes the subject.",
 ]
 
 _TAKEAWAY_TEMPLATES = [
-    "We talked about {concern} and where the options stand on it.",
-    "This conversation sharpened how much {concern} matters to my vote.",
-    "I came away thinking harder about {concern}.",
-    "Hearing another perspective on {concern} gave me something to chew on.",
-]
-
-_CHAT_TEMPLATES = [
-    "Good of you to ask. For me it all comes down to {concern} — that's "
-    "what I'm weighing before I vote. What about you?",
-    "Things are steady, thanks. Though {concern} is never far from my mind "
-    "these days — this decision feels like it matters more than most.",
-    "I'll be straight with you: {concern} is the thing I need people to "
-    "get serious about. So far I'm still listening.",
-    "Around here, {concern} is what people actually talk about. The rest "
-    "is noise until someone shows me a plan.",
+    "We talked about {concern}. I'm still thinking about it.",
+    "I care more about {concern} than I thought.",
+    "I went home thinking about {concern}.",
+    "Somebody else's side of {concern}. I'll be chewing on that.",
 ]
 
 _REASONING_TEMPLATES = [
-    "After everything I've heard, {lean}. {concern_cap} is still my number "
-    "one issue and that's what I'm voting on.",
-    "{lean_cap} — mostly because of {concern}. I've listened to neighbors "
-    "and followed the coverage, and that's where I land for now.",
-    "It comes down to {concern} for me and my family, so {lean}.",
+    "{lean_cap}. It comes down to {concern}.",
+    "I've listened to everybody, and {lean}. {concern_cap} is why.",
+    "It's {concern} for me and my family, so {lean}.",
 ]
 
 _SHARE_WITH = [
@@ -115,51 +101,50 @@ _SHARE_WITH = [
     "the group chat, immediately",
 ]
 
-# News reactions are composed from two independently-seeded pools — a hook
-# about the story itself and a stake connecting it to the agent's own life —
-# so no two residents read from the same script. When the story mentions a
-# recognizable civic topic, the hook names *that* topic (not a random persona
-# concern), which keeps a healthcare headline from drawing a college rant.
+# What somebody says about a headline comes in two halves, each seeded on its
+# own: a word about the story and what it means at home. When the story names a
+# civic topic, the first half names that topic and not whatever else is on their
+# mind, so a headline about healthcare is not met with one about college.
 
 _NEWS_TOPIC_HOOKS = [
-    "So {topic} is the story of the day — that never stays abstract around here.",
-    "News about {topic} travels fast on my street, and this reached me before lunch.",
-    "I read this twice; anything touching {topic} gets my full attention.",
-    "Half the town will have an opinion on this by dinner — {topic} always cuts close.",
-    "I try not to jump at every headline, but {topic} is never just a headline to me.",
-    "They can file this under {topic} policy; on my block it has faces and names.",
-    "Big promises about {topic} again — fine, I'm listening, warily.",
-    "I did not expect to spend today thinking about {topic}, and yet here we are.",
+    "So now it's {topic}. It was always going to be.",
+    "I heard about it before lunch. News about {topic} gets around.",
+    "I read it twice. Anything on {topic}, I read twice.",
+    "Half the town will have something to say about {topic} by dinner.",
+    "I don't jump at every headline, but {topic} gets me every time.",
+    "That's {topic} again. On my block it's people, not a headline.",
+    "Everybody's got a promise about {topic}. I'll wait and see.",
+    "I wasn't planning to think about {topic} today. Here I am.",
 ]
 
 _NEWS_GENERIC_HOOKS = [
-    "This one traveled fast around town, and it found me quickly.",
-    "I sat with this for a minute before deciding how I felt about it.",
-    "There's plenty of noise in a season like this, but this cut through.",
-    "I don't chase every headline, but this one followed me home.",
-    "People will be chewing on this at the counter all week.",
-    "My first instinct was to shrug; my second was to worry.",
+    "That got around fast. It got to me by lunch.",
+    "I had to sit with it a minute.",
+    "There's a lot of noise. I heard that one, though.",
+    "I let most headlines go by. Not that one.",
+    "They'll be talking about it at the counter all week.",
+    "I shrugged. Then I stopped shrugging.",
 ]
 
 _NEWS_STAKES = [
-    "For my family it filters straight into {concern}, and that's what I vote on.",
-    "It lands on {concern} for me — the ledger I actually live with.",
-    "Whatever the intent, {concern} is where people like me feel it first.",
-    "I measure everything this season against {concern}, and this moves the needle.",
-    "Ask anyone at my table: {concern} is where this bites, and soon.",
-    "I'll be watching what it means for {concern} before I change a single plan.",
-    "Until someone explains what it does for {concern}, I'm holding my ground.",
-    "My decision runs through {concern}, and this just got added to that math.",
+    "At my house it comes out as {concern}.",
+    "For me that's {concern}, and I know what that costs.",
+    "I'll be watching what it does to {concern}.",
+    "Somebody tell me what it means for {concern}.",
+    "It's still {concern} that keeps me up.",
+    "Ask anybody at my table. It's about {concern}.",
+    "Tell me what it does for {concern}, and then I'll clap.",
+    "It all runs into {concern} sooner or later.",
 ]
 
-# Used when the story's topic IS the agent's own top concern — repeating the
-# same noun twice in one breath reads like a template, so speak to it directly.
+# When the story is about the very thing on their mind, naming it twice in one
+# breath reads like a form.
 _NEWS_SAME_TOPIC_STAKES = [
-    "And that's not a headline to me — that's my week, every single week.",
-    "That's the exact thing I've been telling people I'd vote on.",
-    "My household already budgets around this, so yes, it matters to me.",
-    "I've waited for anyone to take this seriously — now show me the follow-through.",
-    "This isn't news to me; it's confirmation of what I've been living.",
+    "That's not a headline to me. That's my week.",
+    "I've been telling people that all year.",
+    "We already budget around it at home.",
+    "I've waited a long time for somebody to bring it up.",
+    "That's not news to me. That's Tuesday.",
 ]
 
 _TRUST_DELTAS = {"curious": 5, "agreeable": 3, "challenging": -2, "hostile": -10}
@@ -179,24 +164,24 @@ def _extract_name(system_prompt: str) -> str:
     return match.group(1) if match else "a local resident"
 
 
-def _extract_concerns(system_prompt: str) -> list[str]:
-    text = system_prompt or ""
-    concerns: list[str] = []
+def _split_list(text: str) -> list[str]:
+    """The items of a list written on one line. Semicolons part them where there
+    are any, else commas do. Neither counts inside brackets."""
+    mark = ";" if re.search(f";{_OUTSIDE_BRACKETS}", text) else ","
+    items = [i.strip(" .") for i in re.split(f"{mark}{_OUTSIDE_BRACKETS}", text)]
+    return [item for item in items if item]
 
+
+def _extract_concerns(system_prompt: str) -> list[str]:
+    """What matters to them, each as their file or their last opinion puts it."""
+    text = system_prompt or ""
     for pattern in _CONCERN_LINE_RES:
         match = pattern.search(text)
-        if match:
-            for item in match.group(1).split(","):
-                item = item.strip().strip(".").strip()
-                if not item or len(item) > 40:
-                    continue
-                lowered = item.lower()
-                if "approach" in lowered or "says" in lowered:
-                    continue  # trailing prose captured by the loose regex
-                concerns.append(item)
-        if concerns:
-            return concerns[:4]
+        listed = _split_list(match.group(1)) if match else []
+        if listed:
+            return listed
 
+    concerns: list[str] = []
     lowered_text = text.lower()
     for keyword in _CIVIC_KEYWORDS:
         if keyword in lowered_text and keyword not in concerns:
@@ -246,12 +231,11 @@ def _last_user_message(messages: list[dict]) -> str:
 class MockProvider:
     """Fully deterministic, zero-network stand-in with the standard contract.
 
-    With an engine ``prior`` (the influence ledger's read-out, passed by the
-    round manager because ``supports_engine_prior`` is true) the mock renders
-    that prior verbatim: stances follow the ledger and change when it does,
-    sentiments follow agreement, news reactions follow the derived impact.
-    Without a prior it keeps its legacy hash-seeded behaviour, so provider
-    contract tests are unchanged.
+    With an engine ``prior`` (passed because ``supports_engine_prior`` is true)
+    the mock is a reader, not a writer: the engine has already found the words
+    a resident would say and where their ledger puts them, and the mock hands
+    exactly that back. A visitor's question is answered from the prompt
+    (mock_chat.py). Anything else falls back on the hash-seeded templates above.
     """
 
     provider_name = "mock"
@@ -270,43 +254,38 @@ class MockProvider:
 
     # ── Tool handlers ──────────────────────────────────────────
 
-    def _discuss(
-        self, tool: dict, seed: int, name: str, concerns: list[str], prior: dict | None = None
-    ) -> dict:
+    @staticmethod
+    def _as_written(tool_name: str, prior: dict) -> dict | None:
+        """The engine's own words for this turn, when it has supplied them."""
+        phase = prior.get("phase")
+        if tool_name == "Discuss" and phase == "discuss":
+            return {
+                "response": prior.get("say", ""),
+                "topic": prior.get("topic", ""),
+                "sentiment": prior.get("sentiment", "neutral"),
+                "gesture": prior.get("gesture", "none"),
+                "key_takeaway": "",
+            }
+        if tool_name == "FormOpinion" and phase in ("seed", "opinion"):
+            return {
+                "candidate": prior["stance"],
+                "confidence": prior["confidence"],
+                "reasoning": prior["reasoning"],
+                "reason": prior["reason"],
+                "influences": prior["influences"],
+            }
+        if tool_name == "ReactToNews" and phase == "news":
+            return {
+                "emotional_response": prior["emotional_response"],
+                "impact_on_vote": prior["impact_on_vote"],
+                "reasoning": prior["say"],
+            }
+        return None
+
+    def _discuss(self, tool: dict, seed: int, concerns: list[str]) -> dict:
         concern = _pick(concerns, seed)
         sentiments = _schema_enum(tool, "sentiment", ["positive", "negative", "neutral"])
         gestures = _schema_enum(tool, "gesture", ["nod", "shrug", "point", "none"])
-        if prior and prior.get("phase") == "discuss":
-            topic = prior.get("topic") or concern
-            partner = prior.get("partner") or "you"
-            stance = prior.get("stance") or "undecided"
-            agree = bool(prior.get("agree"))
-            partner_stance = prior.get("partner_stance") or "undecided"
-            if stance == "undecided":
-                line = (
-                    f"Honestly, on {topic} I'm still torn. What's pushing you toward {partner_stance}?"
-                    if partner_stance != "undecided"
-                    else f"On {topic} I go back and forth. Nobody's convinced me yet."
-                )
-                sentiment = "neutral"
-                takeaway = f"{partner} and I are both still weighing {topic}."
-            elif agree:
-                line = f"Glad we see {topic} the same way — {stance} is the one who'll actually deal with it."
-                sentiment = "positive"
-                takeaway = f"{partner} backs {stance} too; that settles {topic} a bit more for me."
-            else:
-                line = f"Here's my problem with that on {topic}: {stance} is the only one with a real plan for it."
-                sentiment = "negative" if partner_stance != "undecided" else "neutral"
-                takeaway = (
-                    f"Made the case for {stance} on {topic} to {partner}; not sure it landed."
-                )
-            return {
-                "response": line,
-                "topic": topic,
-                "sentiment": sentiment if sentiment in sentiments else sentiments[-1],
-                "key_takeaway": takeaway,
-                "gesture": _pick(gestures, seed >> 24),
-            }
         return {
             "response": _pick(_DISCUSS_TEMPLATES, seed).format(concern=concern),
             "topic": concern,
@@ -314,54 +293,6 @@ class MockProvider:
             "key_takeaway": _pick(_TAKEAWAY_TEMPLATES, seed >> 16).format(concern=concern),
             "gesture": _pick(gestures, seed >> 24),
         }
-
-    def _form_opinion_from_prior(
-        self, tool: dict, name: str, concerns: list[str], prior: dict
-    ) -> dict:
-        stances = _schema_enum(tool, "candidate", ["undecided"])
-        stance = prior.get("stance") if prior.get("stance") in stances else stances[-1]
-        confidence = int(max(0, min(100, prior.get("confidence", 40))))
-        seed = _seed(name, "FormOpinionPrior", str(prior.get("margin", 0)))
-        concern = _pick(concerns, seed >> 8) if concerns else "what I keep hearing"
-        influences = prior.get("influences") or []
-        top = influences[0] if influences else None
-        if stance == "undecided":
-            lean = "I'm still not settled on anyone"
-        else:
-            lean = f"I'm leaning {stance}"
-        if top and top.get("note"):
-            reasoning = (
-                f"{lean[0].upper() + lean[1:]} — {top['note']}. It keeps coming back to {concern}."
-            )
-        else:
-            reasoning = _pick(_REASONING_TEMPLATES, seed >> 16).format(
-                lean=lean,
-                lean_cap=lean[0].upper() + lean[1:],
-                concern=concern,
-                concern_cap=concern[0].upper() + concern[1:],
-            )
-        result: dict = {
-            "candidate": stance,
-            "confidence": confidence,
-            "reasoning": reasoning,
-            "top_issues": concerns[:3],
-            "reason": (
-                f"{top['note']}." if top and top.get("note") else f"{lean}, mostly over {concern}."
-            ),
-            "influences": [
-                {
-                    "ref": inf["ref"],
-                    "direction": "toward" if inf.get("option") == stance else "away",
-                    "weight": round(min(1.0, abs(float(inf.get("delta", 0.0))) * 4), 3),
-                    "note": (inf.get("note") or "")[:120],
-                }
-                for inf in influences[:4]
-                if inf.get("ref")
-            ],
-        }
-        if "dealbreaker" in _schema_props(tool) and seed % 3 != 0:
-            result["dealbreaker"] = f"Anyone reversing course on {concern} would lose me entirely."
-        return result
 
     def _form_opinion(self, tool: dict, name: str, concerns: list[str]) -> dict:
         # The stance roster comes from the tool schema (build_tools() bakes the
@@ -398,12 +329,10 @@ class MockProvider:
             "top_issues": concerns[:3],
         }
         if "dealbreaker" in _schema_props(tool) and agent_seed % 3 != 0:
-            result["dealbreaker"] = f"Anyone reversing course on {concern} would lose me entirely."
+            result["dealbreaker"] = f"If they let go of {concern}, they lose me."
         return result
 
-    def _react_to_news(
-        self, tool: dict, seed: int, concerns: list[str], news: str, prior: dict | None = None
-    ) -> dict:
+    def _react_to_news(self, tool: dict, seed: int, concerns: list[str], news: str) -> dict:
         emotions = _schema_enum(
             tool,
             "emotional_response",
@@ -430,19 +359,15 @@ class MockProvider:
             "reasoning": f"{hook} {stake}",
             "would_share_with": _pick(_SHARE_WITH, seed >> 32),
         }
-        if prior and prior.get("phase") == "news":
-            if prior.get("emotional_response") in emotions:
-                result["emotional_response"] = prior["emotional_response"]
-            if prior.get("impact_on_vote") in impacts:
-                result["impact_on_vote"] = prior["impact_on_vote"]
         if "magnitude" in _schema_props(tool):
             magnitudes = _schema_enum(tool, "magnitude", ["none", "minor", "moderate", "major"])
             result["magnitude"] = _pick(magnitudes, seed >> 40)
         return result
 
-    def _classify_interaction(self, tool: dict, seed: int) -> dict:
+    def _classify_interaction(self, tool: dict, seed: int, message: str) -> dict:
         tones = _schema_enum(tool, "tone", ["agreeable", "challenging", "curious", "hostile"])
-        tone = _pick(tones, seed)
+        heard = mock_chat.tone(message)
+        tone = heard if heard in tones else _pick(tones, seed)
         delta_schema = _schema_props(tool).get("trust_delta", {})
         minimum = delta_schema.get("minimum", -15)
         maximum = delta_schema.get("maximum", 15)
@@ -496,7 +421,8 @@ class MockProvider:
             await asyncio.sleep(self._delay)
 
         name = _extract_name(system_prompt)
-        concerns = _extract_concerns(system_prompt)
+        notes = _extract_concerns(system_prompt)
+        concerns = [mock_chat.subject(note) or note for note in notes]
         last_user = _last_user_message(messages)
 
         text = ""
@@ -522,17 +448,17 @@ class MockProvider:
             tool = by_name.get(tool_name, tools[0])
             seed = _seed(system_prompt or "", last_user, tool_name)
 
-            if tool_name == "Discuss":
-                tool_input = self._discuss(tool, seed, name, concerns, prior=prior)
+            written = self._as_written(tool_name, prior) if prior else None
+            if written is not None:
+                tool_input = written
+            elif tool_name == "Discuss":
+                tool_input = self._discuss(tool, seed, concerns)
             elif tool_name == "FormOpinion":
-                if prior and prior.get("stance") and prior.get("phase") in ("seed", "opinion"):
-                    tool_input = self._form_opinion_from_prior(tool, name, concerns, prior)
-                else:
-                    tool_input = self._form_opinion(tool, name, concerns)
+                tool_input = self._form_opinion(tool, name, concerns)
             elif tool_name == "ReactToNews":
-                tool_input = self._react_to_news(tool, seed, concerns, last_user, prior=prior)
+                tool_input = self._react_to_news(tool, seed, concerns, last_user)
             elif tool_name == "ClassifyInteraction":
-                tool_input = self._classify_interaction(tool, seed)
+                tool_input = self._classify_interaction(tool, seed, last_user)
             else:
                 tool_input = self._fill_generic(tool, seed, concerns)
 
@@ -543,7 +469,7 @@ class MockProvider:
             }
         else:
             seed = _seed(system_prompt or "", last_user, "chat")
-            text = _pick(_CHAT_TEMPLATES, seed).format(concern=_pick(concerns, seed >> 8))
+            text = mock_chat.reply(system_prompt or "", last_user, notes, seed)
 
         # Rough, deterministic token estimate (~4 chars per token) so the
         # UI's usage counters move; cost stays 0.

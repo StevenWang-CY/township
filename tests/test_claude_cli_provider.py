@@ -168,7 +168,10 @@ def test_argv_flags_with_tool_schema():
         GREET_TOOL["input_schema"], separators=(",", ":")
     )
     assert flag_value(argv, "--system-prompt") == SYSTEM
+    # Nothing of the owner's: no tools, no MCP servers, no settings or hooks.
     assert flag_value(argv, "--tools") == ""
+    assert "--strict-mcp-config" in argv and "--mcp-config" not in argv
+    assert flag_value(argv, "--setting-sources") == "local"
     assert flag_value(argv, "--model") == "claude-sonnet-5"
     assert "--no-session-persistence" in argv
     assert flag_value(argv, "--permission-mode") == "dontAsk"
@@ -228,6 +231,20 @@ def test_child_env_strips_nested_session_markers(monkeypatch):
     assert "CLAUDECODE" not in env
     assert "CLAUDE_CODE_ENTRYPOINT" not in env
     assert env["TOWNSHIP_TEST_MARKER"] == "kept"
+
+
+def test_a_resident_is_shown_neither_the_owners_notes_nor_their_key(monkeypatch):
+    """The CLI would load CLAUDE.md files into the prompt, and would bill an
+    API key it finds in its environment while the run counts as free."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "token-test")
+    monkeypatch.setenv("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "0")
+    runner = ScriptedRunner(ok(envelope()))
+    run(make_provider(runner).call_agent(SYSTEM, USER_MSG))
+    env = runner.calls[-1][2]
+    assert "ANTHROPIC_API_KEY" not in env
+    assert "ANTHROPIC_AUTH_TOKEN" not in env
+    assert env["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] == "1"
 
 
 # ── Prompt rendering ───────────────────────────────────────────
@@ -407,11 +424,58 @@ def test_bad_subtype_without_is_error_flag_is_still_an_error():
 
 def test_nonzero_exit_reports_stderr():
     sleeps: list[float] = []
-    provider = make_provider(ScriptedRunner((1, b"", b"Error: not logged in\n")), sleeps)
+    provider = make_provider(ScriptedRunner((1, b"", b"Error: it broke\n")), sleeps)
     result = run(provider.call_agent(SYSTEM, USER_MSG))
     assert result["stop_reason"] == "error"
-    assert result["error"] == "exit 1: Error: not logged in"
+    assert result["error"] == "exit 1: Error: it broke"
     assert sleeps == [2.0, 15.0, 60.0]
+    assert provider.status()["needs_owner"] is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Invalid API key · Please run /login",
+        "OAuth token has expired. Please obtain a new token or refresh your existing token.",
+        "Credit balance is too low",
+        'API Error: 401 {"type":"error","error":{"type":"authentication_error"}}',
+        "Error: not logged in",
+    ],
+)
+def test_a_signed_out_cli_fails_at_once_and_says_what_to_do(said):
+    """Waiting 77 seconds a call helps nobody when nobody is signed in."""
+    sleeps: list[float] = []
+    signed_out = (1, json.dumps(envelope(is_error=True, result=said)).encode(), b"")
+    provider = make_provider(ScriptedRunner(signed_out, ok(envelope())), sleeps)
+    result = run(provider.call_agent(SYSTEM, USER_MSG))
+    assert result["stop_reason"] == "error" and sleeps == []
+    assert result["error"].startswith("The claude CLI cannot be used until somebody signs in")
+    assert provider.status()["needs_owner"] == result["error"]
+    # Signed in again: the next call goes through and the notice is gone.
+    assert run(provider.call_agent(SYSTEM, USER_MSG))["text"] == "Hello, Dover!"
+    assert provider.status()["needs_owner"] is None
+
+
+def test_the_real_runner_starts_in_an_empty_folder(monkeypatch, tmp_path):
+    """Settings and hooks of the project the server runs in are read from the
+    folder the CLI is started in."""
+    seen: dict = {}
+
+    class Done:
+        returncode = 0
+
+        async def communicate(self, _stdin):
+            return json.dumps(envelope()).encode(), b""
+
+    async def fake_exec(*argv, cwd=None, **_kwargs):
+        seen["cwd"], seen["files"] = cwd, os.listdir(cwd)
+        return Done()
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(claude_cli, "_create_subprocess_exec", fake_exec)
+    provider = ClaudeCLIProvider(binary=FAKE_BIN)
+    assert run(provider.call_agent(SYSTEM, USER_MSG))["text"] == "Hello, Dover!"
+    assert seen["cwd"] != os.getcwd() and seen["files"] == []
 
 
 # ── Multi-tool one-of wrapper ──────────────────────────────────
@@ -467,6 +531,7 @@ def test_retry_backoff_sequence_then_success():
         "paused": False,
         "paused_reason": None,
         "until": None,
+        "needs_owner": None,
         "calls": 1,
         "errors": 0,
     }

@@ -13,6 +13,7 @@ Every test here asserts a fix that was NOT true before this audit pass:
 
 import asyncio
 
+import pytest
 from conftest import FakeClient, load_nj11_scenario
 from starlette.testclient import TestClient
 
@@ -28,7 +29,9 @@ from backend.core.wire import (
 from backend.main import app
 from backend.routes.chat import _trust_band
 from backend.routes.player_state import PLAYER_CAPABILITY_HEADER
+from backend.simulation.gods_view import GodsView
 from backend.simulation.orchestrator import SimulationOrchestrator
+from backend.simulation.round_manager import RoundManager
 
 
 def _first_agent_id() -> str:
@@ -107,6 +110,69 @@ def test_chat_success_returns_trust_without_mutating_public_opinion():
         agent.opinions = snapshot
         app.state.anthropic_client = orig
         app.state.orchestrator.client = orig
+
+
+class _Listening(FakeClient):
+    """Remembers what it was told, not only which tools it was offered."""
+
+    def __init__(self):
+        super().__init__()
+        self.told: list[tuple[str, str]] = []
+
+    async def call_agent(self, system_prompt, messages, tools=None, **kwargs):
+        self.told.append((system_prompt, messages[-1]["content"]))
+        return await super().call_agent(system_prompt, messages, tools, **kwargs)
+
+
+def _chat(path: str, body: dict) -> list[tuple[str, str]]:
+    """(system prompt, message) of every call one chat request makes."""
+    orig, fake = app.state.anthropic_client, _Listening()
+    app.state.anthropic_client = app.state.orchestrator.client = fake
+    try:
+        with TestClient(app) as c:
+            assert c.post(path, json=body).status_code == 200
+    finally:
+        app.state.anthropic_client = app.state.orchestrator.client = orig
+    return fake.told
+
+
+_EARLIER = [
+    {"role": "user", "content": "How is the restaurant?"},
+    {"role": "agent", "content": "Slow. People stay home."},
+]
+_SAM = {"name": "Sam", "town": "dover", "top_concerns": ["rent"]}
+
+
+@pytest.mark.parametrize("path", ["/api/chat/carlos-restrepo", "/api/chat/auto/carlos-restrepo"])
+def test_a_resident_is_reminded_of_what_was_said_a_minute_ago(path):
+    body = {"message": "Why do they stay home?", "user_profile": _SAM}
+    # The automatic chat also asks for the visitor's side, before the resident's.
+    reply_to = 1 if "/auto/" in path else 0
+    _, message = _chat(path, {**body, "conversation_history": _EARLIER})[reply_to]
+    assert message.startswith(
+        "Earlier in this conversation:\n"
+        "Sam: How is the restaurant?\n"
+        "You: Slow. People stay home.\n\n"
+        "A person named Sam from Dover, who cares about rent, says: "
+    )
+    _, message = _chat(path, body)[reply_to]
+    assert message.startswith("A person named Sam from Dover")
+    assert "Earlier in this conversation" not in message
+
+
+def test_the_chat_prompt_knows_who_the_resident_is():
+    system, _ = _chat("/api/chat/sofia-ramirez", {"message": "Hello"})[0]
+    for part in (
+        "You cannot vote in this.",
+        "- Maria Santos (friend): ",
+        "Top concerns: DACA program future and path to citizenship; ",
+        "Leaning: Undecided",
+        "Immigration and ICE (",
+        "say plainly that you are a fictional resident of a simulation",
+    ):
+        assert part in system, part
+    system, _ = _chat("/api/chat/carlos-restrepo", {"message": "Hello"})[0]
+    assert "You cannot vote in this." not in system
 
 
 def test_auto_chat_first_provider_failure_is_generic_and_not_forwarded():
@@ -323,7 +389,8 @@ def test_god_view_reaction_appends_a_new_opinion():
             break
     assert agent is not None
     before = len(agent.opinions)
-    asyncio.run(orch._god_view_react(agent, "ICE raids increase 50% across Morris County."))
+    ctx = RoundManager(fake, orch.event_bus, orch.scenario).ctx
+    asyncio.run(GodsView(ctx).react(agent, "ICE raids increase 50% across Morris County."))
     # ReactToNews returns impact='changes_mind' (!= no_effect) -> FormOpinion runs
     # -> a new opinion is appended. Before the fix this stayed flat at `before`.
     assert len(agent.opinions) == before + 1
