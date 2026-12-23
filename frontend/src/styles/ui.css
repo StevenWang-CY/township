@@ -91,6 +91,10 @@
 
 .btn--icon { width: 36px; padding: 0; }
 
+/* Held a little long, a control is still a control: a phone would offer to
+   copy its label. Names and links inside a sentence stay words. */
+.btn, .nav-link, [role="tab"], .town-switcher, .almanac { user-select: none; }
+
 /* ── Fields ─────────────────────────────────────────────────── */
 
 /* What is picked is set like a button. What somebody writes in their own words
