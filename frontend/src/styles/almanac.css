@@ -12,8 +12,11 @@
   border-top: 1px solid var(--color-line);
   background: var(--color-surface-3);
 }
+/* In a town it is as tall before the recording is here as it will be with it,
+   or the title page over it would move. */
+.shell--town .almanac:not(.almanac--live) { min-height: 83px; }
 
-.almanac--note { display: block; padding: 16px 20px; text-align: center; }
+.almanac--note { grid-template-columns: minmax(0, 1fr); padding: 16px 20px; text-align: center; }
 .almanac--note p { margin: 0; font: var(--type-text); color: var(--color-ink-2); }
 
 .almanac-keys { display: flex; align-items: center; gap: 2px; }
@@ -194,6 +197,8 @@
 
 @media (width < 768px) {
   .almanac { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 2px 10px max(4px, env(safe-area-inset-bottom)); }
+  .almanac--note { grid-template-columns: minmax(0, 1fr); }
+  .shell--town .almanac:not(.almanac--live) { min-height: calc(73px + max(4px, env(safe-area-inset-bottom))); }
   .almanac-skip { display: none; }
   .almanac-speed { min-width: 36px; padding: 0 4px; }
   .almanac-tail { gap: 0; }

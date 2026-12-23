@@ -82,6 +82,9 @@
 }
 
 .picture.is-dry img { opacity: 1; }
+/* Until the paint arrives there is the sheet it goes on, a shade darker than
+   the page. */
+.picture:not(.is-dry) { background: var(--color-surface-2); }
 .picture img.is-crisp { image-rendering: pixelated; }
 
 .picture-paint,
@@ -116,7 +119,8 @@
 }
 
 .picture--loose .picture-land {
-  background-color: var(--land);
+  background-color: var(--land, transparent);
+  transition: background-color 900ms ease-out;
   -webkit-mask: var(--density) center / 100% 100% no-repeat;
   mask: var(--density) center / 100% 100% no-repeat;
 }

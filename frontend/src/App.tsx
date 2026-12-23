@@ -20,14 +20,13 @@ import SoundButton from "./components/SoundButton";
 import type { TownStories } from "./components/atlas/useMoments";
 import Almanac from "./components/town/Almanac";
 import LiveStrip from "./components/town/LiveStrip";
+import { openLedger, openMap, openNews, openTown, openWelcome } from "./pages";
 
-// The game engine is most of what there is to download. Only the town pages
-// carry it; every page loads its own code when it is first opened.
-const TownView = lazy(() => import("./components/TownView"));
-const OnboardingView = lazy(() => import("./components/OnboardingView"));
-const DistrictMap = lazy(() => import("./components/DistrictMap"));
-const Dashboard = lazy(() => import("./components/Dashboard"));
-const GodsView = lazy(() => import("./components/GodsView"));
+const TownView = lazy(openTown);
+const OnboardingView = lazy(openWelcome);
+const DistrictMap = lazy(openMap);
+const Dashboard = lazy(openLedger);
+const GodsView = lazy(openNews);
 
 /** A town this scenario has. Any other address leads to the front door. */
 function TownPage() {

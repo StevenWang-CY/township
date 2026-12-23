@@ -5,6 +5,14 @@ import { openTown, townIsStanding, watchErrors, type Hooks } from "./helpers";
 
 const openDover = (page: Page, query = "?capture=1") => openTown(page, "dover", query);
 
+test("while a town plays the map is brought in, before anybody turns to it", async ({ page }) => {
+  const painting = page.waitForRequest(/\/overworld@2x\.png$/);
+  const itsPage = page.waitForRequest(/\/DistrictMap-[^/]*\.js$/);
+  await openDover(page);
+  await Promise.all([painting, itsPage]);
+  await expect(page).toHaveURL(/#\/town\/dover$/);
+});
+
 test("anyone in town can be found by name or by what they do", async ({ page }) => {
   await openDover(page);
   await page.getByRole("tab", { name: "Residents", exact: true }).click();

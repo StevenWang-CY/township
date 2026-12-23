@@ -18,6 +18,14 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
+/** Keep a file back, as a slow line would, until the test lets it go. */
+export async function keepBack(page: Page, file: RegExp): Promise<() => void> {
+  let letGo = () => {};
+  const gone = new Promise<void>((resolve) => { letGo = resolve; });
+  await page.route(file, async (route) => { await gone; await route.continue(); });
+  return letGo;
+}
+
 /** Walk straight into a town, past its title page. */
 export async function openTown(page: Page, town: string, query = ""): Promise<void> {
   const scenario = new URLSearchParams(query).get("scenario") ?? "nj11-2026";

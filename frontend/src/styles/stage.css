@@ -273,6 +273,10 @@
   text-align: center;
   animation: fade-in 420ms ease-out;
 }
+/* Going on from the page that was opening: the same mark in the same place.
+   From one cover to the next there is only paper, unless it takes a while. */
+.title-page--blank { padding: 0; animation: none; background: var(--color-surface-1); }
+.title-page--turning > * { animation: fade-in 300ms ease-out 400ms backwards; }
 
 .title-page p { margin: 0; }
 .title-page-town { font: var(--type-poster); letter-spacing: var(--track-poster); color: var(--color-ink); text-wrap: balance; }
@@ -307,6 +311,7 @@
 .title-page-foot { display: grid; justify-items: center; gap: 12px; text-wrap: balance; }
 .title-page-towns { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; font: var(--type-note); color: var(--color-ink-2); }
 .title-page-towns .town-switcher { container-type: normal; justify-content: center; }
+.title-page-towns:has([data-unset]) { visibility: hidden; }
 
 .btn--begin {
   position: relative;

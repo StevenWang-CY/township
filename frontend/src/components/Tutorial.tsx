@@ -8,6 +8,7 @@
  * shown to a visitor once.
  */
 import { useEffect, useRef, useState } from "react";
+import { EACH_FRAME } from "../game/town/clock";
 import { useMediaQuery } from "../lib/breakpoints";
 
 const STORAGE_KEY = "township-tutorial-seen";
@@ -15,8 +16,6 @@ const STORAGE_KEY = "township-tutorial-seen";
 const WALKED = 90;
 /** Somebody who would rather look around is left alone. */
 const PATIENCE_MS = 25_000;
-/** Phaser.Scenes.Events.POST_UPDATE, without loading Phaser for a word. */
-const EACH_FRAME = "postupdate";
 
 /** The part of the town scene a lesson needs. */
 export interface LessonStage {

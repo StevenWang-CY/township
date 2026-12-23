@@ -35,6 +35,9 @@ export interface EngineView {
   mode: PlayMode;
   town: string | null;
   story: TownStory | null;
+  /** Whose town a title page can be set for, and from what: here before there
+   *  is anything to play. Without a story it is set from the scenario. */
+  cover: { town: string; story: TownStory | null } | null;
   placed: Placed | null;
   caption: Caption | null;
   chapters: DayChapter[];
@@ -64,7 +67,7 @@ export class ReplayEngine {
   state: WsState = initialState;
   view: EngineView = {
     ready: false, error: null, playing: false, ended: false, buffering: false, speed: 1, position: 0, duration: 0,
-    time: 0, ms: 0, mode: "story", town: null, story: null, placed: null, caption: null, chapters: [], talkIndex: -1,
+    time: 0, ms: 0, mode: "story", town: null, story: null, cover: null, placed: null, caption: null, chapters: [], talkIndex: -1,
     cannotVote: [], ws: initialState,
   };
   /** Is the stage ready for this conversation's first line? */
@@ -203,7 +206,7 @@ export class ReplayEngine {
     this.total = index.events;
     this.roster = Object.fromEntries(index.roster.map((a) => [a.id, a]));
     this.view = { ...this.view, talkIndex: index.firstLine, cannotVote: index.cannotVote ?? [] };
-    if (town) void this.storyFor(town);
+    if (town) void this.storyFor(town).then((story) => { if (story && !this.view.cover) this.publish({ cover: { town, story } }); });
     await this.loadChunk(0);
   }
 
@@ -295,7 +298,7 @@ export class ReplayEngine {
     // A moment asked for in the old timing means nothing in the new one.
     if (this.wanted) this.wanted = { position: this.wanted.position };
     this.waited = 0;
-    this.view = { ...this.view, town, story, placed: null, caption: null };
+    this.view = { ...this.view, town, story, cover: town ? { town, story } : null, placed: null, caption: null };
     if (!opts.silent) this.land();
     return true;
   }

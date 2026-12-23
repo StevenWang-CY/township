@@ -7,6 +7,7 @@
  * state, so a seek re-derives all of it.
  */
 import type { CivicEnv } from "../game/CivicLayer";
+import type { Thread } from "../game/town/Threads";
 import type { Headline, WsState } from "../hooks/useWebSocket";
 import type { AgentState, RunPlanEntry, ScenarioRoundPlanEntry } from "../types/messages";
 import { buildCivicEnv } from "./election";
@@ -52,6 +53,14 @@ export function heardToday(state: WsState): Heard[] {
   return state.influenceEdges.flatMap((e) => (
     e.from && e.from !== e.to && e.weight > 0 && (day === null || e.day === day) ? [{ from: e.from, to: e.to, weight: e.weight }] : []
   ));
+}
+
+/** The same, as light: each in the color of whoever spoke. */
+export function threadsOf(state: WsState, colorOf: (optionId: string) => string, undecidedId: string): Thread[] {
+  return heardToday(state).map((e) => {
+    const stance = state.agents[e.from]?.opinion?.candidate;
+    return { ...e, color: stance && stance !== undecidedId ? colorOf(stance) : null };
+  });
 }
 
 export interface ListenedTo {

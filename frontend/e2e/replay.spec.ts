@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { SimulationEvent } from "../src/types/messages";
-import { BOOT_MS, openTown, pause, position, stageScenario, toEnd, townIsStanding, type Hooks } from "./helpers";
+import { BOOT_MS, keepBack, openTown, pause, position, stageScenario, toEnd, townIsStanding, type Hooks } from "./helpers";
 
 /**
  * Playing a recording: the opening, the story as it is told, moving through
@@ -33,6 +33,40 @@ test("a first visit opens on the town's title page, and the story begins when it
   await townIsStanding(page);
   await expect(title).toHaveCount(0);
 });
+
+for (const [device, viewport] of [["computer", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]] as const) {
+  test(`on a slow line the title page is set once, and nothing on it moves (${device})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const letStory = await keepBack(page, /campaign\.story\.dover\.json$/);
+    const letDay = await keepBack(page, /campaign\.d00\.json$/);
+    const letMap = await keepBack(page, /overworld-sites\.json$/);
+    const letGame = await keepBack(page, /\/engine-[^/]*\.js$/);
+    await page.goto("/#/town/dover");
+    // Until its story is here there is the mark, and not half a title page.
+    const title = page.getByRole("region", { name: "Dover: how this begins" });
+    await expect(page.getByText("Opening the page…")).toBeVisible();
+    await expect(page.getByText("Opening the recording…")).toBeVisible();
+    await expect(title).toHaveCount(0);
+
+    // Its words and its people wait for nothing else.
+    letStory();
+    await expect(title.getByRole("list", { name: "Who this is about" }).getByRole("listitem").first()).toBeVisible();
+    const begin = title.getByRole("button", { name: "Begin", exact: true });
+    await expect(begin).toBeDisabled();
+    const places = () => Promise.all([title.locator(".title-page-town"), title.getByRole("list", { name: "Who this is about" }), begin].map((it) => it.boundingBox()));
+    const set = await places();
+
+    letDay();
+    letMap();
+    await expect(begin).toBeEnabled();
+    await expect(title.getByRole("link", { name: "Montclair" })).toBeVisible();
+    expect(await places()).toEqual(set);
+
+    letGame();
+    await expect(page.locator(".town-canvas-wrapper")).toHaveAttribute("aria-busy", "false", { timeout: BOOT_MS });
+    expect(await places()).toEqual(set);
+  });
+}
 
 test("on a slow line it still opens with its story, and says so when a day is late", async ({ page }) => {
   let arrive = () => {};

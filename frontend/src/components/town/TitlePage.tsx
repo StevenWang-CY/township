@@ -5,7 +5,8 @@
  * people themselves standing there and the town behind them just before it
  * wakes. The other towns' covers are a signpost away. It turns by itself after
  * about as long as it takes to read, unless somebody has a hand on it, or
- * prefers that nothing move.
+ * prefers that nothing move. A cover is set once: until its story is here
+ * there is only the mark, talking.
  */
 import { useEffect, useState, type PointerEvent } from "react";
 import { useWs } from "../../context/WebSocketContext";
@@ -16,13 +17,15 @@ import type { WsState } from "../../hooks/useWebSocket";
 import { reducedMotion } from "../../lib/motion";
 import { useIsPhone, useMediaQuery } from "../../lib/breakpoints";
 import { typeset } from "../../lib/story/cut";
+import Mark from "../Mark";
 import { Figure } from "../Portrait";
 import TownSwitcher from "../TownSwitcher";
 import { knit, label } from "./knit";
 import type { Names } from "../person/usePerson";
 import { tradeWords } from "../person/words";
 
-const storyOf = (v: EngineView) => v.story;
+const coverOf = (v: EngineView) => v.cover;
+const lostOf = (v: EngineView) => v.error !== null;
 const readyOf = (v: EngineView) => v.ready;
 const rosterOf = (s: WsState) => s.agentRoster;
 
@@ -48,17 +51,21 @@ export default function TitlePage({ town, names, standing, soundOffered, onBegin
 }) {
   const scen = useScenario();
   const engine = useEngine();
-  const story = usePlayback(storyOf, null);
+  const cover = usePlayback(coverOf, null);
+  const lost = usePlayback(lostOf, true);
   const ready = usePlayback(readyOf, false);
   const roster = useWs(rosterOf);
   const phone = useIsPhone();
   const low = useMediaQuery(LOW);
   const tiny = useMediaQuery(TINY);
   const [held, setHeld] = useState(false);
+  const [first] = useState(town);
+  // Its story has come, or will not.
+  const set = cover?.town === town || lost;
   const meta = scen.townMeta(town);
-  const fits = story?.town === town ? story : null;
+  const fits = cover?.town === town ? cover.story : null;
   const still = reducedMotion();
-  const counting = ready && standing && !held && !still;
+  const counting = ready && set && standing && !held && !still;
 
   useEffect(() => {
     if (!counting) return;
@@ -77,6 +84,14 @@ export default function TitlePage({ town, names, standing, soundOffered, onBegin
     onFocus: () => setHeld(true),
     onBlur: () => setHeld(false),
   };
+
+  if (!set) {
+    return (
+      <div className={`title-page title-page--blank${town === first ? "" : " title-page--turning"}`} role="status">
+        <div className="route-loading"><Mark height={44} talking />Opening the page…</div>
+      </div>
+    );
+  }
 
   return (
     <section className="title-page" aria-label={`${meta.name}: how this begins`}>
@@ -97,7 +112,7 @@ export default function TitlePage({ town, names, standing, soundOffered, onBegin
       )}
       <div className="title-page-begin" {...hand}>
         <button key={town} type="button" className="btn btn--primary btn--begin" data-counting={counting || undefined} disabled={!ready} onClick={() => onBegin(false)}>
-          <span>{ready ? "Begin" : "Opening the town…"}</span>
+          <span>Begin</span>
         </button>
         {soundOffered && <button type="button" className="btn btn--quiet" disabled={!ready} onClick={() => onBegin(true)}>Begin with sound</button>}
       </div>
