@@ -1,9 +1,10 @@
 /**
  * mix: what an hour sounds like, as numbers.
  *
- * Levels are loudness in LUFS with the volume at its default, so the whole
- * balance can be read here and checked with a meter. The bed as a whole sits
- * near -41: a town you notice when it stops. `presence` runs from 0 to 1 and
+ * Levels are loudness in LUFS, so the whole balance can be read here and
+ * checked with a meter; what comes out is all of it nine louder (LIFT in
+ * desk.ts). The bed as a whole sits near -41, and plays near -32: a town you
+ * notice when it stops. `presence` runs from 0 to 1 and
  * follows the day; calls also come more often the more of it there is.
  * Pure module.
  */

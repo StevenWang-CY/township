@@ -22,9 +22,13 @@ export const DUCK = { attack: 0.12, hold: 0.4, release: 0.9 } as const;
 /** One-shots booked or sounding at once. A town never comes near it. */
 const MOST = 96;
 
-export const DEFAULT_VOLUME = 0.6;
-/** Slider to gain. The default is the level everything is balanced at. */
-export const gainOf = (volume: number): number => Math.pow(clamp(volume) / DEFAULT_VOLUME, 2);
+/** The mix is written for a quiet room, with the town near -41 LUFS. From a
+ *  phone in a kitchen that is silence, so all of it plays this much louder, dB:
+ *  near -32, still a good ten under somebody speaking. */
+export const LIFT = 9;
+export const DEFAULT_VOLUME = 0.7;
+/** Slider to gain: the lift at the default, and twice that all the way up. */
+export const gainOf = (volume: number): number => db(LIFT) * Math.pow(clamp(volume) / DEFAULT_VOLUME, 2);
 
 export interface Shot {
   /** Context time. Never in the past. */

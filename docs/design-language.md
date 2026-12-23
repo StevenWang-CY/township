@@ -171,7 +171,7 @@ the one exception is a sign that is part of the place, and there is one diner.
 The town is silent until somebody asks to hear it. Then it is a small town heard
 from a bench: what the hour, the season and the weather would bring, from where it
 is on the map. A car, a door or a train is heard when it can be seen. Nothing is a
-recording and nothing loops. It sits near -41 LUFS and gives way to words: 3.5 dB
+recording and nothing loops. It sits near -32 LUFS and gives way to words: 3.5 dB
 under a speech card, 14 dB under a voice.
 
 There are two musical ideas. A change of mind is three notes, the same three for

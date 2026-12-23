@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUCK, gainOf, UNDER_CARD, UNDER_VOICE } from "./desk.ts";
+import { DEFAULT_VOLUME, DUCK, gainOf, LIFT, UNDER_CARD, UNDER_VOICE } from "./desk.ts";
 import { db } from "./dsp.ts";
 import { Sound } from "./index.ts";
 import { MIND } from "./make/notes.ts";
@@ -42,7 +42,7 @@ describe("when the town may be heard", () => {
     sound.track("car", "a", 10, 10);
     host.pass(3);
     expect(host.contexts).toHaveLength(0);
-    expect(sound.snapshot()).toEqual({ on: false, volume: 0.6, waiting: false });
+    expect(sound.snapshot()).toEqual({ on: false, volume: DEFAULT_VOLUME, waiting: false });
   });
 
   it("starts one context on the click that asks, and never a second", async () => {
@@ -98,14 +98,14 @@ describe("when the town may be heard", () => {
     sound.volume(0);
     expect(sound.snapshot()).toMatchObject({ on: true, volume: 0 });
     sound.toggle();
-    expect(sound.snapshot()).toEqual({ on: true, volume: 0.6, waiting: false });
+    expect(sound.snapshot()).toEqual({ on: true, volume: DEFAULT_VOLUME, waiting: false });
     const desk = (sound as unknown as { scape: Scape }).scape.desk as unknown as { volume: GainNode };
-    expect((desk.volume.gain as unknown as FakeParam).goal).toBeCloseTo(1, 6);
+    expect((desk.volume.gain as unknown as FakeParam).goal).toBeCloseTo(gainOf(DEFAULT_VOLUME), 6);
     // And off, and on again from nothing.
     sound.volume(0);
     sound.disable();
     sound.toggle();
-    expect(sound.snapshot()).toMatchObject({ on: true, volume: 0.6 });
+    expect(sound.snapshot()).toMatchObject({ on: true, volume: DEFAULT_VOLUME });
   });
 
   it("shrugs off a damaged memory", () => {
@@ -460,10 +460,10 @@ describe("making room for words", () => {
     expect(room()).toBe(1);
   });
 
-  it("is balanced at the default volume, silent at none, and never doubles past four", () => {
-    expect(gainOf(0.6)).toBeCloseTo(1, 6);
+  it("is lifted at the default volume, silent at none, and has a little more to give", () => {
+    expect(20 * Math.log10(gainOf(DEFAULT_VOLUME))).toBeCloseTo(LIFT, 6);
     expect(gainOf(0)).toBe(0);
-    expect(gainOf(1)).toBeLessThan(3);
+    expect(gainOf(1) / gainOf(DEFAULT_VOLUME)).toBeCloseTo(2, 0);
     expect(gainOf(7)).toBe(gainOf(1));
   });
 });
