@@ -51,7 +51,11 @@ only debate ([NJ Globe](https://newjerseyglobe.com/congress/independent-alan-bon
 
 ## The simulation
 
-Township's engine ([architecture.md](architecture.md), `backend/simulation/round_manager.py`)
+This is the engine as it stood when the run was made. The one in the repository now
+chooses who talks to whom differently, and rolls turnout; it is described in
+[architecture.md](architecture.md).
+
+The engine (`backend/simulation/round_manager.py`)
 walks each town through five phases per the scenario's round plan: **seed**
 (full briefing — every candidate's positions, endorsements, debate excerpts —
 then an initial opinion), **converse** (random in-town pairs, three-exchange
@@ -158,6 +162,25 @@ mechanisms, in decreasing order of confidence:
    countervailing pull). Real rooms keep their cranks; simulated ones sand them
    down. See "Sycophancy" in [RESPONSIBLE_USE.md](../RESPONSIBLE_USE.md#known-limitations).
 
+## What the residents say about the candidates
+
+A language model in character will say almost anything, and nobody in a street
+checks a neighbor's facts. So before the recordings were published every line in
+them, in this run and in the 21-day campaign, was read against the public record.
+Where a resident hands a real candidate a vote, a letter, a quotation or a silence
+that the record does not show, the sentence is left out and marked "[…]". That
+touches 27 of the 104 opinion updates in this run and about one spoken line in
+seven of the campaign. Not a word was changed. Two names are withheld as well: a
+synagogue's, and that of a nursing home too much like a real one. Headlines that
+had a fact wrong say so.
+
+What remains is opinion, and some of it is unfair. One complaint runs through all
+of Dover: that Mejia never says the word DACA. We found no page from that spring
+that settles whether this was so. Mejia's platform asked for a path to
+citizenship, and in June 2026, in Congress, Mejia cosponsored the
+[American Dream and Promise Act](https://yourreprecord.org/bill/h-r-1589-119/),
+which would open one to people who were brought here as children.
+
 ## What would improve it
 
 In rough order of expected payoff: a **turnout layer** (weight each agent's
@@ -190,10 +213,12 @@ simulation effort should go next. It is not a license to forecast.
 
 Every number above comes from one tracked file:
 [`scenarios/nj11-2026/demo/simulation_cache.json`](../scenarios/nj11-2026/demo/simulation_cache.json)
-(883 events plus `district_summary` and `usage`). Watch this exact run with
-`make demo` (zero-key, mock provider) and the UI's replay — the replay endpoint
-resolves the active scenario's demo cache — or with `township replay --demo`.
-Re-roll it live with `township run` and a real provider ([deployment.md](deployment.md));
+(883 events plus `district_summary` and `usage`). To watch this exact run, start
+`make demo` (zero-key, mock provider), open the Ledger and choose **Watch a
+recording**; in the hosted demo, add `?feed=one-day` to the address; or run
+`township replay --demo` in a terminal.
+Re-roll it live, on the engine as it is now, with `township run --preset quick` and a
+real provider ([deployment.md](deployment.md));
 this run cost **$7.33** for 405 calls (~1.5M tokens, ~1.0M of them prompt-cache
 writes) on Claude Sonnet 4.6 via Bedrock. Your re-roll *will* differ — treat any
 single run as one telling. Quotes are verbatim from the cache; ellipses mark the

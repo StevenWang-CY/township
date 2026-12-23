@@ -1,0 +1,351 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "one-day",
+ "town": "dover",
+ "events": 883,
+ "premise": "Miguel has a question he is afraid to ask out loud, Esperanza cuts her pills in half, and Tom has eighteen months of insurance left. This is one day in Dover.",
+ "leads": [
+  "tom-kowalski",
+  "miguel-hernandez",
+  "esperanza-guzman",
+  "carlos-restrepo",
+  "sofia-ramirez"
+ ],
+ "cannotVote": [
+  "sofia-ramirez",
+  "miguel-hernandez"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "Eighteen months"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Dover"
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 70,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 70,
+   "to": 246,
+   "ms": 35601,
+   "id": "74870679",
+   "people": [
+    "tom-kowalski",
+    "sofia-ramirez"
+   ],
+   "place": "Public Library",
+   "topic": "insurance that runs out",
+   "title": "Sofia had an hour before her shift",
+   "setup": "Tom came to the library for the military history. Sofia worked there.",
+   "lead": 5750,
+   "lines": [
+    {
+     "at": 142,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Hey Sofia. I keep seeing you here every week — you working today or studying?",
+      "Look, I don’t usually bring this stuff up."
+     ],
+     "ms": 8510,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 167,
+     "agentId": "sofia-ramirez",
+     "pages": [
+      "Both, actually — I’m on shift in an hour but squeezing in some reading for my poli sci class.",
+      "And yeah, Tom, I’ve been following it."
+     ],
+     "ms": 9216,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 244,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Medicare for All sounds good until you ask who pays for it",
+      "and how long it takes to actually happen.",
+      "I got maybe eighteen months before COBRA runs out."
+     ],
+     "ms": 10925,
+     "tone": "neutral",
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 246,
+   "to": 295,
+   "ms": 6000
+  },
+  {
+   "kind": "news",
+   "from": 295,
+   "to": 364,
+   "at": 295,
+   "headline": "ICE Enforcement Increases in Morris County",
+   "title": "There was talk of raids at work, here in Dover.",
+   "ms": 18556,
+   "reaction": {
+    "agentId": "tom-kowalski",
+    "text": "I know the guys who work construction and kitchens here aren’t criminals, they’re just trying to feed their families like I did for thirty years.",
+    "pages": [
+     "I know the guys who work construction and kitchens here aren’t criminals,",
+     "they’re just trying to feed their families like I did for thirty years."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 364,
+   "to": 372,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 372,
+   "to": 532,
+   "ms": 28221,
+   "id": "6d1ceb9d",
+   "people": [
+    "tom-kowalski",
+    "esperanza-guzman"
+   ],
+   "place": "St. Mary's Church",
+   "topic": "half a pill",
+   "title": "She had not told her children about the pills",
+   "setup": "Tom remembered the pasteles. Then he asked about her pills.",
+   "lead": 5083,
+   "lines": [
+    {
+     "at": 505,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "I was just thinking about those pasteles you brought over in December — best I’ve had."
+     ],
+     "ms": 5919,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 517,
+     "agentId": "esperanza-guzman",
+     "pages": [
+      "Ay, Tom, those pills.",
+      "Mine cost $340 every month even with Part D, and sometimes I cut them in half."
+     ],
+     "ms": 7333,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 530,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Don’t cut those pills in half, Esperanza — I’m serious.",
+      "That’s how people end up in the ER, and then you’re really screwed."
+     ],
+     "ms": 8686,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 532,
+   "to": 556,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 556,
+   "to": 557,
+   "ms": 13174,
+   "at": 556,
+   "agentId": "tom-kowalski",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Eighteen months of insurance",
+   "setup": "“That’s not theoretical, that’s my life,” Tom said of his insurance.",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "His insurance would run out next year, and he was too young for Medicare.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 557,
+   "to": 611,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 611,
+   "to": 709,
+   "ms": 24860,
+   "id": "ac777dd8",
+   "people": [
+    "miguel-hernandez",
+    "tom-kowalski"
+   ],
+   "place": "Public Housing",
+   "topic": "the raids",
+   "title": "What Miguel had been afraid to ask",
+   "setup": "Miguel kept his voice low. It was about the raids.",
+   "lead": 4483,
+   "lines": [
+    {
+     "at": 683,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "You worked at the Arsenal a long time, you know Dover.",
+      "I… I have to ask you something."
+     ],
+     "ms": 6510,
+     "tone": "neutral",
+     "trimmed": true,
+     "gesture": "nod"
+    },
+    {
+     "at": 695,
+     "agentId": "tom-kowalski",
+     "pages": [
+      "Miguel, I’m gonna be straight with you.",
+      "I think some people understand and some don’t want to.",
+      "I see what’s happening."
+     ],
+     "ms": 8983,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 707,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "That means something to me, Tom. You understand."
+     ],
+     "ms": 3684,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 709,
+   "to": 748,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 748,
+   "to": 834,
+   "ms": 19177,
+   "id": "6d8c9752",
+   "people": [
+    "miguel-hernandez",
+    "carlos-restrepo"
+   ],
+   "place": "St. Mary's Church",
+   "topic": "the children",
+   "title": "Two fathers at St. Mary’s",
+   "setup": "They talked about their children first.",
+   "lead": 3750,
+   "lines": [
+    {
+     "at": 806,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Alejandro is in third grade, Isabella in kindergarten."
+     ],
+     "ms": 4036,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 818,
+     "agentId": "carlos-restrepo",
+     "pages": [
+      "Miguel, hermano, my youngest Mateo is in seventh grade now — the time flies, no?"
+     ],
+     "ms": 5566,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 832,
+     "agentId": "miguel-hernandez",
+     "pages": [
+      "Every morning when I go to the corner, I think: is this the day?"
+     ],
+     "ms": 4625,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 834,
+   "to": 883,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "mejia": 2,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 60,
+   "day": 1,
+   "counts": {
+    "mejia": 5,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 559,
+   "day": 1,
+   "counts": {
+    "mejia": 6
+   }
+  }
+ ],
+ "ms": 183989
+}

@@ -83,7 +83,7 @@
       "name": "Meera Rao",
       "age": 25,
       "occupation": "Community college student",
-      "household": "Married, kids grown",
+      "household": "Single parent of one",
       "income_bracket": "part-time wages",
       "language": "English and Hindi",
       "political_registration": "unaffiliated",
@@ -144,7 +144,7 @@
       ],
       "idle_thoughts": [
         "That pothole is going to eat a tire.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.72,
       "persuadability": 0.23,
@@ -312,7 +312,7 @@
       "initial_lean": "hathaway",
       "top_concerns": [
         "whether the plant keeps hiring",
-        "college costs for the kids",
+        "what college costs now",
         "keeping the clinic open"
       ],
       "home": "Residential Area",
@@ -457,7 +457,7 @@
       "name": "Rohan Iyer",
       "age": 53,
       "occupation": "Home health aide",
-      "household": "Roommates",
+      "household": "Multigenerational household",
       "income_bracket": "~$36k",
       "language": "English",
       "political_registration": "democrat",
@@ -465,7 +465,7 @@
       "top_concerns": [
         "grocery prices",
         "the schools",
-        "how ICE enforcement is landing on neighbours"
+        "how ICE enforcement is landing on neighbors"
       ],
       "home": "Residential Area",
       "workplace": "Residential Area",
@@ -676,7 +676,7 @@
       ],
       "idle_thoughts": [
         "Should call my sister back.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.77,
       "persuadability": 0.51,
@@ -691,7 +691,7 @@
       "name": "Greg Hill",
       "age": 70,
       "occupation": "Library assistant",
-      "household": "Lives with parents",
+      "household": "Multigenerational household",
       "income_bracket": "~$38k",
       "language": "English",
       "political_registration": "democrat",
@@ -767,7 +767,7 @@
       "name": "Carmen López",
       "age": 45,
       "occupation": "Real estate agent",
-      "household": "Married, kids grown",
+      "household": "Multigenerational household",
       "income_bracket": "commission, ~$85k",
       "language": "Spanish and English",
       "political_registration": "unaffiliated",
@@ -843,7 +843,7 @@
       "political_registration": "unaffiliated",
       "initial_lean": "mejia",
       "top_concerns": [
-        "how ICE enforcement is landing on neighbours",
+        "how ICE enforcement is landing on neighbors",
         "whether the plant keeps hiring",
         "the national mood"
       ],
@@ -927,7 +927,7 @@
       "top_concerns": [
         "whether the plant keeps hiring",
         "class sizes",
-        "how ICE enforcement is landing on neighbours"
+        "how ICE enforcement is landing on neighbors"
       ],
       "home": "Residential Area",
       "workplace": "Public Library",
@@ -973,7 +973,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "The bus was late again."
       ],
       "turnout": 0.83,
@@ -1281,7 +1281,7 @@
       "name": "Kevin Parker",
       "age": 39,
       "occupation": "Hospital unit clerk",
-      "household": "Lives with parents",
+      "household": "Lives alone",
       "income_bracket": "~$48k",
       "language": "English",
       "political_registration": "democrat",
@@ -1289,7 +1289,7 @@
       "top_concerns": [
         "making the paycheck stretch",
         "the schools",
-        "how ICE enforcement is landing on neighbours"
+        "how ICE enforcement is landing on neighbors"
       ],
       "home": "Residential Area",
       "workplace": "Corporate Park",

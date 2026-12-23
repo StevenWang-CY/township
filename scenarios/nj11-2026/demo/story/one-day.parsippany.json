@@ -1,0 +1,450 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "one-day",
+ "town": "parsippany",
+ "events": 883,
+ "premise": "Pawan has a restaurant to keep open, Brian has a house to keep, and Kanti is learning a new country’s politics from his neighbors. This is one day in Parsippany.",
+ "leads": [
+  "pawan-sharma",
+  "brian-mccarthy",
+  "kantibhai-\"kanti\"-desai",
+  "linda-morrison",
+  "raj-&-sunita-krishnamurthy"
+ ],
+ "cannotVote": [
+  "kantibhai-\"kanti\"-desai"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "Extra naan, like always"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Parsippany"
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 102,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 102,
+   "to": 258,
+   "ms": 33707,
+   "id": "84277243",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "linda-morrison"
+   ],
+   "place": "Community Center",
+   "topic": "what a doctor may do",
+   "title": "Kanti asked Linda what his son had meant",
+   "setup": "Mehul had tried to explain women’s rights to his father. Kanti asked Linda.",
+   "lead": 6150,
+   "lines": [
+    {
+     "at": 146,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Namaste, Linda-ben. You are well?",
+      "My son Mehul, he was explaining to me something."
+     ],
+     "ms": 6275,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 171,
+     "agentId": "linda-morrison",
+     "pages": [
+      "Kanti, of course.",
+      "Let me be clear about what’s at stake here — this isn’t just abstract politics.",
+      "In 2022, the Supreme Court overturned Roe v. Wade."
+     ],
+     "ms": 10748,
+     "tone": "neutral",
+     "key": true
+    },
+    {
+     "at": 256,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, Linda-ben, now I am understanding a little bit.",
+      "You are saying… if something goes wrong with pregnancy, the doctors cannot help?"
+     ],
+     "ms": 9334,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 258,
+   "to": 295,
+   "ms": 6000
+  },
+  {
+   "kind": "news",
+   "from": 295,
+   "to": 416,
+   "at": 295,
+   "headline": "ICE Enforcement Increases in Morris County",
+   "title": "There were raids in Parsippany now, people said.",
+   "ms": 11312,
+   "reaction": {
+    "agentId": "kantibhai-\"kanti\"-desai",
+    "text": "Arey, this news makes my hands shake.",
+    "pages": [
+     "Arey, this news makes my hands shake."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 416,
+   "to": 573,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 573,
+   "to": 574,
+   "ms": 12045,
+   "at": 573,
+   "agentId": "kantibhai-\"kanti\"-desai",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "What Kanti cost his son",
+   "setup": "Kanti’s son already paid for his father’s insurance.",
+   "after": "He had no vote to give. He leaned toward Mejia all the same.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "Now that might cost more, and people he knew were afraid to come to the temple.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 574,
+   "to": 575,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 575,
+   "to": 576,
+   "ms": 10548,
+   "at": 575,
+   "agentId": "pawan-sharma",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Pawan counted it both ways",
+   "setup": "“I am torn in half right now,” Pawan said.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "By his count a $25 wage would cost him $80,000 a year. The raids could cost him his best worker.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 576,
+   "to": 577,
+   "ms": 11269,
+   "at": 576,
+   "agentId": "raj-&-sunita-krishnamurthy",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "What it would cost at home",
+   "setup": "Raj liked things he could put a number on. Now he could.",
+   "after": "Raj and Sunita leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "weight": 1,
+     "note": "Sunita’s clients counted on the help with premiums. Raj’s brother was waiting on a visa."
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 577,
+   "to": 578,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 578,
+   "to": 579,
+   "ms": 13493,
+   "at": 578,
+   "agentId": "brian-mccarthy",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "Brian began to wonder",
+   "setup": "Brian had been talking to a couple who could not afford a first house.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "He liked what he had heard about taxes. He had begun to wonder what came with it.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 579,
+   "to": 662,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 662,
+   "to": 722,
+   "ms": 34517,
+   "id": "8b2b302c",
+   "people": [
+    "pawan-sharma",
+    "kantibhai-\"kanti\"-desai"
+   ],
+   "place": "Hindu Temple",
+   "topic": "a man called Rajan",
+   "title": "Pawan told Kanti about Rajan",
+   "setup": "Pawan had been hoping Kanti would be at the temple.",
+   "lead": 4550,
+   "lines": [
+    {
+     "at": 690,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Kanti bhai! How are you, how are the grandchildren?",
+      "I tell you, I am so happy to see you here today",
+      "because I need to talk to someone sensible."
+     ],
+     "ms": 10454,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 701,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, Pawan beta, the grandchildren are doing well, thank you for asking.",
+      "Yes, I waited eleven years for my green card — eleven years!"
+     ],
+     "ms": 9333,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 720,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Kanti bhai, you are asking the exact question that is keeping me up at night.",
+      "Yes, Rajan is undocumented — I am not proud of it."
+     ],
+     "ms": 8980,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 722,
+   "to": 772,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 772,
+   "to": 773,
+   "ms": 11976,
+   "at": 772,
+   "agentId": "linda-morrison",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Two people Linda kept thinking of",
+   "setup": "Linda kept coming back to “Pawan’s fear for Rajan.”",
+   "after": "She leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "And there was Grace, the nurse, whose sister had waited seven years for a visa.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 773,
+   "to": 774,
+   "ms": 15000,
+   "at": 773,
+   "agentId": "brian-mccarthy",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "Brian had a house to keep",
+   "setup": "The county would reassess every house. It “pushed me over the edge,” Brian said.",
+   "after": "He went back to Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "There was college to pay for, and $13,100 a year in property tax already.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 774,
+   "to": 779,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 779,
+   "to": 842,
+   "ms": 31257,
+   "id": "441ed5d4",
+   "people": [
+    "pawan-sharma",
+    "brian-mccarthy"
+   ],
+   "place": "Route 46",
+   "topic": "what a dinner costs",
+   "title": "Brian’s usual",
+   "setup": "Brian had come by for his dinner. Pawan told him what it cost to make.",
+   "lead": 5817,
+   "lines": [
+    {
+     "at": 810,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Brian! Beta, good to see you!",
+      "Extra naan like always, yes?"
+     ],
+     "ms": 4863,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 822,
+     "agentId": "brian-mccarthy",
+     "pages": [
+      "Pawan, look, I hear you — and that chicken tikka masala is worth every penny, by the way.",
+      "You’re absolutely right about the cost squeeze."
+     ],
+     "ms": 9510,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 840,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Yes, yes, I know about the ACA subsidies, beta —",
+      "I tell you, this is exactly what is tearing me apart!",
+      "I have four part-time servers."
+     ],
+     "ms": 9867,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 842,
+   "to": 870,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 870,
+   "to": 871,
+   "ms": 9048,
+   "at": 870,
+   "agentId": "pawan-sharma",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "Twenty-three years of Tandoori Palace",
+   "setup": "“I have to vote for survival,” Pawan said.",
+   "after": "He went back to Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "If he closed, he said, everybody lost their jobs anyway.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 871,
+   "to": 883,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 2,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 581,
+   "day": 1,
+   "counts": {
+    "mejia": 4,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 775,
+   "day": 1,
+   "counts": {
+    "hathaway": 1,
+    "mejia": 5,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 876,
+   "day": 1,
+   "counts": {
+    "hathaway": 2,
+    "mejia": 5
+   }
+  }
+ ],
+ "ms": 256572
+}

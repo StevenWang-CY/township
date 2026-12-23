@@ -16,7 +16,17 @@
         "hispanic": 0.06,
         "african_american": 0.04
       },
-      "commute_targets": []
+      "commute_targets": [],
+      "small_talk": [
+        "The smokestack had a hawk on it this morning.",
+        "They're out of cinnamon rolls at the Wheelhouse. By eight.",
+        "The library has the heat on too high again. I stayed an hour.",
+        "River's up. You can hear it from Chestnut Row.",
+        "Somebody left a canoe on the green. Nobody's claimed it.",
+        "Corbin's has one left-handed tape measure, and he won't sell it.",
+        "The cider's good this year.",
+        "I got behind a hay truck and followed it all the way down Main."
+      ]
     },
     "harlow-crossing": {
       "lean_mix": {
@@ -33,7 +43,17 @@
         "hispanic": 0.08,
         "african_american": 0.04
       },
-      "commute_targets": []
+      "commute_targets": [],
+      "small_talk": [
+        "Somebody painted a face on the big pothole.",
+        "The line at Rocco's was out the door. For lunch.",
+        "They've waxed the school gym. You can't walk on it.",
+        "The bus was late. The bus is never late.",
+        "Fairview's got a raccoon. It's organized.",
+        "There's a game at the Fields at nine in the morning. Who does that?",
+        "The line at the pharmacy goes past the greeting cards now.",
+        "Did you hear the siren last night? Cat on a roof."
+      ]
     }
   }
 }

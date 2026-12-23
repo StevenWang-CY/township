@@ -52,5 +52,319 @@
     "roads": 1.0,
     "debt": 0.2,
     "windfall": 0.4
-  }
+  },
+  "arguments": [
+    {
+      "id": "eleven-minutes",
+      "issue": "roads",
+      "kind": "number",
+      "short": "Eleven extra minutes",
+      "claim": "With the bridge posted at eight tons, any fire engine crossing the river takes the Route 9 loop: about eleven extra minutes. A room fire doubles every sixty seconds.",
+      "say": [
+        "Eleven more minutes for an engine to reach the Village. A room fire doubles every sixty seconds.",
+        "The engine weighs nineteen tons. The sign says eight.",
+        "If your kitchen's on fire, eleven minutes is the whole house.",
+        "That bridge is how help gets to you. Right now it doesn't.",
+        "You can argue about the rest of it. You can't argue with a fire engine eleven minutes late.",
+        "Nobody plans to need the fire engine.",
+        "I timed the loop around that bridge once. You don't want to."
+      ],
+      "ask": [
+        "Is it really eleven minutes longer for the fire engine?",
+        "How does the engine get across, if the sign says eight tons?"
+      ],
+      "answers": {
+        "roads.state-grant": [
+          "We're on a waiting list. The fire won't be.",
+          "Wait-listed. The sign says eight tons today."
+        ],
+        "bonds.levy-cut": [
+          "Two hundred and forty dollars, or eleven minutes. I know which I'd want back.",
+          "I'd pay twenty dollars a month for those minutes."
+        ],
+        "greenway.empty-storefronts": [
+          "An empty shop can wait. A fire won't wait for the engine."
+        ]
+      }
+    },
+    {
+      "id": "forty-kids",
+      "issue": "youth",
+      "kind": "story",
+      "short": "Forty kids on the detour",
+      "claim": "Every school bus crosses the river or runs Route 9. The detour adds miles, the potholes add repairs, and both add risk to forty kids a run.",
+      "say": [
+        "Forty kids on that bus, going the long way around.",
+        "Drive a bus over those holes in February and tell me it can wait.",
+        "A bus weighs twelve tons. It can't use our bridge, so it uses Route 9.",
+        "The kids are the ones who ride that detour. Twice a day."
+      ],
+      "ask": [
+        "Do the school buses go the long way around? Every day?",
+        "Would you put forty kids on that detour in February?"
+      ],
+      "answers": {
+        "greenway.keep-the-young": [
+          "You want to keep families here? Start with the bus."
+        ],
+        "bonds.their-own-park": [
+          "They'd rather inherit a road the bus can use."
+        ]
+      }
+    },
+    {
+      "id": "pay-double",
+      "issue": "debt",
+      "kind": "number",
+      "after_news": "bridge-estimate",
+      "short": "Pay now or pay double",
+      "claim": "The bridge estimate doubled in two years. Repairs put off compound just like debt, and asphalt does not get cheaper.",
+      "say": [
+        "The bridge was three point two million. Now it's six point eight. Wait again and see.",
+        "A bridge you don't fix is a debt too. It just doesn't send a letter.",
+        "Every year we wait, the same hole costs more.",
+        "Nothing about that bridge gets cheaper while we talk."
+      ],
+      "ask": [
+        "Didn't that bridge cost half as much two years ago?",
+        "What will it cost if we leave it another two years?"
+      ],
+      "answers": {
+        "bonds.interest": [
+          "The bridge charges interest too. It doubled in two years."
+        ],
+        "bonds.eleven-days": [
+          "And what did we skip after '98? Two rounds of paving. That's this bill."
+        ],
+        "roads.same-miles": [
+          "Leave those roads another fifteen years and price it then."
+        ],
+        "roads.no-reserve": [
+          "It doubled because we waited. Waiting is the overrun.",
+          "It won't come in cheaper for being left."
+        ]
+      }
+    },
+    {
+      "id": "culvert-nine",
+      "issue": "flood",
+      "kind": "record",
+      "short": "Culvert 9, again",
+      "claim": "Nine culverts are past their design life. Culvert 9 has closed Fairview's back entrance twice and floods Community Fields every April.",
+      "say": [
+        "Culvert 9 floods the Fields every April. You could set a watch by it.",
+        "Fairview's back road has been shut twice. That's one pipe.",
+        "Nine culverts past their time, and you only hear about the one.",
+        "Nobody ever cut a ribbon on a culvert. They just close the road when it goes."
+      ],
+      "ask": [
+        "Is it the same culvert that floods the Fields every spring?",
+        "How many times has that back road been shut now? Twice?"
+      ],
+      "answers": {
+        "greenway.crumbling-bank": [
+          "If it's water you're worried about, start with the pipe that floods every April."
+        ],
+        "roads.nothing-new": [
+          "A dry road into Fairview would be new."
+        ]
+      }
+    },
+    {
+      "id": "everyone-uses-them",
+      "issue": "windfall",
+      "kind": "principle",
+      "short": "Every household, every day",
+      "claim": "Parks are for some, and a tax cut is worth most to whoever owns most, but every household in town uses the roads every day.",
+      "say": [
+        "Name one house in this town that doesn't use the road.",
+        "Renter, owner, Village, Crossing. Everybody drives on it.",
+        "Not everybody paddles. Everybody drives.",
+        "The roads are the one thing on that list that's for all of us."
+      ],
+      "ask": [
+        "Isn't the road the one thing we all use?",
+        "Who in this town doesn't drive on it?"
+      ],
+      "answers": {
+        "greenway.donor-match": [
+          "A match is nice. How many houses does the path go past?"
+        ],
+        "bonds.one-time-money": [
+          "Owing nothing is fine. You still have to get to work."
+        ],
+        "roads.nothing-new": [
+          "You'd have a bridge. I'd call that something."
+        ],
+        "greenway.reason-to-stop": [
+          "People will stop, all right. In the first pothole."
+        ]
+      }
+    },
+    {
+      "id": "pothole-tax",
+      "issue": "roads",
+      "kind": "story",
+      "short": "The pothole tax",
+      "claim": "Delivery businesses, tradespeople and commuters already pay a hidden pothole tax in axles, rims and time.",
+      "say": [
+        "We all pay a pothole tax already. We pay it in rims.",
+        "Ask anyone who delivers for a living what Route 9 costs them.",
+        "You'd feel a smooth road every single morning.",
+        "Another axle, another bill. Nobody calls that a tax, but it is.",
+        "I know the good lane on Route 9 by heart. There isn't one.",
+        "You learn to drive this town like you're threading a needle."
+      ],
+      "ask": [
+        "What did Route 9 cost you this year? In tires, I mean.",
+        "Do you ever add up what those potholes cost?"
+      ],
+      "answers": {
+        "bonds.levy-cut": [
+          "Twenty dollars a month back, and you spend it on a tire."
+        ],
+        "roads.bill-stays": [
+          "You're paying for it now. You're just paying the garage."
+        ]
+      }
+    },
+    {
+      "id": "nothing-new",
+      "issue": "development",
+      "kind": "principle",
+      "against": true,
+      "short": "Ten years on, nothing new",
+      "claim": "In ten years the town would have exactly what it has now, in good repair, and nothing it did not have before.",
+      "say": [
+        "Ten years from now you'd have the same town with better asphalt.",
+        "Nobody ever moved somewhere for the culverts.",
+        "All that money on roads, and the best you can say is that nothing got worse.",
+        "Fixing the roads is necessary. It isn't a future."
+      ],
+      "ask": [
+        "And in ten years? Would anything be different?",
+        "Is that all we'd get? The same town with better roads?"
+      ],
+      "answers": {
+        "roads.everyone-uses-them": [
+          "Everybody uses it, and nobody will remember we bought it."
+        ],
+        "roads.pothole-tax": [
+          "So the rims last longer. What else have we got to show?",
+          "Fine, a smooth road. To what?"
+        ]
+      }
+    },
+    {
+      "id": "same-miles",
+      "issue": "windfall",
+      "kind": "number",
+      "against": true,
+      "short": "Paved again in fifteen years",
+      "claim": "The same miles will need paving again in fifteen years, and nothing in the plan brings in new money to do it.",
+      "say": [
+        "Fifteen years and you're paving the same eleven miles.",
+        "Paving isn't a fix, it's a subscription.",
+        "And who pays for the paving next time? There's no second mill.",
+        "Asphalt wears out. Then it's your turn again."
+      ],
+      "ask": [
+        "Don't you just have to pave it all again?",
+        "How long does a road last? Fifteen years?"
+      ],
+      "answers": {
+        "roads.pay-double": [
+          "Pay now, and pay again in fifteen years. They leave that half out."
+        ],
+        "roads.culvert-nine": [
+          "A pipe has a life on it too. We'd be back here."
+        ],
+        "roads.pothole-tax": [
+          "And in fifteen years the holes are back."
+        ]
+      }
+    },
+    {
+      "id": "state-grant",
+      "issue": "roads",
+      "kind": "record",
+      "against": true,
+      "short": "The state might still pay",
+      "claim": "The bridge is on the wait list for a state grant that could cover much of the $6.8 million. Spending the surplus on it may leave state money on the table.",
+      "say": [
+        "We're on the state's list for that bridge. Why pay first?",
+        "Why spend our own on a bridge the state might still pay for?",
+        "Some of that bridge could be the state's money. Not if we rush in with ours.",
+        "Pay for that bridge ourselves and the state never will."
+      ],
+      "ask": [
+        "Isn't the state supposed to pay for that bridge?",
+        "What if we pay for it, and then the grant comes through?"
+      ],
+      "answers": {
+        "roads.eleven-minutes": [
+          "Then the state ought to be paying for it. We're on their list.",
+          "Then ask the state for that bridge again, louder."
+        ],
+        "roads.forty-kids": [
+          "That's the state's bridge to help with. We've asked them."
+        ]
+      }
+    },
+    {
+      "id": "no-reserve",
+      "issue": "debt",
+      "kind": "number",
+      "against": true,
+      "after_news": "bridge-estimate",
+      "short": "Nothing left if it overruns",
+      "claim": "The estimate has already doubled once. An overrun would come back to a town with nothing in reserve.",
+      "say": [
+        "That bridge bill doubled once. What do we do when it doubles again?",
+        "Spend it all on the bridge and pray nothing else breaks.",
+        "There isn't a dollar left over in the road plan. Not one.",
+        "Show me an estimate that ever came in under."
+      ],
+      "ask": [
+        "What if it doubles again halfway through?",
+        "Is there anything left over, if the bridge goes wrong?"
+      ],
+      "answers": {
+        "roads.pay-double": [
+          "It doubled in two years. Who says it stops there?",
+          "Then it can double again, and we've spent it all."
+        ],
+        "roads.eleven-minutes": [
+          "And if the money runs out halfway across? Then nobody gets over it.",
+          "And if the job runs over? There's nothing left to finish it."
+        ]
+      }
+    },
+    {
+      "id": "bill-stays",
+      "issue": "debt",
+      "kind": "principle",
+      "against": true,
+      "short": "The tax bill stays the same",
+      "claim": "It offers nothing off the tax levy and nothing toward the pension gap.",
+      "say": [
+        "New asphalt, and the same tax bill in the mailbox.",
+        "There's nothing in the road plan for anyone whose tax bill keeps going up.",
+        "The roads get fixed and the town still owes what it owes.",
+        "What does new asphalt do about the pensions? Not a thing."
+      ],
+      "ask": [
+        "Does any of it come off the tax bill?",
+        "And the pensions? Does the road plan do anything about those?"
+      ],
+      "answers": {
+        "roads.everyone-uses-them": [
+          "Everybody gets the tax bill, too."
+        ],
+        "roads.pothole-tax": [
+          "An axle goes once. The tax bill comes every year."
+        ]
+      }
+    }
+  ]
 }

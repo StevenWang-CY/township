@@ -51,5 +51,321 @@
     "roads": -0.1,
     "debt": 1.0,
     "windfall": 0.8
-  }
+  },
+  "arguments": [
+    {
+      "id": "levy-cut",
+      "issue": "debt",
+      "kind": "number",
+      "short": "$240 back, every year",
+      "claim": "A permanent cut of about five percent in the tax levy: roughly $240 a year for the median household, and real money to people on fixed incomes whose bills have doubled since 2009.",
+      "say": [
+        "Two hundred and forty dollars off the bill, every year, and it doesn't stop.",
+        "Bills in this town have doubled since 2009. Did anyone's check?",
+        "Five percent off the levy, for good. When did this town last give anything back?",
+        "Two-forty off your taxes isn't a fortune. It's every year for the rest of your life.",
+        "A tax cut is the only thing on that list that comes to your own mailbox."
+      ],
+      "ask": [
+        "If it's two hundred and forty dollars off every year, for good, isn't that more than it sounds?",
+        "What would you do with two hundred and forty dollars a year? I keep asking myself."
+      ],
+      "answers": {
+        "bonds.changes-nothing": [
+          "Add that up over twenty years and tell me it's nothing.",
+          "Twenty dollars a month is nothing if you don't need it."
+        ],
+        "bonds.potholes-remain": [
+          "A lower tax bill every year pays for a lot of tires.",
+          "Pay off the bank, and we can afford to argue about the road."
+        ],
+        "roads.pothole-tax": [
+          "A smaller bill is a tax cut too. That one you get in writing.",
+          "A lower bill would cover a tire or two."
+        ]
+      }
+    },
+    {
+      "id": "interest",
+      "issue": "debt",
+      "kind": "number",
+      "short": "$540,000 a year, for nothing",
+      "claim": "About $540,000 a year leaves town as debt service and pension catch-up: a plow truck and two teachers' salaries, every year.",
+      "say": [
+        "Half a million a year goes out the door. That's a plow truck and two teachers.",
+        "We send the bank half a million every year and get a receipt.",
+        "Old debt costs us five hundred and forty thousand dollars. Every year. For nothing you can touch.",
+        "Think what the highway crew could do with half a million a year. We mail it to the bank.",
+        "We're still paying off things nobody remembers buying."
+      ],
+      "ask": [
+        "Do we really send half a million a year out of town? For what?",
+        "What does half a million a year buy us, going to the bank?"
+      ],
+      "answers": {
+        "bonds.nothing-to-show": [
+          "Half a million a year that we get to keep. I'd point at that."
+        ],
+        "bonds.potholes-remain": [
+          "Half a million a year freed up. That's a good deal of asphalt."
+        ],
+        "roads.pay-double": [
+          "We're paying double already. It's called interest.",
+          "Money owed gets more expensive, too. Nobody puts a sign on it."
+        ],
+        "bonds.fee-for-early": [
+          "A fee once, or half a million every year. I'll take the fee."
+        ]
+      }
+    },
+    {
+      "id": "eleven-days",
+      "issue": "debt",
+      "kind": "story",
+      "short": "Eleven days from no payroll",
+      "claim": "In March of 1998 the town came within eleven days of missing payroll, borrowed at 9.75 percent to get through, and spent a decade paying for it.",
+      "say": [
+        "In '98 we were eleven days from missing payroll. Eleven.",
+        "You don't forget the spring the town nearly couldn't pay its plow men.",
+        "We borrowed at nearly ten percent that year just to make payroll.",
+        "The Village lost its second fire station over '98. People forget why."
+      ],
+      "ask": [
+        "Were you here in '98? Did it really come down to eleven days?",
+        "Could it happen again, what happened in '98?"
+      ],
+      "answers": {
+        "bonds.one-good-year": [
+          "That's how people talked in '97.",
+          "One bad spring is all it took in '98."
+        ],
+        "greenway.donor-match": [
+          "Nobody sent us two million dollars in '98."
+        ],
+        "bonds.changes-nothing": [
+          "Nobody thought the town could run out of money, either."
+        ]
+      }
+    },
+    {
+      "id": "promised-pensions",
+      "issue": "debt",
+      "kind": "record",
+      "after_news": "pension-warning",
+      "short": "Pensions already promised",
+      "claim": "The comptroller now puts the unfunded pension gap at $5.9 million. Paying $4.8 million against it protects the retirees the town already promised.",
+      "say": [
+        "The pension gap was four point one million. The comptroller says five point nine now.",
+        "We promised people a pension. It wasn't a suggestion.",
+        "The pension gap grew by almost two million overnight, and nobody had bought a thing.",
+        "The people who plowed these roads are counting on a pension check.",
+        "The people we owe a pension did the work already. We're only late."
+      ],
+      "ask": [
+        "What happens to the people on those pensions if we don't pay in?",
+        "Is it five point nine million now? Wasn't it four?"
+      ],
+      "answers": {
+        "bonds.one-good-year": [
+          "They were counting on good years. That's how it got to five point nine."
+        ],
+        "bonds.nothing-to-show": [
+          "Ask the retired road crew if there's nothing to show."
+        ]
+      }
+    },
+    {
+      "id": "one-time-money",
+      "issue": "windfall",
+      "kind": "principle",
+      "short": "One-time money, one-time debts",
+      "claim": "A windfall should end one-time liabilities. Spending it on things that have to be paid for again is how towns go broke politely.",
+      "say": [
+        "One-time money for one-time debts. After that it's gone, and so is the debt.",
+        "A park and a road both come back for more. A paid bill doesn't.",
+        "You don't buy a boat the week you come into money. You pay off the house.",
+        "We sold that mill once. I'd like to be done owing people, once.",
+        "You only sell the mill once. I'd want to be done with something."
+      ],
+      "ask": [
+        "If the money only comes once, shouldn't it go on something that's over once?",
+        "Is it smart to build a thing we'll have to keep paying for?"
+      ],
+      "answers": {
+        "greenway.donor-match": [
+          "Two million to start something we'd be paying for every year after."
+        ],
+        "roads.everyone-uses-them": [
+          "And we'd be paying for them all over again in fifteen years."
+        ],
+        "greenway.reason-to-stop": [
+          "Lovely, until you have to keep it up."
+        ],
+        "bonds.nothing-to-show": [
+          "Nobody frames a paid-off mortgage. They just sleep better."
+        ]
+      }
+    },
+    {
+      "id": "their-own-park",
+      "issue": "youth",
+      "kind": "principle",
+      "short": "Hand them a clean book",
+      "claim": "Don't hand the next generation our IOUs with a ribbon on them. Hand them a clean balance sheet and let them choose their own park.",
+      "say": [
+        "Let the kids inherit a town that doesn't owe anybody.",
+        "Leave the young ones a clean book and let them pick their own park.",
+        "We can leave the kids a trail and a debt, or neither.",
+        "If I were twenty, I'd want to know who's paying for all this. It's them."
+      ],
+      "ask": [
+        "What would the kids want, do you think? The park, or the clean book?",
+        "Who's going to be paying for all this in thirty years?"
+      ],
+      "answers": {
+        "greenway.keep-the-young": [
+          "The young ones will be paying for that park long after the ribbon's cut."
+        ],
+        "roads.forty-kids": [
+          "Those forty kids will be paying off the last paving bond."
+        ]
+      }
+    },
+    {
+      "id": "potholes-remain",
+      "issue": "roads",
+      "kind": "principle",
+      "against": true,
+      "short": "Every pothole still there",
+      "claim": "It fixes no pothole, opens no trail and shortens no fire response. Every physical problem on the warrant stays where it is.",
+      "say": [
+        "Paid-off bonds don't hold up a fire engine.",
+        "Pay off every bond, and the morning after, Route 9 is still Route 9.",
+        "You'd have a clean book and a bridge the engine can't use.",
+        "A balance sheet never filled a pothole."
+      ],
+      "ask": [
+        "If it all goes to the debt, who fixes the road?",
+        "So we pay it off, and the bridge still says eight tons?"
+      ],
+      "answers": {
+        "bonds.interest": [
+          "Keep the half million. The bridge still says eight tons.",
+          "You'd stop paying the bank. You'd still go the long way around."
+        ],
+        "bonds.eleven-days": [
+          "We saved our way out of '98. Look what it did to the roads.",
+          "That was payroll. This is a bridge with a sign on it."
+        ]
+      }
+    },
+    {
+      "id": "nothing-to-show",
+      "issue": "windfall",
+      "kind": "principle",
+      "against": true,
+      "short": "Nothing to point at",
+      "claim": "There is no second mill to sell. Once the money goes to debt it is gone, with no greenway and no bridge to show for it.",
+      "say": [
+        "We sell the mill once. And what would we point at?",
+        "Twelve million dollars, and not one thing you could take a visitor to see.",
+        "That mill was six hundred jobs. I'd want more for it than a receipt.",
+        "Nobody ever drove out to look at a paid bill."
+      ],
+      "ask": [
+        "If we pay the bank, what have we got to show for the mill?",
+        "Would you even notice, a year from now?"
+      ],
+      "answers": {
+        "bonds.one-time-money": [
+          "The debt's gone, and so is the only windfall we'll ever get."
+        ],
+        "bonds.their-own-park": [
+          "With what money? There's only the one mill."
+        ]
+      }
+    },
+    {
+      "id": "changes-nothing",
+      "issue": "debt",
+      "kind": "number",
+      "against": true,
+      "short": "$240 changes no one's life",
+      "claim": "Spread over every household it comes to about $240 a year, which is too thin to change anyone's life.",
+      "say": [
+        "Two hundred and forty a year is twenty dollars a month. It's not a future.",
+        "Twelve million dollars, and your share of it comes out as lunch.",
+        "Nobody ever stayed in a town for twenty dollars a month.",
+        "You'd never notice two-forty on a tax bill. You'd notice a bridge, or a park."
+      ],
+      "ask": [
+        "Is twenty dollars a month going to change anything for you?",
+        "What's two hundred and forty dollars these days? Honestly?"
+      ],
+      "answers": {
+        "bonds.levy-cut": [
+          "Every year, sure. It's still twenty dollars a month.",
+          "Two-forty's a nice number until you divide it by twelve."
+        ],
+        "bonds.interest": [
+          "Half a million sounds like a lot until you divide it by the town."
+        ]
+      }
+    },
+    {
+      "id": "one-good-year",
+      "issue": "debt",
+      "kind": "record",
+      "against": true,
+      "short": "One good year could close it",
+      "claim": "Pension markets move. One strong year could shrink the gap on its own, and then the $4.8 million looks like panic.",
+      "say": [
+        "One good year in the market and that pension gap looks silly.",
+        "Fill that pension gap today and you're paying full price for a panic.",
+        "A pension gap is a number on paper. It moves.",
+        "Pay off the pensions today, and next year they'll tell you there was no need."
+      ],
+      "ask": [
+        "Couldn't that pension number just come back down by itself?",
+        "What if the market has a good year and we never needed to?"
+      ],
+      "answers": {
+        "bonds.promised-pensions": [
+          "They'll get their check. The gap is somebody's guess about thirty years.",
+          "That gap's a projection. I've seen those move."
+        ],
+        "bonds.eleven-days": [
+          "That was one bad spring, and nobody had twelve million in the bank.",
+          "That was '98. There's twelve million dollars sitting there now."
+        ]
+      }
+    },
+    {
+      "id": "fee-for-early",
+      "issue": "debt",
+      "kind": "record",
+      "against": true,
+      "short": "A fee for paying early",
+      "claim": "Prepaying some of the bonds carries call premiums and other costs that the headline numbers gloss over.",
+      "say": [
+        "They charge you for paying a bond off early. Nobody puts that on the flyer.",
+        "Ask what it costs to pay those bonds off before they're due.",
+        "The bank gets its money either way. Read the small print.",
+        "That half million we'd save has some small print under it."
+      ],
+      "ask": [
+        "Don't they charge you for paying off a bond early?",
+        "What does it cost to pay it all back at once? Has anybody said?"
+      ],
+      "answers": {
+        "bonds.interest": [
+          "And there's a fee for stopping. Ask them how much.",
+          "You pay the bank to let you stop paying the bank."
+        ],
+        "bonds.one-time-money": [
+          "One-time money, and a one-time fee for spending it that way."
+        ]
+      }
+    }
+  ]
 }

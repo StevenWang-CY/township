@@ -3,13 +3,13 @@
     {
       "id": "one-day",
       "file": "simulation_cache.json",
-      "label": "Recorded deliberation, one day (Claude Sonnet)",
+      "label": "One day, played by Claude Sonnet",
       "flagship": false
     },
     {
       "id": "campaign",
       "file": "campaign_cache.json",
-      "label": "21-day campaign (Claude Sonnet)",
+      "label": "The campaign: 22 days, played by Claude Sonnet",
       "flagship": true
     }
   ]

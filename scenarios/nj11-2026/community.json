@@ -18,6 +18,15 @@
       "commute_targets": [
         "parsippany: Corporate Park",
         "montclair: Art Museum"
+      ],
+      "small_talk": [
+        "The bakery had the good bread today. I got the last two.",
+        "There's a soccer game in the park every night now. Nobody keeps score. Everybody keeps score.",
+        "The bells at St. Mary's were four minutes late.",
+        "I can't find parking on my own street.",
+        "My neighbor's playing the same song again. It's a good song. It's the ninth time.",
+        "The train was on time and I missed it. I wasn't ready for that.",
+        "Somebody at the library fixed the printer. We clapped."
       ]
     },
     "montclair": {
@@ -38,6 +47,15 @@
       },
       "commute_targets": [
         "parsippany: Corporate Park"
+      ],
+      "small_talk": [
+        "There's a line for coffee, and a line for the other coffee.",
+        "They're filming something on Bloomfield Ave. I've been walked around it twice.",
+        "I paid for parking and got a ticket anyway.",
+        "The museum's got the blue show up. I went in for the heating.",
+        "Somebody's wind chimes should be illegal.",
+        "The plaza smells like bread. I was only going to the bank.",
+        "My book club hasn't read the book since October."
       ]
     },
     "parsippany": {
@@ -58,6 +76,16 @@
       "commute_targets": [
         "montclair: Art Museum",
         "dover: Factory"
+      ],
+      "small_talk": [
+        "Route 46 is a parking lot this morning.",
+        "The geese have taken the whole lake path.",
+        "There's a new dosa place. I've been twice. It opened Monday.",
+        "The temple lot was full right out to the road.",
+        "I got cut off by a school bus. I apologized to it.",
+        "They moved the library drop box. I put three books in a mailbox.",
+        "The mangoes are in. Go now.",
+        "My office has a fire drill every time I sit down."
       ]
     },
     "randolph": {
@@ -78,6 +106,15 @@
       "commute_targets": [
         "parsippany: Corporate Park",
         "dover: Factory"
+      ],
+      "small_talk": [
+        "The deer ate my tulips. They left the stems. It felt personal.",
+        "The diner changed the pie. I'd like to speak to someone.",
+        "Somebody's got a leaf blower going at seven in the morning.",
+        "Soccer's on three fields today, and we were at the fourth.",
+        "The trail's all mud. I went anyway. Look at my shoes.",
+        "You can hear the whole marching band from my kitchen.",
+        "My recycling got a note. It had a smiley face. I didn't care for it."
       ]
     }
   }

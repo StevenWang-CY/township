@@ -1,0 +1,156 @@
+{
+ "version": 1,
+ "scenario": "millbrook-budget",
+ "feed": "one-day",
+ "town": "millbrook-village",
+ "events": 283,
+ "premise": "The town sold its old mill for twelve million dollars, and it can only spend the money once. This is one day of people stopping to talk about it.",
+ "leads": [
+  "marcus-bell",
+  "adele-pruitt",
+  "nell-braddock",
+  "gordon-tibbs"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "People stopped to talk"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 6,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Millbrook Village"
+  },
+  {
+   "kind": "pass",
+   "from": 6,
+   "to": 51,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 51,
+   "to": 56,
+   "ms": 10750,
+   "id": "11c7c890",
+   "people": [
+    "marcus-bell",
+    "nell-braddock"
+   ],
+   "place": "The Wheelhouse Diner",
+   "topic": "who can afford to stay",
+   "title": "The under-thirty-five club",
+   "setup": "The under-thirty-five club met at the diner. Both members came.",
+   "lead": 5350,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 56,
+   "to": 96,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 96,
+   "to": 101,
+   "ms": 10017,
+   "id": "8411cbd7",
+   "people": [
+    "adele-pruitt",
+    "nell-braddock"
+   ],
+   "place": "Corbin's Hardware",
+   "topic": "Theo, and the mill",
+   "title": "Adele had only chain-link to show",
+   "setup": "Adele told Nell that Theo had asked what a loom was.",
+   "lead": 4617,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 101,
+   "to": 155,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 155,
+   "to": 160,
+   "ms": 11217,
+   "id": "b13a69fa",
+   "people": [
+    "gordon-tibbs",
+    "marcus-bell"
+   ],
+   "place": "Millbrook Farmers Market",
+   "topic": "rent and taxes",
+   "title": "Gordon and Marcus did the arithmetic",
+   "setup": "When taxes went up, Marcus’s rent went up. Gordon had a card for that.",
+   "lead": 5817,
+   "lines": [],
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 160,
+   "to": 207,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 207,
+   "to": 212,
+   "ms": 11350,
+   "id": "c4d8b18d",
+   "people": [
+    "adele-pruitt",
+    "marcus-bell"
+   ],
+   "place": "The Wheelhouse Diner",
+   "topic": "the last of the light",
+   "title": "The light on the river",
+   "setup": "The light went copper on the river. They watched it from the Wheelhouse.",
+   "lead": 5950,
+   "lines": [],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 212,
+   "to": 283,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bonds": 1,
+    "greenway": 2,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 26,
+   "day": 1,
+   "counts": {
+    "bonds": 1,
+    "greenway": 1,
+    "roads": 1,
+    "undecided": 1
+   }
+  }
+ ],
+ "ms": 76734
+}

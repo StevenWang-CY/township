@@ -1,0 +1,1550 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "campaign",
+ "town": "parsippany",
+ "events": 10868,
+ "premise": "Pawan has a restaurant on Route 46, a dishwasher without papers, and one question about money that he asks everybody. Kanti waited eleven years for this country and still cannot vote in it.",
+ "leads": [
+  "pawan-sharma",
+  "kantibhai-\"kanti\"-desai",
+  "linda-morrison",
+  "grace-reyes",
+  "raj-&-sunita-krishnamurthy",
+  "brian-mccarthy"
+ ],
+ "cannotVote": [
+  "kantibhai-\"kanti\"-desai"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-03-27",
+   "at": 0,
+   "title": "A different kind of line"
+  },
+  {
+   "day": 2,
+   "date": "2026-03-28",
+   "at": 614,
+   "title": "Thin margins on the naan"
+  },
+  {
+   "day": 3,
+   "date": "2026-03-29",
+   "at": 1455,
+   "title": "Second in the regionals"
+  },
+  {
+   "day": 4,
+   "date": "2026-03-30",
+   "at": 1646,
+   "title": "Extra naan"
+  },
+  {
+   "day": 5,
+   "date": "2026-03-31",
+   "at": 2133,
+   "title": "The letter that came too late"
+  },
+  {
+   "day": 6,
+   "date": "2026-04-01",
+   "at": 2590,
+   "title": "Two miles from the kitchen"
+  },
+  {
+   "day": 7,
+   "date": "2026-04-02",
+   "at": 3357,
+   "title": "The pigeons"
+  },
+  {
+   "day": 8,
+   "date": "2026-04-03",
+   "at": 3804,
+   "title": "When Mehul comes home"
+  },
+  {
+   "day": 9,
+   "date": "2026-04-04",
+   "at": 4251,
+   "title": "The math on the napkin"
+  },
+  {
+   "day": 10,
+   "date": "2026-04-05",
+   "at": 4970,
+   "title": "Seven years on a dependent visa"
+  },
+  {
+   "day": 11,
+   "date": "2026-04-06",
+   "at": 5142,
+   "title": "Rajan’s hands",
+   "mark": "early-vote"
+  },
+  {
+   "day": 12,
+   "date": "2026-04-07",
+   "at": 5637,
+   "title": "Tennis on Tuesdays",
+   "mark": "debate"
+  },
+  {
+   "day": 13,
+   "date": "2026-04-08",
+   "at": 6231,
+   "title": "The cheap plan, and a prayer"
+  },
+  {
+   "day": 14,
+   "date": "2026-04-09",
+   "at": 6925,
+   "title": "Eight hundred dollars home"
+  },
+  {
+   "day": 15,
+   "date": "2026-04-10",
+   "at": 7359,
+   "title": "The oath"
+  },
+  {
+   "day": 16,
+   "date": "2026-04-11",
+   "at": 7850,
+   "title": "The filing cabinet"
+  },
+  {
+   "day": 17,
+   "date": "2026-04-12",
+   "at": 8576,
+   "title": "Hansaben’s eyes"
+  },
+  {
+   "day": 18,
+   "date": "2026-04-13",
+   "at": 8757,
+   "title": "The second wife"
+  },
+  {
+   "day": 19,
+   "date": "2026-04-14",
+   "at": 9254,
+   "title": "Every guest"
+  },
+  {
+   "day": 20,
+   "date": "2026-04-15",
+   "at": 9688,
+   "title": "What it costs his son"
+  },
+  {
+   "day": 21,
+   "date": "2026-04-16",
+   "at": 10427,
+   "title": "Extra rice, no charge",
+   "mark": "election"
+  },
+  {
+   "day": 22,
+   "date": "2026-04-17",
+   "at": 10682,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 3100,
+   "day": 1,
+   "title": "Friday, March 27",
+   "line": "Twenty days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 360,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 360,
+   "to": 420,
+   "ms": 35152,
+   "id": "817007f0",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "pawan-sharma"
+   ],
+   "place": "Public Library",
+   "topic": "two kinds of line",
+   "title": "Eleven years, and twelve",
+   "setup": "Kanti was surprised to find Pawan at the library.",
+   "lead": 4417,
+   "lines": [
+    {
+     "at": 400,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "My niece’s family in Surat, still waiting, still waiting,",
+      "standing in line for eleven years like I did."
+     ],
+     "ms": 7510,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 411,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "I did my paperwork properly, became citizen in 2004, I did not jump anything.",
+      "But then I think of my own dishwasher Rajan —",
+      "twelve years with me, never late, never one problem."
+     ],
+     "ms": 12395,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 418,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Rajan’s story, that also weighs on me",
+      "because these people are not criminals,",
+      "they are just… waiting in a different kind of line."
+     ],
+     "ms": 9630,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 420,
+   "to": 614,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 614,
+   "to": 623,
+   "ms": 2800,
+   "day": 2,
+   "title": "Saturday, March 28"
+  },
+  {
+   "kind": "pass",
+   "from": 623,
+   "to": 771,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 771,
+   "to": 874,
+   "at": 771,
+   "headline": "ACA Subsidies at Risk in One Big Beautiful Bill",
+   "title": "Pawan bought his own insurance. So did half his servers.",
+   "ms": 12770,
+   "reaction": {
+    "agentId": "pawan-sharma",
+    "text": "So now I am sitting here doing napkin math again.",
+    "pages": [
+     "So now I am sitting here doing napkin math again."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 874,
+   "to": 882,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 882,
+   "to": 950,
+   "ms": 38339,
+   "id": "b8c565b9",
+   "people": [
+    "grace-reyes",
+    "linda-morrison"
+   ],
+   "place": "Public Library",
+   "topic": "a raise, and who pays it",
+   "title": "What the naan costs",
+   "setup": "Grace asked about Linda’s ankle. It was fine. Then she asked about wages.",
+   "lead": 6017,
+   "lines": [
+    {
+     "at": 904,
+     "agentId": "grace-reyes",
+     "pages": [
+      "What do you make of this $25 minimum wage Mejia is pushing?",
+      "I keep thinking about the CNAs and the front desk girls at my clinic,",
+      "they can’t survive on what they make now."
+     ],
+     "ms": 12102,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 929,
+     "agentId": "linda-morrison",
+     "pages": [
+      "Your CNAs deserve better than what they’re making, full stop.",
+      "I want the wage floor raised. I just don’t trust the rollout as she’s described it."
+     ],
+     "ms": 9980,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 948,
+     "agentId": "grace-reyes",
+     "pages": [
+      "Pawan’s margins on that naan are thinner than people think,",
+      "and I don’t want my vote to be the thing that closes Tandoori Palace."
+     ],
+     "ms": 9040,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "linda-morrison",
+   "turnAt": 1120,
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 950,
+   "to": 1120,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1120,
+   "to": 1121,
+   "ms": 14602,
+   "at": 1120,
+   "agentId": "linda-morrison",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Two people Linda could name",
+   "setup": "“I know two people by name,” Linda said, of who would pay more for insurance.",
+   "after": "She leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "news",
+     "note": "Old colleagues, buying their own insurance. They were looking at $400 to $800 more a month.",
+     "weight": 0.9
+    },
+    {
+     "kind": "talk",
+     "agentId": "grace-reyes",
+     "talkId": "b8c565b9",
+     "note": "She had doubts about the $25 wage too. It slowed Linda down. It did not stop her.",
+     "weight": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1121,
+   "to": 1455,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1455,
+   "to": 1463,
+   "ms": 2800,
+   "day": 3,
+   "title": "Sunday, March 29"
+  },
+  {
+   "kind": "pass",
+   "from": 1463,
+   "to": 1511,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1511,
+   "to": 1589,
+   "ms": 48197,
+   "id": "0a334c79",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "raj-&-sunita-krishnamurthy"
+   ],
+   "place": "Hindu Temple",
+   "topic": "a prize, and a premium",
+   "title": "Second in the regionals",
+   "setup": "At the temple, Kanti had two questions for Raj.",
+   "lead": 4283,
+   "lines": [
+    {
+     "at": 1554,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "I was just thinking of you, actually, because Arjun’s math must be going well by now, no?",
+      "Mehul pays for my supplemental insurance every month already, beta, and I keep thinking —",
+      "if this passes, does it hurt families like ours or does it help?"
+     ],
+     "ms": 16395,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1567,
+     "agentId": "raj-&-sunita-krishnamurthy",
+     "pages": [
+      "Arjun is fine, Kanti-uncle, he placed second at the regional round last month.",
+      "We’re seeing $400 to $800 more a month depending on age and income."
+     ],
+     "ms": 10039,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 1587,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, second in regionals —",
+      "Hansaben would have wanted to put that on the temple noticeboard, I tell you.",
+      "Four hundred, eight hundred dollars more a month — that is not a small pinch,",
+      "that is a mountain falling on Mehul’s shoulders."
+     ],
+     "ms": 16280,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "raj-&-sunita-krishnamurthy",
+   "turnAt": 1631,
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 1589,
+   "to": 1631,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1631,
+   "to": 1632,
+   "ms": 14762,
+   "at": 1631,
+   "agentId": "raj-&-sunita-krishnamurthy",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "A pattern, to Raj",
+   "setup": "“Two independent data points,” Raj called them. He meant Kanti and Aisha Khan.",
+   "after": "They leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "talkId": "0a334c79",
+     "note": "His son already paid for his insurance. If the bill passed, he would be paying a good deal more.",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1632,
+   "to": 1646,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1646,
+   "to": 1655,
+   "ms": 5833,
+   "day": 4,
+   "title": "Monday, March 30",
+   "line": "Pawan kept giving Grace extra naan. She kept not saying anything."
+  },
+  {
+   "kind": "pass",
+   "from": 1655,
+   "to": 2133,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 2133,
+   "to": 2142,
+   "ms": 2800,
+   "day": 5,
+   "title": "Tuesday, March 31"
+  },
+  {
+   "kind": "pass",
+   "from": 2142,
+   "to": 2472,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 2472,
+   "to": 2539,
+   "ms": 31850,
+   "id": "00a7b35f",
+   "people": [
+    "grace-reyes",
+    "kantibhai-\"kanti\"-desai"
+   ],
+   "place": "Hindu Temple",
+   "topic": "waiting for a letter",
+   "title": "The letter that came too late",
+   "setup": "Grace cut past the temple on her way home from the clinic, and there was Kanti.",
+   "lead": 6417,
+   "lines": [
+    {
+     "at": 2513,
+     "agentId": "grace-reyes",
+     "pages": [
+      "My sister Joy has been waiting seven years now for her visa to come join me here."
+     ],
+     "ms": 5625,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 2522,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, Grace beta, seven years — I know this waiting in my bones, I promise you.",
+      "My own case took eleven, and my Hansaben, she passed before the letter even came."
+     ],
+     "ms": 10922,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 2537,
+     "agentId": "grace-reyes",
+     "pages": [
+      "Ay, Kanti— I am so sorry about Hansaben, po.",
+      "I don’t want a letter to arrive and it means nothing anymore."
+     ],
+     "ms": 7686,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 2539,
+   "to": 2590,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 2590,
+   "to": 2599,
+   "ms": 2800,
+   "day": 6,
+   "title": "Wednesday, April 1"
+  },
+  {
+   "kind": "pass",
+   "from": 2599,
+   "to": 2643,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 2643,
+   "to": 2730,
+   "ms": 39546,
+   "id": "6296eaa8",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "pawan-sharma"
+   ],
+   "place": "Residential Area",
+   "topic": "waiting for a doctor",
+   "title": "Harpreet’s knee",
+   "setup": "Kanti stopped Pawan on the street that morning.",
+   "lead": 4283,
+   "lines": [
+    {
+     "at": 2692,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "This Mejia and her Medicare for All, tell me honestly beta,",
+      "does it scare you as a business owner, or does it give you some relief also?"
+     ],
+     "ms": 9452,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 2706,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Kanti-ji, I tell you honestly — there is a small part of me that feels relief, yes.",
+      "But then I think of Harpreet, my friend, waiting eight months at the VA for one knee,",
+      "one simple knee."
+     ],
+     "ms": 12983,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 2728,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "But I say this: in Ahmedabad, government hospital also had lines, long long lines.",
+      "At least with lines everyone waits together, no one is thrown out because they cannot pay."
+     ],
+     "ms": 11628,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "pawan-sharma",
+   "turnAt": 3075,
+   "before": 4
+  },
+  {
+   "kind": "pass",
+   "from": 2730,
+   "to": 2740,
+   "ms": 7000
+  },
+  {
+   "kind": "news",
+   "from": 2740,
+   "to": 2837,
+   "at": 2740,
+   "headline": "ICE Enforcement Increases in Morris County",
+   "title": "The news said Parsippany. Pawan thought of Rajan.",
+   "ms": 14744,
+   "reaction": {
+    "agentId": "pawan-sharma",
+    "text": "Rajan has washed my dishes for twelve years, never late, never complains, and I know his papers are not right.",
+    "pages": [
+     "Rajan has washed my dishes for twelve years, never late, never complains,",
+     "and I know his papers are not right."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 2837,
+   "to": 3075,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 3075,
+   "to": 3076,
+   "ms": 11588,
+   "at": 3075,
+   "agentId": "pawan-sharma",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "“Two dealbreakers now, not one”",
+   "setup": "The raids were “two miles from my restaurant,” Pawan said.",
+   "after": "He let go of Hathaway.",
+   "because": [
+    {
+     "kind": "news",
+     "note": "The news sat in his stomach, he said, “like a hot coal.”",
+     "weight": 0.6
+    },
+    {
+     "kind": "talk",
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "talkId": "6296eaa8",
+     "note": "There were lines at the hospital in Ahmedabad too, he said, but nobody was thrown out.",
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 3076,
+   "to": 3357,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 3357,
+   "to": 3366,
+   "ms": 6167,
+   "day": 7,
+   "title": "Thursday, April 2",
+   "line": "Brian knew all the pigeons on his platform. They nodded to each other."
+  },
+  {
+   "kind": "pass",
+   "from": 3366,
+   "to": 3804,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 3804,
+   "to": 3813,
+   "ms": 5633,
+   "day": 8,
+   "title": "Friday, April 3",
+   "line": "Kanti’s son came home late. Kanti would not say he was lonely."
+  },
+  {
+   "kind": "pass",
+   "from": 3813,
+   "to": 4251,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 4251,
+   "to": 4259,
+   "ms": 2800,
+   "day": 9,
+   "title": "Saturday, April 4"
+  },
+  {
+   "kind": "pass",
+   "from": 4259,
+   "to": 4437,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 4437,
+   "to": 4514,
+   "ms": 30975,
+   "id": "12953c46",
+   "people": [
+    "pawan-sharma",
+    "linda-morrison"
+   ],
+   "place": "Public Library",
+   "topic": "eighty thousand dollars",
+   "title": "The math on the napkin",
+   "setup": "Linda still thought about the lamb from her retirement dinner.",
+   "lead": 5283,
+   "lines": [
+    {
+     "at": 4487,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "I tell you — lamb rogan josh, you come back anytime, extra naan on the house.",
+      "I have done the math on a napkin at my own bar, I am not guessing.",
+      "Twenty-five dollar minimum wage, for my kitchen and floor staff together,",
+      "that is maybe eighty thousand dollars more a year."
+     ],
+     "ms": 18456,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 4512,
+     "agentId": "linda-morrison",
+     "pages": [
+      "Pawan, that napkin math is worth more to me than anything I’ve read in a position paper."
+     ],
+     "ms": 6036,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 4514,
+   "to": 4578,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 4578,
+   "to": 4639,
+   "ms": 35334,
+   "id": "4a8ee6c4",
+   "people": [
+    "brian-mccarthy",
+    "pawan-sharma"
+   ],
+   "place": "NJ Transit Stop",
+   "topic": "one real number",
+   "title": "Pawan gave them until Monday",
+   "setup": "Early voting would open on Monday. Pawan still wanted one number.",
+   "lead": 5483,
+   "lines": [
+    {
+     "at": 4607,
+     "agentId": "brian-mccarthy",
+     "pages": [
+      "I’ve been chewing on what you said about the premiums,",
+      "and I gotta be straight with you: I still don’t have a real answer for you."
+     ],
+     "ms": 9098,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 4620,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "I built Tandoori Palace with my hands, Brian, not with slogans,",
+      "and if by April 6 nobody hands me one real number,",
+      "I stay home that day and eat my own butter chicken instead."
+     ],
+     "ms": 12278,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 4637,
+     "agentId": "brian-mccarthy",
+     "pages": [
+      "Staying home isn’t nothing — that’s a real vote too,",
+      "it’s just a vote of “none of youse earned it.”"
+     ],
+     "ms": 7275,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 8
+  },
+  {
+   "kind": "pass",
+   "from": 4639,
+   "to": 4970,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 4970,
+   "to": 4978,
+   "ms": 6433,
+   "day": 10,
+   "title": "Sunday, April 5",
+   "line": "Sunita had a master’s degree. For seven years she was not allowed to work."
+  },
+  {
+   "kind": "pass",
+   "from": 4978,
+   "to": 5142,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 5142,
+   "to": 5151,
+   "ms": 2800,
+   "day": 11,
+   "title": "Monday, April 6"
+  },
+  {
+   "kind": "pass",
+   "from": 5151,
+   "to": 5526,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 5526,
+   "to": 5595,
+   "ms": 31876,
+   "id": "ed55832a",
+   "people": [
+    "grace-reyes",
+    "pawan-sharma"
+   ],
+   "place": "Hindu Temple",
+   "topic": "Rajan’s hands",
+   "title": "A kitchen on Route 46",
+   "setup": "A young patient had nearly not come to see Grace. He was afraid of ICE.",
+   "lead": 5883,
+   "lines": [
+    {
+     "at": 5565,
+     "agentId": "grace-reyes",
+     "pages": [
+      "Do your kitchen staff talk to you about that kind of fear,",
+      "or do you try to keep it separate from the business, po?"
+     ],
+     "ms": 8216,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 5575,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Beti, I tell you, it is not separate,",
+      "it is sitting right there in my kitchen every single day.",
+      "Rajan — twelve years he wash my dishes,",
+      "every time a police car slow down outside on 46",
+      "I see his hands stop moving for one second."
+     ],
+     "ms": 16577,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 4
+  },
+  {
+   "kind": "pass",
+   "from": 5595,
+   "to": 5637,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 5637,
+   "to": 5646,
+   "ms": 6033,
+   "day": 12,
+   "title": "Tuesday, April 7",
+   "line": "Linda played tennis on Tuesdays. She was better than people thought."
+  },
+  {
+   "kind": "pass",
+   "from": 5646,
+   "to": 6231,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 6231,
+   "to": 6239,
+   "ms": 2800,
+   "day": 13,
+   "title": "Wednesday, April 8"
+  },
+  {
+   "kind": "pass",
+   "from": 6239,
+   "to": 6534,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 6534,
+   "to": 6592,
+   "ms": 27440,
+   "id": "a886599b",
+   "people": [
+    "grace-reyes",
+    "pawan-sharma"
+   ],
+   "place": "Hindu Temple",
+   "topic": "who has no insurance",
+   "title": "The cheap plan, and a prayer",
+   "setup": "At the clinic, Grace sometimes thought about Pawan’s kitchen.",
+   "lead": 5217,
+   "lines": [
+    {
+     "at": 6568,
+     "agentId": "grace-reyes",
+     "pages": [
+      "I get so many restaurant workers coming in without insurance, paying cash,",
+      "delaying and delaying until it’s an ER visit instead of a checkup."
+     ],
+     "ms": 9745,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 6579,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Grace, beti, I tell you, this is exactly my worry too —",
+      "my dishwasher Rajan, my two servers,",
+      "half of them buy the cheap bronze plan and pray nothing happens."
+     ],
+     "ms": 11278,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "turned": "pawan-sharma",
+   "turnAt": 6619,
+   "before": 5
+  },
+  {
+   "kind": "pass",
+   "from": 6592,
+   "to": 6619,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 6619,
+   "to": 6620,
+   "ms": 8888,
+   "at": 6619,
+   "agentId": "pawan-sharma",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Half his kitchen",
+   "setup": "“That is not abstract to me,” Pawan said.",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "grace-reyes",
+     "talkId": "a886599b",
+     "note": "She saw it every week: cooks and dishwashers putting off the doctor until it was the ER.",
+     "weight": 0.4
+    },
+    {
+     "kind": "talk",
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "talkId": "03929d00",
+     "note": "After eleven years of paperwork, he told Pawan, “silence is the loudest answer of all.”",
+     "weight": 0.3
+    },
+    {
+     "kind": "talk",
+     "agentId": "brian-mccarthy",
+     "talkId": "e5816c3e",
+     "note": "He did not have an answer about the premiums either.",
+     "weight": 0.15
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 6620,
+   "to": 6925,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 6925,
+   "to": 6934,
+   "ms": 6500,
+   "day": 14,
+   "title": "Thursday, April 9",
+   "line": "Grace sent eight hundred dollars home every month. That was not negotiable."
+  },
+  {
+   "kind": "pass",
+   "from": 6934,
+   "to": 7359,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7359,
+   "to": 7368,
+   "ms": 6300,
+   "day": 15,
+   "title": "Friday, April 10",
+   "line": "Raj’s son had cried at their citizenship oath. He was three at the time."
+  },
+  {
+   "kind": "pass",
+   "from": 7368,
+   "to": 7850,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 7850,
+   "to": 7858,
+   "ms": 2800,
+   "day": 16,
+   "title": "Saturday, April 11"
+  },
+  {
+   "kind": "pass",
+   "from": 7858,
+   "to": 8184,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 8184,
+   "to": 8256,
+   "ms": 35984,
+   "id": "5209aa46",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "pawan-sharma"
+   ],
+   "place": "Lake Parsippany",
+   "topic": "a filing cabinet",
+   "title": "A filing cabinet somewhere",
+   "setup": "Kanti walked around the lake most days. That evening Pawan was there too.",
+   "lead": 6017,
+   "lines": [
+    {
+     "at": 8225,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, Pawan-bhai! Good to see you, no restaurant today?",
+      "My niece’s family in Surat, still waiting, still waiting."
+     ],
+     "ms": 8098,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 8235,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Grace from the community center told me same thing last week,",
+      "seven years for her sister’s visa,",
+      "this is not about walls or raids,",
+      "this is about a filing cabinet somewhere that has not moved in a decade."
+     ],
+     "ms": 14574,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 8254,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Arey, Pawan-bhai, you are saying out loud the exact worry that sits in my chest at night."
+     ],
+     "ms": 6095,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "before": 14
+  },
+  {
+   "kind": "pass",
+   "from": 8256,
+   "to": 8576,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 8576,
+   "to": 8584,
+   "ms": 6700,
+   "day": 17,
+   "title": "Sunday, April 12",
+   "line": "Kanti’s grandson had Hansaben’s eyes. His granddaughter had her stubborn chin."
+  },
+  {
+   "kind": "pass",
+   "from": 8584,
+   "to": 8757,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 8757,
+   "to": 8766,
+   "ms": 6300,
+   "day": 18,
+   "title": "Monday, April 13",
+   "line": "Kamla wanted to retire. The restaurant, Pawan said, was his second wife."
+  },
+  {
+   "kind": "pass",
+   "from": 8766,
+   "to": 9254,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9254,
+   "to": 9263,
+   "ms": 5633,
+   "day": 19,
+   "title": "Tuesday, April 14",
+   "line": "Pawan’s mother had told him never to let a guest leave hungry."
+  },
+  {
+   "kind": "pass",
+   "from": 9263,
+   "to": 9688,
+   "ms": 2800
+  },
+  {
+   "kind": "card",
+   "from": 9688,
+   "to": 9697,
+   "ms": 2900,
+   "day": 20,
+   "title": "Wednesday, April 15",
+   "line": "One day to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 9697,
+   "to": 9869,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 9869,
+   "to": 9940,
+   "ms": 42829,
+   "id": "35068270",
+   "people": [
+    "kantibhai-\"kanti\"-desai",
+    "pawan-sharma"
+   ],
+   "place": "Public Library",
+   "topic": "what a checkup costs",
+   "title": "Kanti does the math in his head",
+   "setup": "The day before the vote, Kanti was thinking about Ahmedabad.",
+   "lead": 5150,
+   "lines": [
+    {
+     "at": 9907,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Health inspector, fire code, all that paperwork for Tandoori Palace —",
+      "is it like our municipal corporation in Ahmedabad,",
+      "one stamp missing and they close your kitchen for a week?"
+     ],
+     "ms": 12513,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 9918,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "2019, one inspector comes, misreads his own checklist,",
+      "and I am paying lawyer three thousand dollars",
+      "to prove my kitchen was clean the whole time!"
+     ],
+     "ms": 10630,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 9938,
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "pages": [
+      "Your lawyer bill, three thousand dollars, that hurts once and then finished. But me?",
+      "Every time I go for check-up I am doing the math in my head,",
+      "wondering how much this is costing my own son."
+     ],
+     "ms": 13336,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 17
+  },
+  {
+   "kind": "pass",
+   "from": 9940,
+   "to": 10427,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 10427,
+   "to": 10432,
+   "ms": 5500,
+   "day": 21,
+   "title": "Thursday, April 16",
+   "line": "Election day. In India, Kanti said, this would be a holiday."
+  },
+  {
+   "kind": "pass",
+   "from": 10432,
+   "to": 10451,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 10451,
+   "to": 10452,
+   "ms": 7548,
+   "agentId": "kantibhai-\"kanti\"-desai",
+   "title": "Kanti had talked it through with his son every morning, over chai.",
+   "reason": "Citizenship in two more years. Then I can vote in ’28.",
+   "eligible": false
+  },
+  {
+   "kind": "pass",
+   "from": 10452,
+   "to": 10456,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10456,
+   "to": 10457,
+   "ms": 5886,
+   "agentId": "linda-morrison",
+   "title": "Linda voted, and told only her daughter.",
+   "reason": "I will not be pressured by either side. I never have been.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10457,
+   "to": 10523,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 10523,
+   "to": 10612,
+   "ms": 35573,
+   "id": "82e5a5a9",
+   "people": [
+    "aisha-&-omar-khan",
+    "pawan-sharma"
+   ],
+   "place": "Public Library",
+   "topic": "a man called Rajan",
+   "title": "What Omar ordered",
+   "setup": "Aisha and Omar Khan were regulars at Pawan’s. She had a question saved up.",
+   "lead": 6083,
+   "lines": [
+    {
+     "at": 10552,
+     "agentId": "aisha-&-omar-khan",
+     "pages": [
+      "We were at Tandoori Palace like two weeks ago, Omar had the lamb korma,",
+      "and I keep thinking about you saying business costs are killing you.",
+      "Doesn’t that math bother you, for your own staff?"
+     ],
+     "ms": 13218,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 10566,
+     "agentId": "pawan-sharma",
+     "pages": [
+      "Omar liked the korma? Good, good — extra rice next time, no charge.",
+      "You know Rajan, my dishwasher, twelve years he is with me,",
+      "and Kamla worries about him more than she worries about me some days."
+     ],
+     "ms": 13572,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "vote",
+   "from": 10612,
+   "to": 10613,
+   "ms": 5166,
+   "agentId": "brian-mccarthy",
+   "title": "Brian voted on his lunch hour.",
+   "reason": "I am not a culture warrior. I am a guy with a mortgage.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10613,
+   "to": 10618,
+   "ms": 3200
+  },
+  {
+   "kind": "vote",
+   "from": 10618,
+   "to": 10619,
+   "ms": 7009,
+   "agentId": "pawan-sharma",
+   "title": "Pawan did not stay home and eat his own butter chicken.",
+   "reason": "I came legal. I waited in line. But Rajan — I look the other way.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 10619,
+   "to": 10676,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 10676,
+   "to": 10682,
+   "ms": 34100,
+   "title": "At nine o’clock, Parsippany counted.",
+   "closing": [
+    {
+     "agentId": "brian-mccarthy",
+     "text": "Well, that’s a gut punch, but not exactly a shock.",
+     "pages": [
+      "Well, that’s a gut punch, but not exactly a shock."
+     ],
+     "ms": 4091
+    },
+    {
+     "agentId": "grace-reyes",
+     "text": "I already cried a little in the break room, quietly, the way I do.",
+     "pages": [
+      "I already cried a little in the break room, quietly, the way I do."
+     ],
+     "ms": 5032
+    },
+    {
+     "agentId": "pawan-sharma",
+     "text": "I want to see if she actually helps small business owners survive… or if I am telling Kanti at temple next year that I made a mistake.",
+     "pages": [
+      "I want to see if she actually helps small business owners survive",
+      "or if I am telling Kanti at temple next year that I made a mistake."
+     ],
+     "ms": 9565
+    },
+    {
+     "agentId": "kantibhai-\"kanti\"-desai",
+     "text": "If Mehul voted the way we discussed, then in some small way this house had a voice in it too.",
+     "pages": [
+      "If Mehul voted the way we discussed,",
+      "then in some small way this house had a voice in it too."
+     ],
+     "ms": 7212
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 10682,
+   "to": 10688,
+   "ms": 2900,
+   "day": 22,
+   "title": "Friday, April 17",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 10688,
+   "to": 10868,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bond": 1,
+    "hathaway": 8,
+    "mejia": 7,
+    "undecided": 9
+   }
+  },
+  {
+   "at": 284,
+   "day": 1,
+   "counts": {
+    "bond": 1,
+    "hathaway": 8,
+    "mejia": 8,
+    "undecided": 8
+   }
+  },
+  {
+   "at": 1127,
+   "day": 2,
+   "counts": {
+    "bond": 1,
+    "hathaway": 8,
+    "mejia": 9,
+    "undecided": 7
+   }
+  },
+  {
+   "at": 1640,
+   "day": 3,
+   "counts": {
+    "bond": 1,
+    "hathaway": 8,
+    "mejia": 10,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 2128,
+   "day": 4,
+   "counts": {
+    "hathaway": 9,
+    "mejia": 10,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 2571,
+   "day": 5,
+   "counts": {
+    "hathaway": 9,
+    "mejia": 11,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 3077,
+   "day": 6,
+   "counts": {
+    "hathaway": 8,
+    "mejia": 11,
+    "undecided": 6
+   }
+  },
+  {
+   "at": 3797,
+   "day": 7,
+   "counts": {
+    "hathaway": 8,
+    "mejia": 12,
+    "undecided": 5
+   }
+  },
+  {
+   "at": 6208,
+   "day": 12,
+   "counts": {
+    "hathaway": 11,
+    "mejia": 12,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 6625,
+   "day": 13,
+   "counts": {
+    "hathaway": 11,
+    "mejia": 13,
+    "undecided": 1
+   }
+  }
+ ],
+ "ms": 830290
+}

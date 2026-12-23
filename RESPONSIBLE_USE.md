@@ -41,7 +41,7 @@ quoted in general project documents; individual packages use more precise copy.
 > **Township is a simulation, not a poll.** Its outputs do not measure real public opinion and must never be presented as if they do.
 > **The residents are fictional composites**, informed by public demographic data. No real resident is depicted.
 >
-> That includes the **neighbors tier**: the 12–18 background residents per town in `agents/<town>/_neighbors.json` are generated composites (names drawn from generic pools, occupations and leanings from authored per-town mixes), committed as scenario data and run by the deterministic influence ledger rather than a language model. Their generated prompts say they are not real people, and nothing they say or decide describes anyone who exists.
+> That includes the **neighbors tier**: the 12–18 background residents per town in `agents/<town>/_neighbors.json` are generated composites (names drawn from generic pools, occupations and leanings from authored per-town mixes), committed as scenario data and run by the deterministic influence ledger. During a run no neighbor is ever put to a language model; what they say comes from the scenario's own argument lines and a short book of everyday phrases. Their generated prompts say they are not real people, and nothing they say or decide describes anyone who exists.
 >
 > A campaign run — three weeks of beats, a debate night, an election day with ballots and a count — is still a simulation of fictional residents. Its tallies, turnout and "winner" describe those characters and the model that voices them, never an electorate; treat a recorded campaign as a story about how opinions can move, not as evidence of how they did or will.
 > **Real public figures are represented through public source material**, summarized where necessary; verify the scenario's cited sources before relying on any claim.
@@ -99,6 +99,33 @@ These are decisions built into the project, not aspirations:
    certified, alongside an honest error analysis of where the simulation
    diverged from reality. We simulate real elections to study deliberation
    after the fact — not to influence one in progress.
+5. **What residents argue is written down and can be checked.** The reasons
+   people give each other are scenario data: each says what it claims, and for
+   real candidates claims only what the package's sources say. Every option
+   gets about as many reasons for it as against it, no side is left unable to
+   answer another, and `township scenarios` prints the count, along with
+   which way a package's headlines push.
+6. **Nobody votes whose own story says they cannot.** A resident without a
+   vote talks, worries and changes their mind like anyone. No ballot is cast
+   for them and no count includes them. The record says what they would have
+   chosen, and says that that is what it is.
+7. **No number is fitted to an electorate.** How much an argument moves
+   somebody, how often people meet, how long a doubt lasts: these are design
+   choices, each with its reason in `backend/simulation/constants.py`, held to
+   ranges that make a town worth watching. Tuning them until a run matches a
+   real result would turn a story about deliberation into an implied
+   forecast. We don't, and we ask you not to.
+8. **A recording is read before it is published.** Residents are played by a
+   language model, and a model will hand a real candidate a vote they never
+   cast or a sentence they never said. Every line of the two NJ-11 recordings
+   was read against the public record, and whatever states such a thing as
+   fact is left out. Nothing is reworded: the gap is marked "[…]" and the page
+   says why. About one spoken line in seven of the campaign carries that mark.
+   What is left is the opinion of invented people. Some of it is unfair to
+   real ones, and none of it is evidence of anything.
+   [`scripts/withhold.py`](scripts/withhold.py) does the leaving out, and the
+   [scenario format](docs/scenario-format.md#before-you-publish-a-recording)
+   asks the same of every package about real people.
 
 ## Known limitations
 
@@ -108,13 +135,21 @@ Take every output with all of the following in mind:
   communities in far higher fidelity than others. A simulated Dover
   restaurant owner is a model's idea of one.
 - **Sycophancy.** LLM agents agree too easily; simulated deliberation drifts
-  toward consensus faster than real rooms do.
+  toward consensus faster than real rooms do. So here the engine, not the
+  model, decides what persuades whom, and a model may state only a stance the
+  resident's own reasons have brought within reach. That limits the drift. It
+  does not make the outcome true.
+- **An invented psychology.** The rules by which a mind changes here lean on
+  published findings for their direction, never for their size. They describe
+  characters in a story, not how anyone's neighbors think.
 - **Author bias.** Personas encode their authors' assumptions. Ours are
   written with care, and they are still one team's portrait of four towns.
-- **Small N.** Twenty-six residents is a stage-play cast, not a sample. No
-  statistic derived from them means anything about a population.
-- **No turnout model.** Township simulates people talking, not people voting.
-  Deliberation outcomes are not vote shares.
+- **Small N.** Twenty-six written residents and a few dozen generated
+  neighbors are a stage-play cast, not a sample. No statistic derived from
+  them means anything about a population.
+- **Synthetic turnout.** Authored turnout probabilities and a simple confidence-based
+  heuristic determine fictional ballots. This is not a validated model of real-world
+  turnout; simulated tallies are not electorate vote shares.
 - **Prompt sensitivity.** Small changes in persona or scenario wording can
   shift outcomes. Treat any single run as one telling of a story.
 

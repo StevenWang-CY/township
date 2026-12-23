@@ -18,12 +18,20 @@
       "stance": "Supports it"
     },
     {
+      "issue": "Healthcare",
+      "stance": "Opposes Medicare for All. Would have supported extending the enhanced ACA subsidies, which the bill leaves out"
+    },
+    {
+      "issue": "Immigration/ICE",
+      "stance": "Opposes abolishing ICE; wants it reformed"
+    },
+    {
       "issue": "Gateway Tunnel",
       "stance": "Pro-Gateway Tunnel — rare common ground with Mejia"
     },
     {
       "issue": "Israel/Gaza",
-      "stance": "Unconditional aid to Israel"
+      "stance": "Opposes putting conditions on aid to Israel"
     },
     {
       "issue": "Workforce",
@@ -47,7 +55,7 @@
     "format": "Virtual, hosted by NJ Globe + Rider University's Rebovich Institute",
     "reported_moments": [
       "Called Mejia 'radical socialist'",
-      "Attacked Mejia as antisemitic for calling Netanyahu a war criminal"
+      "Accused Mejia of antisemitism over statements on Israel and Gaza"
     ]
   },
   "sources": [
@@ -65,5 +73,453 @@
     "trust": 0.1,
     "healthcare": -0.6,
     "immigration": -0.7
-  }
+  },
+  "arguments": [
+    {
+      "id": "lower-taxes",
+      "issue": "taxes",
+      "kind": "principle",
+      "short": "Lower taxes",
+      "claim": "Hathaway wants lower taxes.",
+      "say": [
+        "I open that tax bill standing up. It saves time.",
+        "People leave this state over the taxes. I've been to the going-away parties.",
+        "Hathaway wants lower taxes. That's at the top of my list.",
+        "You pay a house off for thirty years, and then you rent it from the county.",
+        "I earned that money before they taxed it.",
+        "I could stand the winters. It's the tax bill that makes people go.",
+        "Every year it's the same house and a bigger bill.",
+        "Get the taxes down and half my other complaints go quiet."
+      ],
+      "ask": [
+        "Would Hathaway really get the taxes down?",
+        "Does a property tax bill ever go the other way?"
+      ],
+      "answers": {
+        "hathaway.freeze-for-some": [
+          "Lower taxes is for anyone who pays them.",
+          "The freeze is one piece of it. Lower taxes is the other."
+        ],
+        "hathaway.subsidies-gone": [
+          "I'd rather keep my own money than wait for some of it back.",
+          "Leave it in my pocket and I'll buy my own insurance."
+        ]
+      },
+      "source": "positions: Taxes"
+    },
+    {
+      "id": "first-home-freeze",
+      "issue": "cost-of-living",
+      "kind": "principle",
+      "short": "A freeze for first homes",
+      "claim": "Hathaway supports a tax freeze for first-time homebuyers.",
+      "say": [
+        "A young couple can get the mortgage. It's the taxes that sink them.",
+        "Freeze the taxes on a first house. That's how you get people to stay.",
+        "Somebody finally thought about the people trying to buy in.",
+        "You want your kids to live in the same county? Start with the taxes on a first house.",
+        "Freeze the tax a while. Somebody starting out needs to catch their breath.",
+        "I'd like to see some young families on this street again.",
+        "A front door, and the same tax bill for a while. That's one promise I can picture."
+      ],
+      "ask": [
+        "Would a tax freeze help somebody buying their first house?",
+        "How does anybody buy a first house here? Would that freeze do it?"
+      ],
+      "answers": {
+        "mejia.twenty-five": [
+          "Twenty-five an hour still won't buy a house here. A freeze might help.",
+          "The raise goes straight to the tax bill. Freeze that first.",
+          "You can earn it and still not keep up with the taxes."
+        ],
+        "hathaway.freeze-for-some": [
+          "Everybody's a first-time buyer once.",
+          "You start somewhere. Start with the ones who can't get in.",
+          "It isn't for you and me. It's for whoever comes next."
+        ],
+        "bond.affordability": [
+          "Hathaway has one you can explain. A freeze on a first house."
+        ]
+      },
+      "source": "positions: Taxes"
+    },
+    {
+      "id": "cap-the-rate",
+      "issue": "education",
+      "kind": "principle",
+      "short": "Cap the loan rates",
+      "claim": "Hathaway would cap student loan interest rates.",
+      "say": [
+        "With those loans, the interest never ends. Cap it and people can get out.",
+        "You borrowed the money, you pay it back. Just not twice.",
+        "Cap the loan rate. That's something both sides could live with.",
+        "You pay every month for years and owe more than you started with. So cap the rate.",
+        "Pay back what you borrowed, fair enough. The rest of it isn't.",
+        "I'm not against paying a loan back. I'm against never being done.",
+        "Capping the rate is a small fix, and I trust small fixes."
+      ],
+      "ask": [
+        "Wouldn't capping the interest be enough?",
+        "Is it the loan that kills you, or the interest?"
+      ],
+      "answers": {
+        "mejia.college-and-loans": [
+          "Cap the rate and people can pay their own way.",
+          "Cancel a loan and you're sending the bill to somebody else. Cap it.",
+          "People who borrowed can pay it back, if it stops growing."
+        ],
+        "hathaway.cap-not-enough": [
+          "A cap you get beats a promise you don't."
+        ],
+        "bond.better-schools": [
+          "I'd want to know how. Hathaway says cap the rates."
+        ]
+      },
+      "source": "positions: Education/Student Loans"
+    },
+    {
+      "id": "job-training",
+      "issue": "jobs",
+      "kind": "principle",
+      "short": "Job training",
+      "claim": "Hathaway would invest in workforce training.",
+      "say": [
+        "Not everybody needs four years of college. Some people need a trade.",
+        "There's work around here. There's nobody trained to do it.",
+        "Teach somebody to weld and they'll never call you for money.",
+        "Hathaway talks about workforce training. I wish somebody had, years ago.",
+        "The plumber's booked into the summer. That ought to tell you something.",
+        "Give a kid a trade and they can stay in the county.",
+        "When the boiler quits, somebody has to know how to fix it."
+      ],
+      "ask": [
+        "Where would you even learn a trade around here? Hathaway says job training.",
+        "Does everybody need college? What about a trade?"
+      ],
+      "answers": {
+        "mejia.twenty-five": [
+          "Train people and they'll earn more than that.",
+          "Give them a trade, and nobody has to set the wage.",
+          "A raise helps this year. A trade helps every year."
+        ],
+        "mejia.college-and-loans": [
+          "College isn't the only way to a paycheck.",
+          "Ask the electrician what the electrician owes.",
+          "Not everybody wants four more years at a desk."
+        ]
+      },
+      "source": "positions: Workforce"
+    },
+    {
+      "id": "for-the-bill",
+      "issue": "national",
+      "kind": "principle",
+      "short": "For the big bill",
+      "claim": "Hathaway supports the One Big Beautiful Bill.",
+      "say": [
+        "Hathaway's for the big bill and says so. So am I.",
+        "I want somebody down there who's for the big bill.",
+        "There are tax cuts in the big bill. I'm not going to pretend I don't want one.",
+        "You won't agree with every page of a bill that size. I can live with that.",
+        "I'd rather have a bill I half like than no bill.",
+        "You send somebody down there to vote yes on something.",
+        "So it's a big bill. Things have been let go a long time.",
+        "I know where Hathaway is on that bill. I don't have to guess."
+      ],
+      "ask": [
+        "Do you have to like every page of a bill to be for it?",
+        "Is the big bill as good as they say? Hathaway's for it."
+      ],
+      "answers": {
+        "mejia.against-the-bill": [
+          "I know about the subsidies. I'm for the rest of the bill.",
+          "There's more in the bill than the insurance.",
+          "A bill that size is going to have a part I don't like.",
+          "Then put the insurance help back. The rest can stay."
+        ],
+        "hathaway.rubber-stamp": [
+          "Voting for what you believe in isn't a rubber stamp.",
+          "You can agree with a thing without being told to."
+        ],
+        "hathaway.subsidies-gone": [
+          "I don't love that part. I'm for the rest.",
+          "Hathaway would have kept the insurance help. You can want that and the bill."
+        ]
+      },
+      "source": "positions: One Big Beautiful Bill; Morristown Green, March 30 and April 1, 2026"
+    },
+    {
+      "id": "gateway",
+      "issue": "transit",
+      "kind": "record",
+      "short": "For the tunnel, too",
+      "claim": "Hathaway is for the Gateway tunnel.",
+      "say": [
+        "Hathaway's for the tunnel. It isn't a party thing, it's a train thing.",
+        "Both of them want Gateway built. Fine by me.",
+        "A Republican who wants the tunnel. That gets my attention.",
+        "If they can agree on a tunnel, there's hope for the rest of it.",
+        "Red or blue, everybody's stuck in the same tunnel.",
+        "I don't care who gets the credit for that tunnel. Build it.",
+        "The tunnel's one fight we don't need to have."
+      ],
+      "ask": [
+        "Isn't Hathaway for the tunnel, too?",
+        "If they both want the tunnel, does it matter which one we send?"
+      ],
+      "answers": {
+        "mejia.gateway": [
+          "Hathaway's for it too. That one's a draw.",
+          "They both want it. Pick another fight.",
+          "So does Hathaway. That one doesn't decide it."
+        ]
+      },
+      "source": "positions: Gateway Tunnel"
+    },
+    {
+      "id": "own-mind",
+      "issue": "trust",
+      "kind": "record",
+      "short": "No to a third term",
+      "claim": "Hathaway has acknowledged that Biden won in 2020 and would oppose a third term for Trump.",
+      "say": [
+        "Hathaway said Biden won in 2020. Some people still won't.",
+        "On a third term for Trump, Hathaway says no. Plainly.",
+        "A Republican who'll say Biden won. I can talk to one of those.",
+        "It takes something to say no to a third term in your own party.",
+        "Not everybody in that party will say who won in 2020. Hathaway did.",
+        "I can disagree with a person who'll say a plain thing plainly.",
+        "Two terms for a president. It isn't complicated, and I was glad to hear it."
+      ],
+      "ask": [
+        "Did you know Hathaway's against a third term for Trump?",
+        "Does it count for something, saying Biden won?"
+      ],
+      "answers": {
+        "hathaway.rubber-stamp": [
+          "A rubber stamp wouldn't say no to a third term.",
+          "Hathaway broke with Trump over the tunnel money. A stamp doesn't do that."
+        ],
+        "bond.neither-party": [
+          "You can have a party and still say no to it."
+        ]
+      },
+      "source": "positions: Biden 2020, Trump Third Term; Morristown Green, April 1, 2026"
+    },
+    {
+      "id": "aid-to-israel",
+      "issue": "national",
+      "subject": "israel",
+      "kind": "principle",
+      "only": [
+        "rabbi-daniel-goldstein",
+        "sarah-&-david-chen",
+        "frank-deluca",
+        "carmen-&-alejandro-vargas",
+        "priya-patel",
+        "linda-morrison"
+      ],
+      "short": "Unconditional aid",
+      "claim": "Hathaway is against putting conditions on aid to Israel.",
+      "say": [
+        "On Israel, Hathaway says no conditions, and I don't have to wonder.",
+        "An ally shouldn't have to read the fine print.",
+        "Some friends you don't put an asterisk on. Israel's one.",
+        "You don't send a friend a list of conditions."
+      ],
+      "ask": [
+        "Aid to Israel with no conditions. Is Hathaway right, do you think?",
+        "Should an ally have to ask twice?"
+      ],
+      "answers": {
+        "mejia.conditions-on-aid": [
+          "Conditions sound fair until it's your family over there."
+        ],
+        "hathaway.no-strings": [
+          "I'd rather have a friend who doesn't add conditions."
+        ]
+      },
+      "source": "positions: Israel/Gaza"
+    },
+    {
+      "id": "subsidies-gone",
+      "issue": "healthcare",
+      "kind": "number",
+      "against": true,
+      "after_news": "aca-subsidies",
+      "short": "What about the insurance help?",
+      "claim": "Hathaway supports the One Big Beautiful Bill, which leaves out the enhanced ACA subsidies. Hathaway would also have supported extending the subsidies.",
+      "say": [
+        "Hathaway's for the big bill, and the insurance help isn't in it.",
+        "Do you know what a few hundred more a month for insurance is? That's a car.",
+        "Thousands of people around here felt it when the insurance help went.",
+        "I looked for the insurance help in the bill Hathaway's for. I couldn't find it.",
+        "Take a few hundred a month out of a house and see what goes next.",
+        "Hathaway would have kept the insurance help, and backs the bill without it. I can't square that."
+      ],
+      "ask": [
+        "What happened to the insurance help, with the bill Hathaway's for?",
+        "Is a family really out hundreds of dollars a month?"
+      ],
+      "answers": {
+        "hathaway.for-the-bill": [
+          "Did you read what that bill does to the insurance?",
+          "And the help with the insurance? Who makes that up?",
+          "It does something, all right. It leaves the insurance help out."
+        ],
+        "hathaway.lower-taxes": [
+          "Save on the taxes, lose it on the insurance."
+        ]
+      },
+      "source": "positions: One Big Beautiful Bill; news: aca-subsidies; Morristown Green, March 30, 2026"
+    },
+    {
+      "id": "rubber-stamp",
+      "issue": "national",
+      "kind": "principle",
+      "against": true,
+      "short": "A rubber stamp?",
+      "claim": "Mejia called Hathaway a rubber stamp for Trump, which Hathaway denies. Hathaway supports the One Big Beautiful Bill.",
+      "say": [
+        "Mejia called Hathaway a rubber stamp. Then I look at the big bill, and I wonder.",
+        "New generation, same bill.",
+        "If you're for a bill that size, I want to know what you'd have changed.",
+        "I want somebody who'd send a bill back when it needs it.",
+        "Everybody says they'll stand up to their own party. I'd want to see it in a vote."
+      ],
+      "ask": [
+        "Is Hathaway anybody's rubber stamp? That's what Mejia says.",
+        "Would Hathaway vote no when it counted, do you think?"
+      ],
+      "answers": {
+        "hathaway.own-mind": [
+          "Fine. And still for the bill.",
+          "Good answer. What about the bill?",
+          "That's the easy part. What about when it costs something?"
+        ],
+        "hathaway.for-the-bill": [
+          "And when the next one's a bad one? Would Hathaway say so?",
+          "The whole of it? You wouldn't send one page back?"
+        ]
+      },
+      "source": "positions: One Big Beautiful Bill; mejia.json positions: Trump; Patch, April 2, 2026"
+    },
+    {
+      "id": "cap-not-enough",
+      "issue": "education",
+      "kind": "principle",
+      "against": true,
+      "short": "The loan is still there",
+      "claim": "A cap on interest rates leaves the loan itself to pay.",
+      "say": [
+        "Cap the rate and you still owe every penny you borrowed.",
+        "A rate cap's a smaller shovel for the same hole.",
+        "Cap the rate and you're not out of debt. You're only sinking slower.",
+        "Nobody's lying awake over the rate. They're awake over the number.",
+        "You cap the rate, and the balance still says good morning."
+      ],
+      "ask": [
+        "If they cap the rate, don't you still owe the whole loan?",
+        "What good is a cap if you can't pay the rest?"
+      ],
+      "answers": {
+        "hathaway.cap-the-rate": [
+          "And the loan's still there in the morning.",
+          "Less interest on a mountain. It's still a mountain."
+        ]
+      },
+      "source": "positions: Education/Student Loans"
+    },
+    {
+      "id": "freeze-for-some",
+      "issue": "taxes",
+      "kind": "principle",
+      "against": true,
+      "short": "First-time buyers only",
+      "claim": "A tax freeze for first-time homebuyers does nothing for people who already own, or who rent.",
+      "say": [
+        "First-time buyers get a freeze. What do the rest of us get?",
+        "A freeze is nice for whoever buys next. The people already here just pay.",
+        "If you rent, that tax freeze doesn't even wave at you.",
+        "Ask somebody on a pension what a first-home freeze does for them.",
+        "My taxes aren't frozen. They're not even cool.",
+        "A first-home freeze helps you once, if you're young, and if you're buying."
+      ],
+      "ask": [
+        "Does that freeze do anything for people who already own?",
+        "What does a first-home freeze do for you if you rent?"
+      ],
+      "answers": {
+        "hathaway.first-home-freeze": [
+          "And everyone who bought twenty years ago?",
+          "And the people who've been paying all along?",
+          "What about whoever rents?"
+        ],
+        "hathaway.lower-taxes": [
+          "Lower for whom? The freeze is for first-time buyers.",
+          "Hathaway's freeze is for first-time buyers. I've read that far."
+        ]
+      },
+      "source": "positions: Taxes"
+    },
+    {
+      "id": "keeps-ice",
+      "issue": "immigration",
+      "kind": "principle",
+      "against": true,
+      "short": "Against abolishing ICE",
+      "claim": "Hathaway opposes abolishing ICE and wants to change how it operates.",
+      "say": [
+        "Hathaway would keep ICE and change how it works. How long do people wait for that?",
+        "People are scared to answer the door. I'd want to hear about that first.",
+        "Hathaway says fix ICE. What I want to know is if the raids stop.",
+        "Keep ICE, fine. Keep it doing what?",
+        "If ICE stays, it had better look nothing like this."
+      ],
+      "ask": [
+        "If ICE stays, what happens about the raids?",
+        "Fix ICE or end it? Hathaway says fix it. Would that be enough?"
+      ],
+      "answers": {
+        "mejia.ice-too-far": [
+          "Then tell me what stops the raids.",
+          "Fix it how? I'd want that part in writing.",
+          "People have waited for it to be fixed. They're still scared."
+        ]
+      },
+      "source": "context/debate-excerpts.json: Immigration / ICE; Patch, April 2, 2026"
+    },
+    {
+      "id": "no-strings",
+      "issue": "national",
+      "subject": "israel",
+      "kind": "principle",
+      "against": true,
+      "only": [
+        "rabbi-daniel-goldstein",
+        "sarah-&-david-chen",
+        "frank-deluca",
+        "carmen-&-alejandro-vargas",
+        "priya-patel",
+        "linda-morrison"
+      ],
+      "short": "No conditions at all",
+      "claim": "Hathaway supports aid to Israel with no conditions.",
+      "say": [
+        "Unconditional means whatever happens. I can't sign that.",
+        "I love Israel, and I still wouldn't write a blank check.",
+        "I'd want at least one question asked before the aid goes out."
+      ],
+      "ask": [
+        "No conditions at all? Are you comfortable with that?",
+        "Should there be any strings on that aid?"
+      ],
+      "answers": {
+        "hathaway.aid-to-israel": [
+          "Unconditional. Think about that word for a minute."
+        ]
+      },
+      "source": "positions: Israel/Gaza"
+    }
+  ]
 }

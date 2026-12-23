@@ -1,0 +1,896 @@
+{
+  "recordings": {
+    "campaign": {
+      "millbrook-village": {
+        "premise": "The town sold its old mill for twelve million dollars, and it can only spend the money once. Adele wants the smokestack to stand, Gordon wants the debt gone, Nell wants a way down to the river, and the bridge is posted at eight tons.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Pretty pictures and no plumbing",
+            "line": "Nine days to the vote."
+          },
+          "2": {
+            "title": "The number doubles",
+            "line": ""
+          },
+          "3": {
+            "title": "Four point two on the gauge",
+            "line": "It rained. The river gauge read 4.2, and there was nobody on the water."
+          },
+          "4": {
+            "title": "Forty children, twice a day",
+            "line": ""
+          },
+          "5": {
+            "title": "Arithmetic and not a bet",
+            "line": ""
+          },
+          "6": {
+            "title": "The sharpest question",
+            "line": ""
+          },
+          "7": {
+            "title": "Plain as a loom ticket",
+            "line": "The harvest fair was on across the river."
+          },
+          "8": {
+            "title": "The sycamore",
+            "line": ""
+          },
+          "9": {
+            "title": "The mailbox",
+            "line": "One day to the vote."
+          },
+          "10": {
+            "title": "The water in front of the bow",
+            "line": "The day of the vote."
+          },
+          "11": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "cce2ea4f",
+            "title": "Adele said it before she lost her nerve",
+            "topic": "rent on Chestnut Row",
+            "setup": "Adele had spent Saturday at the library, with the plan and a pencil.",
+            "say": [
+              [
+                121,
+                "Nell, honey, sit down a minute — I want to say this before I lose my nerve.",
+                "I do worry what happens to your rent on Chestnut Row if that riverfront turns pretty."
+              ],
+              [
+                124,
+                "Adele, that's exactly it — that's the hole in the plan and I've been sitting with it too.",
+                "But the market commons page? String lights, a watercolor of a dog walker,",
+                "no line item I can find for a single protected lease on the Row."
+              ],
+              [
+                128,
+                "pretty pictures and no plumbing under them, same as I feared."
+              ]
+            ],
+            "key": 128
+          },
+          {
+            "news": "bridge-estimate",
+            "title": "The town had asked an engineer about the bridge. This was the answer.",
+            "who": "adele-pruitt",
+            "quote": [
+              "Engine 2 needs eleven extra minutes to reach Chestnut Row —",
+              "eleven minutes is a long time when it's your chest, not your porch step, that's failing."
+            ]
+          },
+          {
+            "talk": "7e18c3fc",
+            "title": "A foot past the anchor post",
+            "topic": "the riverbank, and the bridge",
+            "setup": "Adele had taught Nell every brick of that mill.",
+            "say": [
+              [
+                249,
+                "I was out at the fence line Thursday",
+                "and that riverbank's slumped another foot past the old anchor post since spring"
+              ],
+              [
+                257,
+                "Adele, that bank's been chewing since before Dad passed,",
+                "that's not erosion, that's a countdown."
+              ],
+              [
+                259,
+                "I've been so set on keeping the Harrow name on that riverbank",
+                "I let the bridge numbers just sit there scaring me instead of using them."
+              ]
+            ],
+            "key": 259
+          },
+          {
+            "talk": "e8a4bed9",
+            "title": "Gordon gave Nell the number without the hedge",
+            "topic": "an honest number",
+            "setup": "Eight tons, the sign said now. Nell met Gordon under it.",
+            "say": [
+              [
+                324,
+                "Nell. Fitting place to meet"
+              ],
+              [
+                330,
+                "So before I decide which boat sinks, I need your honest pension number,",
+                "the one you keep almost giving me"
+              ],
+              [
+                331,
+                "Fair enough — here's the number without the hedge.",
+                "Comptroller's revised unfunded liability is $5.9 million; my card allocates $4.8 against it,",
+                "which means Pay Down Debt doesn't close that gap, it shrinks it to about $1.1 million"
+              ]
+            ],
+            "key": 331
+          },
+          {
+            "turn": 345,
+            "title": "A riverwalk that stopped at the bridge",
+            "setup": "What Adele admitted “landed harder than any spreadsheet,” Nell said.",
+            "after": "Nell let go of the greenway, and chose the bridge.",
+            "because": [
+              [
+                "gordon-tibbs",
+                "He walked her out onto the bridge and gave her the real pension number."
+              ],
+              [
+                "adele-pruitt",
+                "She had let the bridge slide, she said, because she was thinking of the Harrow name."
+              ],
+              [
+                "marcus-bell",
+                "He had asked whether the trail would ever reach his kids, or stop at the bridge."
+              ]
+            ]
+          },
+          {
+            "talk": "c2a521c3",
+            "title": "The kayaks came second",
+            "topic": "a way down to the river",
+            "setup": "It had rained all day. Marcus wanted to know if Nell still meant it.",
+            "say": [
+              [
+                494,
+                "Hey, Nell — good, you're exactly who I wanted to run into.",
+                "You still there with roads after everything, or has the put-in been tugging you back?"
+              ],
+              [
+                498,
+                "I want that put-in so bad I can taste it,",
+                "Adele — Adele, of all people — told me she let that bridge slide in her own head,",
+                "and if she can put the ruins second, I can put my kayaks second too."
+              ],
+              [
+                501,
+                "Clap-clap — good look, Nell, seriously."
+              ]
+            ],
+            "key": 498
+          },
+          {
+            "talk": "be209868",
+            "title": "Adele met Cass on the bridge",
+            "topic": "forty children",
+            "setup": "Cass had driven Bus 7 over that bridge for years.",
+            "say": [
+              [
+                640,
+                "Cass, I didn't know you crossed here every morning —",
+                "Forty children, twice a day"
+              ],
+              [
+                643,
+                "I cross this deck every morning with a busload of babies,",
+                "and I feel every one of those weight-limit signs in my back teeth"
+              ],
+              [
+                659,
+                "I think you've gone and moved me, Cass —",
+                "I still want that bench where the dye house door stood,",
+                "but not badly enough to gamble on your brakes"
+              ]
+            ],
+            "key": 643
+          },
+          {
+            "turn": 672,
+            "title": "What Walter would have done",
+            "setup": "“Walter fixed what was broken,” Adele said of her husband.",
+            "after": "She chose the bridge over the ruins.",
+            "because": [
+              [
+                "cass-malone",
+                "Her bus weighed twelve tons. The sign said eight. She had forty children aboard."
+              ],
+              [
+                "nell-braddock",
+                "She had weighed the riverbank against the bridge, honestly, with Adele listening."
+              ],
+              [
+                "gordon-tibbs",
+                "He never did bring her a price for saving just the wall."
+              ]
+            ]
+          },
+          {
+            "news": "greenway-match",
+            "title": "The letter was read aloud twice on the diner porch. Nobody had signed it.",
+            "who": "nell-braddock",
+            "quote": [
+              "I don't have it in me to trade Adele's porch",
+              "for a ribbon-cutting with a donor plaque I can't read"
+            ]
+          },
+          {
+            "talk": "9b2df509",
+            "title": "What Adele would tell her grandson",
+            "topic": "Theo, and the weave room floor",
+            "setup": "Theo had asked his grandmother what a loom was. She had only chain-link to show.",
+            "say": [
+              [
+                826,
+                "I keep thinking about Theo, how he's never going to see that weave room floor",
+                "his grandfather walked for eighteen years,",
+                "But I'll tell you plain, Gordon, Cass has got me thinking about that bridge",
+                "and I don't know how I look Theo in the eye and pick a walking path over that."
+              ],
+              [
+                832,
+                "So here's where I land, for the record — I'm still voting to pay the debt down,",
+                "because it's the one option that's arithmetic and not a bet"
+              ],
+              [
+                835,
+                "Mind you, Gordon, \"arithmetic and not a bet\" sounds fine sitting at your kitchen table,",
+                "but Cass isn't doing arithmetic, she's counting heads on a bus every morning"
+              ]
+            ],
+            "key": 835
+          },
+          {
+            "talk": "5f438c46",
+            "title": "Adele asked the sharpest question",
+            "topic": "a crack in the index card",
+            "setup": "Gordon carried his arithmetic on an index card.",
+            "say": [
+              [
+                1010,
+                "I've been turning that figure over all week — five hundred forty thousand dollars a year,",
+                "and wondering if paying down debt just frees up money",
+                "that never actually gets spent on the bridge at all"
+              ],
+              [
+                1016,
+                "For the record, Adele, that's the sharpest question anyone's put to me on this whole business,",
+                "and my index card doesn't answer it cleanly."
+              ],
+              [
+                1024,
+                "a promise on a future warrant is no different than a rendering with the smokestack left out.",
+                "\"maybe next annual meeting\" isn't a plank on that bridge deck."
+              ]
+            ],
+            "key": 1024
+          },
+          {
+            "turn": 1136,
+            "title": "What thirty-four years had taught him",
+            "setup": "Adele and Marcus had each found “the same crack” in his index card.",
+            "after": "Gordon no longer knew how he would vote.",
+            "because": [
+              [
+                "adele-pruitt",
+                "The money it freed would need another vote, she said, and a vote can go either way."
+              ],
+              [
+                "marcus-bell",
+                "He had found the same soft spot by himself, at the library."
+              ]
+            ]
+          },
+          {
+            "talk": "0c9e6502",
+            "title": "Say that number again, slower",
+            "topic": "a promise and a repair",
+            "setup": "Adele found Gordon at the market.",
+            "say": [
+              [
+                1229,
+                "Now say that number again slower, because you've got my attention —",
+                "half a million dollars a year going out of this town just to feed old debt?",
+                "Which is it — money already bleeding out,",
+                "or money we'd only start keeping if we vote to pay it down?"
+              ],
+              [
+                1235,
+                "Fair catch, Adele, and for the record you're right to press it —",
+                "What it does NOT do is guarantee a dime of it ever becomes a bridge repair,",
+                "because that's a separate warrant, a separate vote, years out."
+              ],
+              [
+                1241,
+                "Well, there it is, plain as Walter's handwriting on a loom ticket —",
+                "no dime promised, no dime owed."
+              ]
+            ],
+            "key": 1241
+          },
+          {
+            "turn": 1251,
+            "title": "An emergency, not a rendering",
+            "setup": "“Adele made me say the quiet part out loud,” Gordon said.",
+            "after": "The old town clerk chose the bridge.",
+            "because": [
+              [
+                "adele-pruitt",
+                "His plan did not bind the town to fix a thing, and she had made him say so."
+              ]
+            ]
+          },
+          {
+            "talk": "07ec4ece",
+            "title": "They would sandbag it themselves",
+            "topic": "the sycamore",
+            "setup": "Adele had been out to the fence line again.",
+            "say": [
+              [
+                1386,
+                "Root ball of that old sycamore's half hanging in the water now."
+              ],
+              [
+                1389,
+                "that's the one you showed me the roots ate through the old flume gate, right?",
+                "Part of me wants to say screw it, we sandbag it ourselves.",
+                "a slumped bank is a five-year problem, a posted bridge that fails is a five-week problem"
+              ],
+              [
+                1392,
+                "But a fire truck stuck on the wrong side of Main Street while some child's house burns —",
+                "no ruin is worth that, not even his.",
+                "We sandbag it ourselves if we have to, like you said, and we vote the bridge Tuesday."
+              ]
+            ],
+            "key": 1392
+          },
+          {
+            "talk": "ea5fc460",
+            "title": "Walter's name on the mailbox",
+            "topic": "the ruins, and the bridge",
+            "setup": "It rained on Chestnut Row. Neither of them went in.",
+            "say": [
+              [
+                1449,
+                "I was just passing the mailbox — Walter's name's still on it, mind you —",
+                "I won't pretend it doesn't feel like I'm choosing to let the dye house finish dying."
+              ],
+              [
+                1453,
+                "you can want the ruins and still vote the bridge, those aren't contradictions.",
+                "Nell and every kid on that bus outrank the dye house on my index card,",
+                "and I think you know that's not nothing coming from me."
+              ],
+              [
+                1458,
+                "I'll stand up in that gymnasium and say roads, same as you,",
+                "with Walter's name on the mailbox and my hand not quite steady about it."
+              ]
+            ],
+            "key": 1453
+          },
+          {
+            "vote": "marcus-bell",
+            "title": "It was the first vote Marcus had cast in Millbrook.",
+            "quote": "Fourteen kids at practice, eleven pairs of cleats. Run the math on that before you run mine."
+          },
+          {
+            "vote": "nell-braddock",
+            "title": "Nell voted at seven in the morning.",
+            "quote": "If the greenway raises Chestnut Row rents, do I win the river and lose my house?"
+          },
+          {
+            "talk": "82d6caf9",
+            "title": "The water in front of Nell's bow",
+            "topic": "who stays",
+            "setup": "Noon at the diner. They had both voted, and neither could leave it alone.",
+            "say": [
+              [
+                1628,
+                "Nell, I keep coming back to the two families I lost off the roster this year —",
+                "would a nicer riverwalk have kept them? Nah.",
+                "But a bridge that isn't posted, a Fields that doesn't flood nine practices a spring —",
+                "that's the kind of thing that makes a family think \"we can actually build a life here,\""
+              ],
+              [
+                1632,
+                "Okay, that lands hard, Marcus —",
+                "I still love that greenway plan, I've read it more times than I should admit",
+                "The water in front of my bow right now is the bridge and the Fields"
+              ]
+            ],
+            "key": 1632
+          },
+          {
+            "vote": "adele-pruitt",
+            "title": "Adele voted that evening.",
+            "quote": "Walter would say fix the bridge first. He fixed things. That was his answer to everything."
+          },
+          {
+            "vote": "gordon-tibbs",
+            "title": "Gordon voted against his own index card.",
+            "quote": "a tax cut is a hope, a bridge repair is an appropriation."
+          },
+          {
+            "count": true,
+            "title": "At half past eight the town had its answer.",
+            "closing": [
+              {
+                "who": "marcus-bell",
+                "quote": "Clap-clap — that's the count I stood in the back of that gym hoping for."
+              },
+              {
+                "who": "nell-braddock",
+                "quote": [
+                  "Some part of me, the girl who does 61 rentals in a July with no put-in,",
+                  "feels the greenway drifting further downstream"
+                ]
+              },
+              {
+                "who": "gordon-tibbs",
+                "quote": [
+                  "the debt question doesn't vanish because it lost tonight;",
+                  "a repriced pension liability doesn't disappear on a losing vote, it just waits its turn"
+                ]
+              },
+              {
+                "who": "adele-pruitt",
+                "quote": [
+                  "Walter's smokestack keeps holding up the sky",
+                  "with no one but me checking on it most mornings."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "harlow-crossing": {
+        "premise": "The mill sold for twelve million dollars, and the town can spend it once. The bridge is posted at eight tons; the fire engine weighs nineteen. Walt wants lower taxes, Cass has forty children to get to school, and Rocco pays for the detour.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Debt smiles before it bites",
+            "line": "Nine days to the vote."
+          },
+          "2": {
+            "title": "Six miles extra, each way",
+            "line": ""
+          },
+          "3": {
+            "title": "Keep the porch",
+            "line": ""
+          },
+          "4": {
+            "title": "Four minutes flat",
+            "line": ""
+          },
+          "5": {
+            "title": "Roy's own line",
+            "line": ""
+          },
+          "6": {
+            "title": "Gerald",
+            "line": "Cass gave the big potholes names. The one past the plaza was Gerald."
+          },
+          "7": {
+            "title": "Not this go-round",
+            "line": "The harvest fair came to the Crossing."
+          },
+          "8": {
+            "title": "Always pepperoni",
+            "line": ""
+          },
+          "9": {
+            "title": "A warning label",
+            "line": "One day to the vote, and it rained."
+          },
+          "10": {
+            "title": "Walt knew it in his knees",
+            "line": "The day of the vote."
+          },
+          "11": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "a1f933a5",
+            "title": "Walt's brother had a farm",
+            "topic": "debt, and a bus",
+            "setup": "Walt sang flat and proud every Sunday. Cass sat beside him anyway.",
+            "say": [
+              [
+                120,
+                "Morning, Walt — saved me the aisle seat again, I see."
+              ],
+              [
+                123,
+                "That's the trouble with debt, it smiles at you the whole time",
+                "it's deciding whether to bite,",
+                "same as it did to my brother Carl up on his farm."
+              ],
+              [
+                131,
+                "But here's my trouble: I can put a number on the bridge too —",
+                "twelve tons of bus, every school-day morning,",
+                "routed around a posting that wasn't there in September."
+              ]
+            ],
+            "key": 123
+          },
+          {
+            "news": "bridge-estimate",
+            "title": "An engineer had been out to look at the bridge.",
+            "who": "rocco-disanto",
+            "quote": [
+              "That ain't frosting money anymore.",
+              "That's the roof caving in while we're still arguing about paint."
+            ]
+          },
+          {
+            "talk": "e7f1a091",
+            "title": "Rocco's flour takes the long way too",
+            "topic": "six miles extra",
+            "setup": "Rocco's flour truck could not cross the bridge either.",
+            "say": [
+              [
+                232,
+                "Rocco, tell me the diesel surcharge didn't go up again."
+              ],
+              [
+                248,
+                "Went up again in October, kid, didn't even blink —",
+                "Sal Jr. just tacks it on like it's the weather.",
+                "Every Tuesday and Friday, six miles extra each way",
+                "Gordon's coming in tonight, gonna make his tax case over a pie"
+              ],
+              [
+                252,
+                "I'll sit and let him make the case tonight",
+                "same as I let Walt tell me his furnace is fine —",
+                "but forever-money doesn't rebuild a bridge that's failing now"
+              ]
+            ],
+            "key": 248
+          },
+          {
+            "talk": "f3d30fe8",
+            "title": "What Walt said to June on the porch",
+            "topic": "keeping the porch",
+            "setup": "Walt wanted the debt paid, and his porch kept.",
+            "say": [
+              [
+                378,
+                "Walt. \"Keep the porch\" — I hear you,",
+                "but a porch you can't get an ambulance across isn't much of a porch.",
+                "Eight tons posted, Engine 2's nineteen, that's eleven minutes lost every cross-river call"
+              ],
+              [
+                382,
+                "I walked that span thirty-five years with a mailbag,",
+                "felt it give a little more every spring like an old knee complaining.",
+                "When that number doubled to $6.8 million I sat with June on the porch and said out loud,",
+                "a dead man doesn't care what the levy rate was."
+              ]
+            ],
+            "key": 378
+          },
+          {
+            "turn": 499,
+            "title": "Walt thought about his own porch",
+            "setup": "Dana had said ambulance and porch in the same breath.",
+            "after": "Walt let go of the debt plan, and chose the bridge.",
+            "because": [
+              [
+                "dana-whitcomb",
+                "It was his own porch she meant, and whether help could reach it."
+              ],
+              [
+                "cass-malone",
+                "She drove forty children the long way round. That was trouble he could see."
+              ]
+            ]
+          },
+          {
+            "talk": "06439a6e",
+            "title": "Four minutes flat",
+            "topic": "a kitchen fire",
+            "setup": "Lunch at the Slice House.",
+            "say": [
+              [
+                590,
+                "Rocco. Got a minute — before you bring out the pie.",
+                "kneeled on Route 9 pavement at 2 a.m. holding somebody's hand",
+                "while we waited on a rig that had to run the long way"
+              ],
+              [
+                592,
+                "I think about that Tuesday in '17, four minutes flat,",
+                "your crew coming through my door before the flames got to the register —",
+                "and now I picture you doing that same run but Engine 2's gotta go the six-mile loop",
+                "and somebody's kid don't get four minutes, they get fifteen."
+              ],
+              [
+                595,
+                "Fifteen minutes on a kitchen fire, Rocco — that's not a save, that's a report.",
+                "Now bring out that pie before I start quoting tonnage at the whole dining room."
+              ]
+            ],
+            "key": 592
+          },
+          {
+            "news": "greenway-match",
+            "title": "The letter promised two million dollars. It did not say from whom.",
+            "who": "walt-hagen",
+            "quote": "I never once trusted an envelope with no return address"
+          },
+          {
+            "talk": "a571b389",
+            "title": "Roy used to say that",
+            "topic": "Roy's check",
+            "setup": "Cass had her late husband's pension on her mind.",
+            "say": [
+              [
+                824,
+                "Rocco, hon — you catch that comptroller talk about \"overstated returns\"?",
+                "Roy's survivor check comes the third of every month, $611, regular as my pre-trip checklist,",
+                "and that word \"overstated\" is the only thing that's rattled me since he passed."
+              ],
+              [
+                827,
+                "Patch the roof before you paint the door, kid —",
+                "fix what's provably broken before you chase what might be."
+              ],
+              [
+                829,
+                "hon, that's Roy's own line, near word for word,",
+                "he used to say it about the boiler room."
+              ]
+            ],
+            "key": 829
+          },
+          {
+            "talk": "c637ee77",
+            "title": "What it cost Adele to say",
+            "topic": "the bench by the dye house door",
+            "setup": "The day of the fair, Adele came across the river.",
+            "say": [
+              [
+                1176,
+                "Roy and Walter would understand a body choosing the bridge over the ruins, I think,",
+                "even if it costs me something to say it out loud."
+              ],
+              [
+                1178,
+                "Oh, hon. I know what that cost you to say —",
+                "We'll get our bench someday, Adele. Just maybe not this go-round."
+              ],
+              [
+                1181,
+                "The mill will keep. It's held forty winters, it can hold a few more"
+              ]
+            ],
+            "key": 1178
+          },
+          {
+            "talk": "095e80e1",
+            "title": "Always pepperoni",
+            "topic": "pizza, and the vote",
+            "setup": "Sunday at the Slice House. Cass wanted to sit down.",
+            "say": [
+              [
+                1388,
+                "Rocco, hon, gimme a slice and let me get off my feet a minute"
+              ],
+              [
+                1391,
+                "Sit down, kid, take a load off — pepperoni or the mushroom one AJ won't touch?"
+              ],
+              [
+                1394,
+                "Pepperoni, hon, always pepperoni — AJ don't know what he's missing.",
+                "Adele's setting aside her own heart for that greenway bench,",
+                "Walt's setting aside his debt plan,",
+                "that's a lot of different folks landing in the same lane"
+              ]
+            ],
+            "key": 1394
+          },
+          {
+            "talk": "edb78818",
+            "title": "The bank by the ruins",
+            "topic": "two rescues in three years",
+            "setup": "Dana looked in on Walt every fall.",
+            "say": [
+              [
+                1500,
+                "Hey, you remember that bank down by the old ruins?",
+                "I've pulled two kids out of the river off that exact spot in three years."
+              ],
+              [
+                1505,
+                "Two kids pulled out, Dana — Lord, that's not a hazard, that's a warning label.",
+                "I'll grant you it wants fixing."
+              ],
+              [
+                1507,
+                "I'll swing by in a couple weeks for the filter and detectors —",
+                "and yeah, I know, you already did it."
+              ]
+            ],
+            "key": 1507
+          },
+          {
+            "vote": "walt-hagen",
+            "title": "Walt voted at seven in the morning.",
+            "quote": "I ate lunch on that riverbank for thirty years. Prettiest spot on the whole route. There, I said it."
+          },
+          {
+            "talk": "130b674d",
+            "title": "Walt knew it in his knees",
+            "topic": "a tired bridge",
+            "setup": "Cass had not voted yet. She found Walt at the plaza.",
+            "say": [
+              [
+                1627,
+                "I keep thinking about your thirty-five years of mail on these roads —",
+                "you knew that bridge was failing long before the state ever posted it, didn't you."
+              ],
+              [
+                1631,
+                "Knew it in my knees before the state ever knew it on paper, Cass.",
+                "you feel a structure get tired under you",
+                "same as you feel a man get tired at the counter."
+              ]
+            ],
+            "key": 1631
+          },
+          {
+            "vote": "cass-malone",
+            "title": "Cass voted at half past twelve.",
+            "quote": "A bench where the dye house door was. I'd sit there. I'd bring Adele. We wouldn't say much."
+          },
+          {
+            "vote": "rocco-disanto",
+            "title": "Rocco was right behind her.",
+            "quote": "Dana's crew took four minutes on my grease fire in '17. Four. You protect people like that."
+          },
+          {
+            "vote": "dana-whitcomb",
+            "title": "Dana voted at six.",
+            "quote": "Eleven extra minutes to a Village call. A room fire doubles every sixty seconds. That's the whole argument."
+          },
+          {
+            "count": true,
+            "title": "At half past eight the town had its answer.",
+            "closing": [
+              {
+                "who": "rocco-disanto",
+                "quote": [
+                  "I'm gonna call Gina before I even get the oven back up to temp —",
+                  "she kept every one of those repair receipts in the drawer"
+                ]
+              },
+              {
+                "who": "walt-hagen",
+                "quote": "Bridge, culverts, Route 9 — the mail gets through."
+              },
+              {
+                "who": "dana-whitcomb",
+                "quote": [
+                  "That's eleven minutes back on every cross-river call, copy that,",
+                  "and eleven minutes is a kitchen fire that doesn't become a house fire."
+                ]
+              },
+              {
+                "who": "cass-malone",
+                "quote": [
+                  "Still a little ache for Adele and that bench that won't get built,",
+                  "and I'll say that to her straight when I see her Saturday."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "one-day": {
+      "millbrook-village": {
+        "premise": "The town sold its old mill for twelve million dollars, and it can only spend the money once. This is one day of people stopping to talk about it.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "People stopped to talk",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "11c7c890",
+            "title": "The under-thirty-five club",
+            "topic": "who can afford to stay",
+            "setup": "The under-thirty-five club met at the diner. Both members came.",
+            "say": []
+          },
+          {
+            "talk": "8411cbd7",
+            "title": "Adele had only chain-link to show",
+            "topic": "Theo, and the mill",
+            "setup": "Adele told Nell that Theo had asked what a loom was.",
+            "say": []
+          },
+          {
+            "talk": "b13a69fa",
+            "title": "Gordon and Marcus did the arithmetic",
+            "topic": "rent and taxes",
+            "setup": "When taxes went up, Marcus's rent went up. Gordon had a card for that.",
+            "say": []
+          },
+          {
+            "talk": "c4d8b18d",
+            "title": "The light on the river",
+            "topic": "the last of the light",
+            "setup": "The light went copper on the river. They watched it from the Wheelhouse.",
+            "say": []
+          }
+        ]
+      },
+      "harlow-crossing": {
+        "premise": "The bridge is posted at eight tons and the fire engine weighs nineteen. This is one day of people in Harlow Crossing taking the long way round.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "The long way round",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "67e9974b",
+            "title": "The big ones got names",
+            "topic": "a pothole",
+            "setup": "Cass named the big potholes. This one was Gerald.",
+            "say": []
+          },
+          {
+            "talk": "aa6fdf1b",
+            "title": "Flat and proud",
+            "topic": "debt, and hymns",
+            "setup": "Walt had sung flat again on Sunday. Cass let it go.",
+            "say": []
+          },
+          {
+            "talk": "20f8b9d6",
+            "title": "Three doors down",
+            "topic": "a furnace filter",
+            "setup": "Walt said he had changed the furnace filter. Dana had heard that before.",
+            "say": []
+          },
+          {
+            "talk": "833c5208",
+            "title": "Dana and Cass both took the long way",
+            "topic": "eight tons, and nineteen",
+            "setup": "Neither the fire engine nor the school bus could use the bridge.",
+            "say": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -77,7 +77,7 @@
       "name": "Angela Marino",
       "age": 78,
       "occupation": "Retired electrician",
-      "household": "Married, two kids",
+      "household": "Widowed, lives alone",
       "income_bracket": "~$40k retirement",
       "language": "English",
       "political_registration": "democrat",
@@ -463,7 +463,7 @@
       "name": "Emily Phillips",
       "age": 70,
       "occupation": "Retired electrician",
-      "household": "Roommates",
+      "household": "Married, kids grown",
       "income_bracket": "~$40k retirement",
       "language": "English",
       "political_registration": "democrat",
@@ -517,7 +517,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Wonder if the rain holds off."
       ],
       "turnout": 0.77,
@@ -615,7 +615,7 @@
       "name": "Chris Nelson",
       "age": 64,
       "occupation": "Retired teacher",
-      "household": "Single parent of one",
+      "household": "Married, kids grown",
       "income_bracket": "pension",
       "language": "English",
       "political_registration": "republican",
@@ -623,7 +623,7 @@
       "top_concerns": [
         "politicians who say one thing and do another",
         "whether the plant keeps hiring",
-        "college costs for the kids"
+        "what college costs now"
       ],
       "home": "Residential Cul-de-sacs",
       "workplace": null,
@@ -676,7 +676,7 @@
       ],
       "idle_thoughts": [
         "The price of eggs again.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.67,
       "persuadability": 0.52,
@@ -843,7 +843,7 @@
       "name": "Anjali Mehta",
       "age": 71,
       "occupation": "Bakery owner",
-      "household": "Married, two kids",
+      "household": "Married, no kids",
       "income_bracket": "~$58k",
       "language": "English and Gujarati",
       "political_registration": "republican",
@@ -909,7 +909,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Should call my sister back."
       ],
       "turnout": 0.59,
@@ -932,7 +932,7 @@
       "initial_lean": "hathaway",
       "top_concerns": [
         "steady work close to home",
-        "how ICE enforcement is landing on neighbours",
+        "how ICE enforcement is landing on neighbors",
         "what the town does with our taxes"
       ],
       "home": "Residential Cul-de-sacs",

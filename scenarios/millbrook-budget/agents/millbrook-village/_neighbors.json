@@ -83,7 +83,7 @@
       "name": "Heather Wright",
       "age": 28,
       "occupation": "Paralegal",
-      "household": "Married, kids grown",
+      "household": "Multigenerational household",
       "income_bracket": "~$72k",
       "language": "English",
       "political_registration": "unaffiliated",
@@ -153,7 +153,7 @@
       "name": "Stan Nowak",
       "age": 76,
       "occupation": "Retired electrician",
-      "household": "Lives with parents",
+      "household": "Multigenerational household",
       "income_bracket": "~$40k retirement",
       "language": "English",
       "political_registration": "retire",
@@ -371,7 +371,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "The price of eggs again."
       ],
       "turnout": 0.63,
@@ -453,7 +453,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "That pothole is going to eat a tire."
       ],
       "turnout": 0.63,
@@ -469,7 +469,7 @@
       "name": "Valeria Herrera",
       "age": 19,
       "occupation": "Community college student",
-      "household": "Married, kids grown",
+      "household": "Multigenerational household",
       "income_bracket": "part-time wages",
       "language": "English and Spanish",
       "political_registration": "invest",
@@ -535,7 +535,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "That pothole is going to eat a tire."
       ],
       "turnout": 0.54,
@@ -682,7 +682,7 @@
       ],
       "idle_thoughts": [
         "That pothole is going to eat a tire.",
-        "Have to remember the school form."
+        "Have to remember that form."
       ],
       "turnout": 0.69,
       "persuadability": 0.53,
@@ -833,7 +833,7 @@
         }
       ],
       "idle_thoughts": [
-        "Have to remember the school form.",
+        "Have to remember that form.",
         "Should call my sister back."
       ],
       "turnout": 0.59,
@@ -849,7 +849,7 @@
       "name": "Colleen Murphy",
       "age": 44,
       "occupation": "Line cook",
-      "household": "Married, kids grown",
+      "household": "Married, two kids",
       "income_bracket": "~$34k",
       "language": "English",
       "political_registration": "retire",

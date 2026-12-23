@@ -1,0 +1,2777 @@
+{
+  "places": {
+    "Bloomfield Ave": "on Bloomfield Avenue",
+    "Church": "at church",
+    "Corporate Park": "at the office park",
+    "Dover Station": "at the station",
+    "Hindu Temple": "at the temple",
+    "La Finca Restaurant": "at La Finca",
+    "Public Housing": "outside the apartments",
+    "Randolph Diner": "at the diner",
+    "Residential Area": "on their street",
+    "Residential Cul-de-sacs": "on the cul-de-sac",
+    "Tandoori Palace": "at Tandoori Palace",
+    "Town Park": "in the park"
+  },
+  "recordings": {
+    "campaign": {
+      "dover": {
+        "premise": "Carlos lies awake over his insurance bill, Tom's old plant is chain link and weeds, and Miguel and Sofia follow every word of an election they cannot vote in. Dover has three weeks to decide.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Somebody else holds the remote",
+            "line": "Twenty days to the vote."
+          },
+          "2": {
+            "title": "Ernesto's boy",
+            "line": "It was market day."
+          },
+          "3": {
+            "title": "Not yet, actually",
+            "line": ""
+          },
+          "4": {
+            "title": "The same cliff",
+            "line": ""
+          },
+          "5": {
+            "title": "A giant on the fridge",
+            "line": "There was a drawing on Miguel's fridge. In it he was a giant."
+          },
+          "6": {
+            "title": "When they say Dover",
+            "line": ""
+          },
+          "7": {
+            "title": "The discount",
+            "line": "Esperanza knew about her discount. Carlos thought she did not."
+          },
+          "8": {
+            "title": "La maestra",
+            "line": ""
+          },
+          "9": {
+            "title": "The light on Prospect Street",
+            "line": "The light on Miguel's corner was still out. He had called twice."
+          },
+          "10": {
+            "title": "What Tom missed",
+            "line": "It was Easter. Tom missed making his wife laugh."
+          },
+          "11": {
+            "title": "Sofia's own deadline",
+            "line": ""
+          },
+          "12": {
+            "title": "Esperanza's promise",
+            "line": "Miguel's wife cleaned around a television in Randolph. The debate was on it."
+          },
+          "13": {
+            "title": "Money from the Bronx",
+            "line": "Maria's mother kept sending money. Maria kept telling her to stop."
+          },
+          "14": {
+            "title": "One week",
+            "line": "One week to the vote."
+          },
+          "15": {
+            "title": "What they dream in",
+            "line": "Carlos still dreamed in Spanish. Sofia dreamed in English."
+          },
+          "16": {
+            "title": "Same word, two worlds",
+            "line": "There was a spring fair over in Randolph. Miguel was back by lunch."
+          },
+          "17": {
+            "title": "What only Elena knew",
+            "line": "Carlos cried the day he became a citizen. Only Elena knew."
+          },
+          "18": {
+            "title": "In his back pocket",
+            "line": "Miguel kept his ID from the consulate in his back pocket. Always."
+          },
+          "19": {
+            "title": "Same Dover, different last names",
+            "line": "Two days to the vote."
+          },
+          "20": {
+            "title": "There, I said it",
+            "line": ""
+          },
+          "21": {
+            "title": "I can't vote, but you can"
+          },
+          "22": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "ba226594",
+            "title": "Miguel and Sofia, with no vote between them",
+            "topic": "having no vote",
+            "setup": "Miguel was eating alone. So was Sofia.",
+            "say": [
+              [
+                404,
+                "Me, I know everything, I follow, pero — nothing. I can't vote.",
+                "Is strange, no? Like I'm watching my kids' life happen and I don't got a hand in it."
+              ],
+              [
+                410,
+                "It's like watching a movie about your own life where somebody else holds the remote."
+              ],
+              [
+                424,
+                "Sí, sí, exacto — el remote, that's it exactly."
+              ]
+            ],
+            "key": 410
+          },
+          {
+            "talk": "06f10c7b",
+            "title": "The number that kept Carlos awake",
+            "topic": "what insurance costs",
+            "setup": "At the station, Carlos told Esperanza a number.",
+            "say": [
+              [
+                542,
+                "yo pago $1,400 al mes for insurance for me and Elena,",
+                "and if that subsidy from Obamacare disappears,",
+                "it goes to $2,800."
+              ],
+              [
+                553,
+                "$2,800 a month — that is more than what I live on in a whole month",
+                "from Social Security and the pension together"
+              ],
+              [
+                571,
+                "Ay, Doña Esperanza, usted siempre me pone los pies en la tierra"
+              ]
+            ],
+            "key": 553,
+            "gloss": {
+              "571": [
+                "Ay, Doña Esperanza, you always bring me back down to earth."
+              ]
+            }
+          },
+          {
+            "turn": 592,
+            "title": "Twenty-eight hundred dollars a month",
+            "setup": "The number “scared me all over again,” Carlos said.",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "esperanza-guzman",
+                "$2,800 was more than she had to live on in a month. It was what he would have to pay."
+              ],
+              [
+                "keisha-brooks",
+                "She was a home health aide, and she was watching the same number. It was not only him."
+              ]
+            ]
+          },
+          {
+            "turn": 597,
+            "title": "“Thirty-one years of my life behind that fence”",
+            "setup": "Tom had driven past the old plant: “chain link and weeds now.”",
+            "after": "He leaned toward Hathaway.",
+            "because": [
+              [
+                "ana-gómez",
+                "She kept talking about steady work close to home, and he was looking at an empty lot."
+              ]
+            ]
+          },
+          {
+            "news": "aca-subsidies",
+            "title": "The news reached Tom at La Finca, over his plantains.",
+            "who": "tom-kowalski",
+            "quote": "This ain't some abstract Washington thing, this is my kitchen table."
+          },
+          {
+            "talk": "4428d50f",
+            "title": "Miguel asked about Ernesto's boy",
+            "topic": "Ernesto's boy",
+            "setup": "The same table, a day later.",
+            "say": [
+              [
+                898,
+                "Sofia, ¿supiste lo de Ernesto?",
+                "Un año ya y su hijo todavía no habla bien en la escuela."
+              ],
+              [
+                927,
+                "Ernesto's kid — a year of silence in that classroom,",
+                "and nobody in Trenton or Washington has to sit with that,",
+                "but we do, every day, at this table."
+              ]
+            ],
+            "key": 927,
+            "gloss": {
+              "898": [
+                "Sofia, did you hear about Ernesto?",
+                "A year now, and his son still isn't really talking at school."
+              ]
+            },
+            "after": "ICE had taken his father outside the Quick Chek."
+          },
+          {
+            "talk": "1f18d1eb",
+            "title": "Sofia had Tom wrong",
+            "topic": "the gap before Medicare",
+            "setup": "Tom was reading at the library. Sofia had a question.",
+            "say": [
+              [
+                1549,
+                "Mr. Kowalski, hey — sorry,",
+                "but you're on Medicare now, right, from Picatinny?"
+              ],
+              [
+                1561,
+                "Not yet, actually — two more years till Medicare kicks in.",
+                "Right now I'm on COBRA and it runs out before that"
+              ],
+              [
+                1584,
+                "Wait, that actually makes it worse in a way —",
+                "you paid into this system your whole life at Picatinny",
+                "and you're still gonna get squeezed in that gap before Medicare kicks in?"
+              ]
+            ],
+            "key": 1584
+          },
+          {
+            "turn": 1623,
+            "title": "“That's my mailbox next year”",
+            "setup": "“I'm still staring down a COBRA cliff with no bridge to Medicare,” Tom said.",
+            "after": "Tom let go of Hathaway.",
+            "because": [
+              [
+                "sofia-ramirez",
+                "He had paid in for thirty-one years, she pointed out, and he was still being squeezed."
+              ]
+            ]
+          },
+          {
+            "talk": "07522d7d",
+            "title": "Tom did not walk away this time",
+            "topic": "losing their insurance",
+            "setup": "Last time, at the laundromat, Tom had changed the subject on Maria.",
+            "say": [
+              [
+                2053,
+                "Tom! Hey — okay, don't walk away this time, I promise I'm not gonna yell.",
+                "I pay $180 a month for me and the kids because of that ACA subsidy,",
+                "Julian needs his inhaler every month, Tom — that's not politics to me, that's Tuesday."
+              ],
+              [
+                2065,
+                "I got two years to go and I'm burning through COBRA money right now just to keep coverage.",
+                "So don't count me out of this one, Maria, I'm right there with you on the cliff,",
+                "just a different edge of it."
+              ],
+              [
+                2082,
+                "You're bleeding out savings to keep coverage, I'm doing math at the pharmacy counter —",
+                "we're on the same cliff, like you said, just different spots on the ledge."
+              ]
+            ],
+            "key": 2082
+          },
+          {
+            "turn": 2109,
+            "title": "Not sold, and leaning anyway",
+            "setup": "“Still can't say I'm sold,” Tom said.",
+            "after": "But he leaned toward Mejia.",
+            "because": [
+              [
+                "maria-santos",
+                "Her subsidy could go the way his insurance was going."
+              ],
+              [
+                "ana-gómez",
+                "She said it was steady work and the rest was noise. His insurance was not noise to him."
+              ]
+            ]
+          },
+          {
+            "news": "ice-enforcement",
+            "title": "This time the news was close to home.",
+            "who": "miguel-hernandez",
+            "quote": "Cuando dicen \"Dover\" mi corazón se para",
+            "gloss": "When they say \"Dover,\" my heart stops."
+          },
+          {
+            "talk": "60e01e90",
+            "title": "Pasteles in December",
+            "topic": "fear in the streets",
+            "setup": "Tom had fixed Esperanza's faucet once. Now she had a question for him.",
+            "say": [
+              [
+                2991,
+                "Tell me — do you feel it too, this fear in the streets now?"
+              ],
+              [
+                3002,
+                "I don't know your papers, don't want to, none of my business —",
+                "but I know you brought me pasteles in December",
+                "and that's the kind of neighbor this town's built on"
+              ]
+            ],
+            "key": 3002
+          },
+          {
+            "talk": "031ac9ce",
+            "title": "Who helps with the fractions",
+            "topic": "Saturdays at the library",
+            "setup": "Alejandro liked the library. He had told his father some of it.",
+            "say": [
+              [
+                3912,
+                "the library, sí, that matters.",
+                "My Alejandro, he goes there Saturdays, and Isabella too,",
+                "they read the little books for free."
+              ],
+              [
+                3922,
+                "Don Miguel, I see Alejandro and Isabella almost every Saturday —",
+                "I'm literally the one running homework help in that back room."
+              ],
+              [
+                3946,
+                "I didn't know it was you every Saturday,",
+                "Alejandro never told me that part, just that \"la maestra\" helps with the fractions."
+              ]
+            ],
+            "key": 3946
+          },
+          {
+            "news": "early-voting-opens",
+            "title": "The polls opened at the library. Sofia worked there.",
+            "who": "sofia-ramirez",
+            "quote": "Early voting opening feels like a countdown timer I can hear but can't touch"
+          },
+          {
+            "talk": "9f89e1d8",
+            "title": "Maria wanted to pick up the phone",
+            "topic": "a raise, and the word \"DACA\"",
+            "setup": "Maria was hoping for the $25 minimum wage.",
+            "say": [
+              [
+                5421,
+                "Sofia! Nena, perfect timing —",
+                "I make $19.50 after seven years wiping down beds and lifting viejitos twice my size"
+              ],
+              [
+                5434,
+                "So yeah, $25 sounds like a dream, but here's my problem:",
+                "it's easy for Mejia to say \"$25 minimum wage\" on a flyer.",
+                "It's a whole different thing to say \"DACA\" or \"dreamers\" out loud",
+                "If she can't name me, I don't fully trust she's naming your raise either"
+              ],
+              [
+                5453,
+                "Sofia, mira, you're right and it's driving me crazy —",
+                "you're making me want to call her office and ask straight up, not just wait and hope."
+              ]
+            ],
+            "key": 5453
+          },
+          {
+            "turn": 5611,
+            "title": "Sofia kept the promise she had made herself",
+            "setup": "Sofia had told herself: until early voting, and no longer.",
+            "after": "“I said the line was clear.” She went back to undecided.",
+            "because": [
+              [
+                "news",
+                "She had been listening for one word. Early voting had opened, and she was still listening."
+              ],
+              [
+                "maria-santos",
+                "Even Maria, who badly wanted that raise, had told her she was right."
+              ],
+              [
+                "esperanza-guzman",
+                "Her $340 in pills was a thing people said out loud. What Sofia was afraid of was not."
+              ]
+            ]
+          },
+          {
+            "talk": "8c35bedd",
+            "title": "Esperanza would carry his vote in hers",
+            "topic": "a vote he could not cast",
+            "setup": "Esperanza made room for Miguel on her bench.",
+            "say": [
+              [
+                6106,
+                "I saw you look over your shoulder twice just walking to that truck the other day,",
+                "and it broke my heart."
+              ],
+              [
+                6116,
+                "Por eso volteo — uno aprende a voltear, después de tanto tiempo, y ya ni se da cuenta.",
+                "Pienso en Ernesto, en su hijo que ya no habla en la escuela, y pienso en mis dos,",
+                "y por eso yo ya sé por quién voy a votar... si pudiera."
+              ],
+              [
+                6154,
+                "Ay, bendito, mijo — \"si pudiera\" — that's the part that breaks me",
+                "Pero escúchame bien: I have papers, I have citizenship since 1994,",
+                "and I will carry your vote in mine, you hear me?"
+              ]
+            ],
+            "key": 6154,
+            "gloss": {
+              "6116": [
+                "That's why I look back. You learn to, after so long, and you stop noticing.",
+                "I think of Ernesto, of his boy who doesn't talk at school anymore, and I think of my two,",
+                "and that's why I already know who I'm going to vote for… if I could."
+              ]
+            }
+          },
+          {
+            "talk": "45fb6181",
+            "title": "What “security” meant to Miguel",
+            "topic": "the word \"security\"",
+            "setup": "“I don't speak much Spanish,” Tom had told him, “but I caught enough of that.”",
+            "say": [
+              [
+                8077,
+                "Oye, tú trabajaste en Picatinny, ¿no? Yo de eso no sé nada —",
+                "para mí \"seguridad nacional\" es una palabra grande,",
+                "pero seguridad para mi familia es que no me paren en la calle."
+              ],
+              [
+                8091,
+                "That's a hell of a thing to sit with, Miguel.",
+                "Same word, two different worlds, and I never had to think about yours",
+                "till I started sitting here with you and Carlos."
+              ]
+            ],
+            "key": 8091,
+            "gloss": {
+              "8077": [
+                "Hey, you worked at Picatinny, right? I don't know anything about that.",
+                "For me, “national security” is a big word,",
+                "but security for my family is not getting stopped in the street."
+              ]
+            }
+          },
+          {
+            "talk": "b3a354b8",
+            "title": "Tom told Carlos about the old Dover",
+            "topic": "what Dover used to be",
+            "setup": "Blackwell Street had been Tom's before it was Carlos's.",
+            "say": [
+              [
+                9614,
+                "this town, Dover, when you were working at Picatinny, what did it feel like then?"
+              ],
+              [
+                9626,
+                "Yeah, I remember.",
+                "every Memorial Day the parade went a mile long, whole town lined up",
+                "Losing that stings, I won't lie to you,",
+                "but watching guys like you and Miguel bust your hump for your families,",
+                "that's the same Dover underneath, just different last names"
+              ],
+              [
+                9641,
+                "I want to hug you but I got flour on my apron."
+              ]
+            ],
+            "key": 9626
+          },
+          {
+            "talk": "3985b28c",
+            "title": "What Carlos was afraid to say",
+            "topic": "how he would vote",
+            "setup": "Carlos gave Esperanza her usual table. He had something to say.",
+            "say": [
+              [
+                9904,
+                "I think my mind is made up, but it still scares me to say it."
+              ],
+              [
+                9915,
+                "Ay, mijo, that fear you feel — that is not weakness,",
+                "Say it out loud, Carlos"
+              ],
+              [
+                9928,
+                "Bueno... I'm voting for Mejia.",
+                "There, I said it, at this table, in front of you and God and the sancocho pot."
+              ]
+            ],
+            "key": 9928,
+            "after": "His voice cracked when he said it."
+          },
+          {
+            "vote": "sofia-ramirez",
+            "title": "Sofia had read everything there was to read. She had no ballot.",
+            "quote": "My little brother Diego, who couldn't tell you who Mikie Sherrill is, gets to vote in two years just 'cause he happened to be born four feet north of where I was."
+          },
+          {
+            "vote": "esperanza-guzman",
+            "title": "Esperanza voted at seven in the morning, with Miguel in mind.",
+            "quote": "I will vote in person, Thursday, with my good shoes on."
+          },
+          {
+            "talk": "7584d8bb",
+            "title": "Miguel asked one thing of Tom",
+            "topic": "Ernesto's boy",
+            "setup": "Tom had not voted yet. Miguel found him at lunch.",
+            "say": [
+              [
+                10543,
+                "Alejandro llegó ayer con una A en matemáticas, bien orgulloso",
+                "No como el hijo de Ernesto, que dejó de hablar en la escuela"
+              ],
+              [
+                10554,
+                "A math grade shouldn't be competing with that kind of fear,",
+                "not in this country, not in my hometown."
+              ],
+              [
+                10564,
+                "No puedo votar, pero tú sí —",
+                "vota pensando en el hijo de Ernesto, no en mí."
+              ]
+            ],
+            "key": 10564,
+            "gloss": {
+              "10543": [
+                "Alejandro came home yesterday with an A in math, so proud.",
+                "Not like Ernesto's son, who stopped talking at school."
+              ],
+              "10564": [
+                "I can't vote, but you can.",
+                "Vote thinking of Ernesto's boy, not of me."
+              ]
+            }
+          },
+          {
+            "vote": "tom-kowalski",
+            "title": "Tom got up from the table and went to vote.",
+            "quote": "Only thing I can tell you is the vote I do got, I'm not treating like it's nothing"
+          },
+          {
+            "vote": "carlos-restrepo",
+            "title": "Carlos voted at half past six.",
+            "quote": "I earned this vote, Esperanza"
+          },
+          {
+            "vote": "miguel-hernandez",
+            "title": "Miguel watched Dover vote.",
+            "quote": "Es como ver llover desde adentro de la casa.",
+            "gloss": "It's like watching it rain from inside the house."
+          },
+          {
+            "count": true,
+            "title": "At nine o'clock, Dover counted.",
+            "closing": [
+              {
+                "who": "sofia-ramirez",
+                "quote": "So I'm relieved and bracing myself at the same time"
+              },
+              {
+                "who": "carlos-restrepo",
+                "quote": "Elena came out from the back and I just showed her the phone, didn't say nothing."
+              },
+              {
+                "who": "esperanza-guzman",
+                "quote": [
+                  "I feel something loosen in my chest, mija,",
+                  "like I put down a bag of groceries I've been carrying up the stairs too long."
+                ]
+              },
+              {
+                "who": "miguel-hernandez",
+                "quote": [
+                  "Cuando Lucia me lo dijo por el WhatsApp del grupo, se me hizo un nudo en la garganta —",
+                  "no pude votar, pero sentí que gané algo de todos modos."
+                ],
+                "gloss": [
+                  "When Lucia told me, on the group WhatsApp, I got a lump in my throat.",
+                  "I couldn't vote, but I felt like I had won something all the same."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "montclair": {
+        "premise": "Jordan paints, pours coffee, and has a broken tooth and no insurance. Rabbi Goldstein means to vote for the other party for the first time in his life, and asks his friend Peggy whether he is fooling himself.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "What the rabbi asked Peggy",
+            "line": "Twenty days to the vote."
+          },
+          "2": {
+            "title": "Jordan's tooth",
+            "line": ""
+          },
+          "3": {
+            "title": "The phone call from JFK",
+            "line": ""
+          },
+          "4": {
+            "title": "A whole childhood interrupted",
+            "line": ""
+          },
+          "5": {
+            "title": "Knife and fork",
+            "line": "Peggy ate Carmen's plantains with a knife and fork. It was how she was raised."
+          },
+          "6": {
+            "title": "Rosa's soup",
+            "line": "Rosa's soup was too salty. Peggy would never tell her."
+          },
+          "7": {
+            "title": "Three books a week",
+            "line": "Three library books a week, Peggy liked to say, was mental hygiene."
+          },
+          "8": {
+            "title": "Mario",
+            "line": ""
+          },
+          "9": {
+            "title": "Two pigeons on a bench",
+            "line": ""
+          },
+          "10": {
+            "title": "What Miriam asked",
+            "line": "Miriam asked the rabbi if he was sleeping. He was not. He did not say so."
+          },
+          "11": {
+            "title": "Every crack in the sidewalk",
+            "line": "Peggy had started to notice every crack in the sidewalk."
+          },
+          "12": {
+            "title": "The debate, and a tooth",
+            "line": "There was a debate that night. Peggy would wait for the transcript."
+          },
+          "13": {
+            "title": "The corners of the field",
+            "line": ""
+          },
+          "14": {
+            "title": "Jordan might, he might not",
+            "line": "One week to the vote. Jordan still did not know if he would."
+          },
+          "15": {
+            "title": "The sermon underneath",
+            "line": ""
+          },
+          "16": {
+            "title": "Year nine",
+            "line": "Carmen's aunt was in her ninth year of waiting for a green card."
+          },
+          "17": {
+            "title": "Above the piano",
+            "line": "Rosa kept her husband's photograph above the piano. He got the news first."
+          },
+          "18": {
+            "title": "A painting in the hallway",
+            "line": ""
+          },
+          "19": {
+            "title": "The gallery on the fridge",
+            "line": "Rosa's note was on Jordan's fridge, next to a dinosaur."
+          },
+          "20": {
+            "title": "Priya will decide in the booth",
+            "line": "One day to the vote. Priya said she would decide in the booth."
+          },
+          "21": {
+            "title": "Who got there, and who did not"
+          },
+          "22": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "840ec08e",
+            "title": "What Rabbi Goldstein asked Peggy",
+            "topic": "a vote he was not sure of",
+            "setup": "Peggy asked about the sidewalks. Rabbi Goldstein asked about something else.",
+            "say": [
+              [
+                551,
+                "I'm voting Hathaway this time, first Republican of my life,",
+                "and half of me thinks it's moral clarity about Israel",
+                "and half of me wonders if I'm just telling myself a comforting story.",
+                "Is that wisdom talking, Peggy, or is that a man protecting himself from feeling alone?"
+              ],
+              [
+                575,
+                "Rabbi, that's not a question I can answer for you —",
+                "only you know what's sitting on your own conscience at three in the morning.",
+                "That's not me telling you you're wrong about Israel, dear.",
+                "It's an old librarian telling you to read the whole book before you sign the card."
+              ]
+            ],
+            "key": 575
+          },
+          {
+            "talk": "56f340ef",
+            "title": "Jordan already knew the color",
+            "topic": "making coffee",
+            "setup": "A customer had told their kid: “study hard so you don't end up making coffee.”",
+            "say": [
+              [
+                716,
+                "I know it wasn't aimed at me but it's been sitting in my chest like a stone ever since."
+              ],
+              [
+                728,
+                "Listen, my parents ran a motel on Route 1 for twenty years",
+                "and I promise you every \"practical\" relative",
+                "had an opinion about what real work looked like"
+              ],
+              [
+                742,
+                "That rage is going straight into the next painting, Priya,",
+                "I already know the color it's gonna be."
+              ]
+            ],
+            "key": 728
+          },
+          {
+            "news": "aca-subsidies",
+            "title": "At twenty-six, Jordan came off the family plan.",
+            "who": "jordan-williams",
+            "quote": "I've been walking around Montclair with a busted molar and zero coverage for months now"
+          },
+          {
+            "turn": 1153,
+            "title": "Jordan's tooth was in the news",
+            "setup": "“The ACA news broke something loose in me,” Jordan said.",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "news",
+                "A busted molar, no insurance, and now the help with premiums might go."
+              ],
+              [
+                "priya-patel",
+                "She had warned him about fine words with no money behind them. He heard her, and leaned anyway."
+              ]
+            ]
+          },
+          {
+            "talk": "6ef1b31c",
+            "title": "Priya remembered the phone call",
+            "topic": "the call from JFK",
+            "setup": "Priya had Jordan's flyer up in the window of her shop.",
+            "say": [
+              [
+                1551,
+                "I keep hearing \"abolish ICE\" from Mejia's camp",
+                "and my gut reaction is always, like, easy to say that if you live in Glen Ridge."
+              ],
+              [
+                1564,
+                "Honestly, \"abolish ICE\" makes me wince too, Jordan,",
+                "and it's not because I don't have skin in this —",
+                "my cousin's family was literally stuck at JFK during the travel ban,",
+                "I remember getting that phone call."
+              ],
+              [
+                1581,
+                "Nah see that's it exactly — a phone call like that, that's not abstract for you,",
+                "that's a Tuesday that almost broke your family"
+              ]
+            ],
+            "key": 1581
+          },
+          {
+            "turn": 1634,
+            "title": "Priya, by a little",
+            "setup": "“It tipped the scale a little,” Priya said.",
+            "after": "Priya leaned toward Mejia.",
+            "because": [
+              [
+                "jordan-williams",
+                "He had doubts about the slogan too. So there was room for people who just wanted it fixed."
+              ]
+            ]
+          },
+          {
+            "talk": "4656dbd1",
+            "title": "Rosa worried about the children who move",
+            "topic": "who gets pushed out",
+            "setup": "Rosa had taught Carmen's oldest to write sentences. She still asked after him.",
+            "say": [
+              [
+                1732,
+                "Alejandro says every time one of these luxury buildings goes up,",
+                "the families who actually eat at his restaurant get pushed a little further out."
+              ],
+              [
+                1740,
+                "the families I worry about most are the ones with kids, because when a family gets pushed",
+                "to Bloomfield or Irvington, that child often loses the school they know,",
+                "the teacher who finally figured out how they learn.",
+                "That's not a line item to me. It's a whole childhood interrupted."
+              ],
+              [
+                1752,
+                "Diego's friend Marco moved to Irvington in fifth grade for exactly that reason",
+                "and he never really landed anywhere after, bounced between two schools in two years."
+              ]
+            ],
+            "key": 1740
+          },
+          {
+            "talk": "0426e5ca",
+            "title": "Carmen told Jordan about Mario",
+            "topic": "a man who flinches",
+            "setup": "Carmen had caught Jordan away from the espresso machine.",
+            "say": [
+              [
+                4037,
+                "you know Alejandro's dishwasher, Mario, right, sweet kid, works harder than anybody?",
+                "He flinches every time a cop car passes the restaurant,",
+                "and that's not right, that's not how anybody should have to live."
+              ],
+              [
+                4052,
+                "Growing up South Ward, I had uncles who wouldn't take certain routes",
+                "because a busted taillight could turn into something way worse"
+              ]
+            ],
+            "key": 4037
+          },
+          {
+            "talk": "495822fc",
+            "title": "Peggy and the rabbi, on the same bench",
+            "topic": "being politically orphaned",
+            "setup": "Anderson Park again.",
+            "say": [
+              [
+                4333,
+                "Rabbi Goldstein! Well, for heaven's sake, we keep bumping into each other",
+                "like a couple of pigeons on the same park bench.",
+                "I've been thinking about what you said last time — that fear for your congregation's safety.",
+                "I don't doubt that fear is real, not after I sat in your service and watched grown men weep."
+              ],
+              [
+                4345,
+                "Hathaway isn't going to post a guard outside our religious school.",
+                "And yet — there's a difference between physical safety",
+                "and the feeling of being politically orphaned",
+                "I'm not voting for a security detail, Peggy, I'm voting against the shrug."
+              ],
+              [
+                4366,
+                "\"Politically orphaned\" — well, isn't that something,",
+                "you've gone and put a name on it that's better than anything I could manage."
+              ]
+            ],
+            "key": 4345
+          },
+          {
+            "talk": "37c8dd1c",
+            "title": "Rosa and Jordan and two silences",
+            "topic": "rent",
+            "setup": "Jordan had been asking everyone he trusted what would happen to his rent.",
+            "say": [
+              [
+                4606,
+                "At this point two \"I don't knows\" from the two people I trust most on this",
+                "feels less like a gap and more like an answer, you know?"
+              ],
+              [
+                4622,
+                "Jordan, dear, I want to push back on one word — \"answer.\"",
+                "Two silences isn't an answer, it's just two silences",
+                "But I did do my homework since Tuesday, and here's what I can tell you honestly:",
+                "rent stabilization and right-to-counsel are state and local levers —",
+                "Trenton and this town council, not a House seat."
+              ],
+              [
+                4642,
+                "Nah, see, that's the thing — I respect the hell out of you for doing that homework",
+                "instead of just handing me vibes."
+              ]
+            ],
+            "key": 4622
+          },
+          {
+            "turn": 4683,
+            "title": "Three people he trusted, and no answer",
+            "setup": "Even Rosa had come back with “I don't know.”",
+            "after": "Jordan let go of Mejia.",
+            "because": [
+              [
+                "rosa-chen",
+                "She had looked, carefully, and she still could not tell him what would happen to his rent."
+              ],
+              [
+                "priya-patel",
+                "He had asked her about the schools in Newark, where he grew up. She had no answer either."
+              ],
+              [
+                "carmen-&-alejandro-vargas",
+                "Carmen was for Mejia, and even she said nobody at pickup ever talked about Newark."
+              ]
+            ]
+          },
+          {
+            "talk": "401fb57e",
+            "title": "What Rosa told Jordan about his tooth",
+            "topic": "a broken tooth",
+            "setup": "Rosa had written Jordan a note about his show. It had made his week.",
+            "say": [
+              [
+                6104,
+                "I aged off my mom's plan at twenty-six and now I'm just... uninsured,",
+                "painting with acrylic fumes and a chipped molar I can't afford to fix."
+              ],
+              [
+                6115,
+                "What I'd tell you is: look into the ACA marketplace before you dismiss it —",
+                "with your income as an artist you may qualify for real subsidies right now, this week"
+              ],
+              [
+                6149,
+                "Nah, that's real —",
+                "That's the kind of thing that actually helps, Rosa, that's this week not some floor speech."
+              ]
+            ],
+            "key": 6115
+          },
+          {
+            "talk": "1273b8f9",
+            "title": "Where Priya had landed, for now",
+            "topic": "a flyer in the window",
+            "setup": "Priya was making room in the window for Jordan's new flyer.",
+            "say": [
+              [
+                6438,
+                "Honestly, I keep going back and forth, but where I've landed — for now — is Mejia.",
+                "The $25 minimum wage genuinely terrifies me for the shop, I'm not going to pretend otherwise,",
+                "but I can't get past",
+                "… what \"enforcement\" even means for a family like my cousin's."
+              ],
+              [
+                6461,
+                "Nah, I hear that —",
+                "that's not abstract, that's a phone call somebody's cousin actually gets."
+              ]
+            ],
+            "key": 6438
+          },
+          {
+            "talk": "c374971d",
+            "title": "The corners of the field",
+            "topic": "the corners of the field",
+            "setup": "Jordan had asked Priya, Carmen and Rosa. That left the rabbi.",
+            "say": [
+              [
+                6571,
+                "rent's eating this whole town alive,",
+                "Does your congregation talk about this at all?"
+              ],
+              [
+                6586,
+                "The Torah has actual statutes about this —",
+                "pe'ah, leaving the corners of your field for the poor, not because charity is nice",
+                "but because the harvest was never entirely yours to begin with."
+              ],
+              [
+                6604,
+                "That pe'ah thing though, that's sticking with me —",
+                "somebody should cross-stitch that and hang it in Village Hall."
+              ]
+            ],
+            "key": 6586
+          },
+          {
+            "turn": 6640,
+            "title": "What was still real to Jordan",
+            "setup": "“I'm falling back on what's actually real to me,” Jordan said.",
+            "after": "He went back to Mejia.",
+            "because": [
+              [
+                "priya-patel",
+                "She had been weighing it the way he had: which promises could actually be kept?"
+              ],
+              [
+                "carmen-&-alejandro-vargas",
+                "Peggy and Rosa had been asking the same thing, Carmen told him. It was not only him."
+              ],
+              [
+                "rabbi-daniel-goldstein",
+                "He was voting the other way, and he had no answer about the rent either."
+              ]
+            ]
+          },
+          {
+            "talk": "f70acdd8",
+            "title": "What the rabbi lay awake with",
+            "topic": "what keeps him awake",
+            "setup": "It was Friday evening, and he had a service to lead. Peggy asked anyway.",
+            "say": [
+              [
+                7749,
+                "I sat through your remembrance service two years running and cried both times,",
+                "so I'll ask you straight, dear — is it Mejia's rhetoric on that front that worries you,",
+                "or something bigger than any one candidate can fix?"
+              ],
+              [
+                7762,
+                "Peggy, that's exactly the right question —",
+                "you always did know how to get past the sermon to the sermon underneath it.",
+                "Mejia I can vote against. The bigger thing, Peggy, is what I lie awake with."
+              ],
+              [
+                7780,
+                "I can't fix what you lie awake with, and I won't try —",
+                "but I hope you know a woman who cried at your service both years",
+                "isn't going to think less of you whichever lever you pull, or don't pull, in April."
+              ]
+            ],
+            "key": 7780
+          },
+          {
+            "talk": "03fb197e",
+            "title": "Up in Rosa's hallway",
+            "topic": "the blue painting",
+            "setup": "Rosa had bought Jordan's blue painting. He had a train to catch.",
+            "say": [
+              [
+                9193,
+                "Now go catch your train before Fausto docks your pay,",
+                "and tell Marcus I still have his painting up in my hallway",
+                "where everyone sees it first thing."
+              ],
+              [
+                9215,
+                "Ha — Marcus? Nah, Rosa, that's me up on your hallway wall,",
+                "unless you got a whole secret gallery of broke painters you're supporting on the side."
+              ]
+            ],
+            "key": 9215
+          },
+          {
+            "vote": "rabbi-daniel-goldstein",
+            "title": "Rabbi Goldstein would not get to the polls that day.",
+            "quote": "Look — I never thought I'd change my registration. And yet."
+          },
+          {
+            "vote": "priya-patel",
+            "title": "Neither would Priya.",
+            "quote": "I will decide in the booth. I will not apologize for it."
+          },
+          {
+            "vote": "rosa-chen",
+            "title": "Rosa voted at seven in the morning.",
+            "quote": "I will vote in every election, including school board, as a civic sacrament."
+          },
+          {
+            "vote": "margaret-\"peggy\"-o'brien",
+            "title": "Peggy walked to the polls, the way she always had.",
+            "quote": "I walked to the polling place in '64 for Johnson. Same shoes, almost."
+          },
+          {
+            "vote": "jordan-williams",
+            "title": "Jordan voted, after all.",
+            "quote": "I might vote. I might not. I hate that about myself."
+          },
+          {
+            "count": true,
+            "title": "At nine o'clock, Montclair counted.",
+            "closing": [
+              {
+                "who": "jordan-williams",
+                "quote": [
+                  "There's a little relief in it — like, okay,",
+                  "enough people looked at the healthcare thing and the Carmen's-dishwasher thing"
+                ]
+              },
+              {
+                "who": "priya-patel",
+                "quote": "Honestly, my stomach did a little flip seeing that margin"
+              },
+              {
+                "who": "margaret-\"peggy\"-o'brien",
+                "quote": "I'm going to watch her first few months very closely."
+              },
+              {
+                "who": "rabbi-daniel-goldstein",
+                "quote": [
+                  "I feel what I've felt since I changed my registration:",
+                  "alone in a room I used to think of as mine."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parsippany": {
+        "premise": "Pawan has a restaurant on Route 46, a dishwasher without papers, and one question about money that he asks everybody. Kanti waited eleven years for this country and still cannot vote in it.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "A different kind of line",
+            "line": "Twenty days to the vote."
+          },
+          "2": {
+            "title": "Thin margins on the naan",
+            "line": ""
+          },
+          "3": {
+            "title": "Second in the regionals",
+            "line": ""
+          },
+          "4": {
+            "title": "Extra naan",
+            "line": "Pawan kept giving Grace extra naan. She kept not saying anything."
+          },
+          "5": {
+            "title": "The letter that came too late",
+            "line": ""
+          },
+          "6": {
+            "title": "Two miles from the kitchen",
+            "line": ""
+          },
+          "7": {
+            "title": "The pigeons",
+            "line": "Brian knew all the pigeons on his platform. They nodded to each other."
+          },
+          "8": {
+            "title": "When Mehul comes home",
+            "line": "Kanti's son came home late. Kanti would not say he was lonely."
+          },
+          "9": {
+            "title": "The math on the napkin",
+            "line": ""
+          },
+          "10": {
+            "title": "Seven years on a dependent visa",
+            "line": "Sunita had a master's degree. For seven years she was not allowed to work."
+          },
+          "11": {
+            "title": "Rajan's hands",
+            "line": ""
+          },
+          "12": {
+            "title": "Tennis on Tuesdays",
+            "line": "Linda played tennis on Tuesdays. She was better than people thought."
+          },
+          "13": {
+            "title": "The cheap plan, and a prayer",
+            "line": ""
+          },
+          "14": {
+            "title": "Eight hundred dollars home",
+            "line": "Grace sent eight hundred dollars home every month. That was not negotiable."
+          },
+          "15": {
+            "title": "The oath",
+            "line": "Raj's son had cried at their citizenship oath. He was three at the time."
+          },
+          "16": {
+            "title": "The filing cabinet",
+            "line": ""
+          },
+          "17": {
+            "title": "Hansaben's eyes",
+            "line": "Kanti's grandson had Hansaben's eyes. His granddaughter had her stubborn chin."
+          },
+          "18": {
+            "title": "The second wife",
+            "line": "Kamla wanted to retire. The restaurant, Pawan said, was his second wife."
+          },
+          "19": {
+            "title": "Every guest",
+            "line": "Pawan's mother had told him never to let a guest leave hungry."
+          },
+          "20": {
+            "title": "What it costs his son",
+            "line": "One day to the vote."
+          },
+          "21": {
+            "title": "Extra rice, no charge",
+            "line": "Election day. In India, Kanti said, this would be a holiday."
+          },
+          "22": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "817007f0",
+            "title": "Eleven years, and twelve",
+            "topic": "two kinds of line",
+            "setup": "Kanti was surprised to find Pawan at the library.",
+            "say": [
+              [
+                400,
+                "My niece's family in Surat, still waiting, still waiting,",
+                "standing in line for eleven years like I did"
+              ],
+              [
+                411,
+                "I did my paperwork properly, became citizen in 2004, I did not jump anything.",
+                "But then I think of my own dishwasher Rajan —",
+                "twelve years with me, never late, never one problem"
+              ],
+              [
+                418,
+                "Rajan's story, that also weighs on me",
+                "because these people are not criminals,",
+                "they are just... waiting in a different kind of line"
+              ]
+            ],
+            "key": 418
+          },
+          {
+            "news": "aca-subsidies",
+            "title": "Pawan bought his own insurance. So did half his servers.",
+            "who": "pawan-sharma",
+            "quote": "So now I am sitting here doing napkin math again"
+          },
+          {
+            "talk": "b8c565b9",
+            "title": "What the naan costs",
+            "topic": "a raise, and who pays it",
+            "setup": "Grace asked about Linda's ankle. It was fine. Then she asked about wages.",
+            "say": [
+              [
+                904,
+                "what do you make of this $25 minimum wage Mejia is pushing?",
+                "I keep thinking about the CNAs and the front desk girls at my clinic,",
+                "they can't survive on what they make now"
+              ],
+              [
+                929,
+                "Your CNAs deserve better than what they're making, full stop.",
+                "I want the wage floor raised. I just don't trust the rollout as she's described it."
+              ],
+              [
+                948,
+                "Pawan's margins on that naan are thinner than people think,",
+                "and I don't want my vote to be the thing that closes Tandoori Palace."
+              ]
+            ],
+            "key": 948
+          },
+          {
+            "turn": 1120,
+            "title": "Two people Linda could name",
+            "setup": "“I know two people by name,” Linda said, of who would pay more for insurance.",
+            "after": "She leaned toward Mejia.",
+            "because": [
+              [
+                "news",
+                "Old colleagues, buying their own insurance. They were looking at $400 to $800 more a month."
+              ],
+              [
+                "grace-reyes",
+                "She had doubts about the $25 wage too. It slowed Linda down. It did not stop her."
+              ]
+            ]
+          },
+          {
+            "talk": "0a334c79",
+            "title": "Second in the regionals",
+            "topic": "a prize, and a premium",
+            "setup": "At the temple, Kanti had two questions for Raj.",
+            "say": [
+              [
+                1554,
+                "I was just thinking of you, actually, because Arjun's math must be going well by now, no?",
+                "Mehul pays for my supplemental insurance every month already, beta, and I keep thinking —",
+                "if this passes, does it hurt families like ours or does it help?"
+              ],
+              [
+                1567,
+                "Arjun is fine, Kanti-uncle, he placed second at the regional round last month.",
+                "we're seeing $400 to $800 more a month depending on age and income."
+              ],
+              [
+                1587,
+                "Arey, second in regionals —",
+                "Hansaben would have wanted to put that on the temple noticeboard, I tell you.",
+                "Four hundred, eight hundred dollars more a month — that is not a small pinch,",
+                "that is a mountain falling on Mehul's shoulders"
+              ]
+            ],
+            "key": 1587
+          },
+          {
+            "turn": 1631,
+            "title": "A pattern, to Raj",
+            "setup": "“Two independent data points,” Raj called them. He meant Kanti and Aisha Khan.",
+            "after": "They leaned toward Mejia.",
+            "because": [
+              [
+                "kantibhai-\"kanti\"-desai",
+                "His son already paid for his insurance. If the bill passed, he would be paying a good deal more."
+              ]
+            ]
+          },
+          {
+            "talk": "00a7b35f",
+            "title": "The letter that came too late",
+            "topic": "waiting for a letter",
+            "setup": "Grace cut past the temple on her way home from the clinic, and there was Kanti.",
+            "say": [
+              [
+                2513,
+                "My sister Joy has been waiting seven years now for her visa to come join me here."
+              ],
+              [
+                2522,
+                "Arey, Grace beta, seven years — I know this waiting in my bones, I promise you.",
+                "My own case took eleven, and my Hansaben, she passed before the letter even came"
+              ],
+              [
+                2537,
+                "Ay, Kanti— I am so sorry about Hansaben, po.",
+                "I don't want a letter to arrive and it means nothing anymore."
+              ]
+            ],
+            "key": 2522
+          },
+          {
+            "talk": "6296eaa8",
+            "title": "Harpreet's knee",
+            "topic": "waiting for a doctor",
+            "setup": "Kanti stopped Pawan on the street that morning.",
+            "say": [
+              [
+                2692,
+                "This Mejia and her Medicare for All, tell me honestly beta,",
+                "does it scare you as a business owner, or does it give you some relief also?"
+              ],
+              [
+                2706,
+                "Kanti-ji, I tell you honestly — there is a small part of me that feels relief, yes.",
+                "But then I think of Harpreet, my friend, waiting eight months at the VA for one knee,",
+                "one simple knee"
+              ],
+              [
+                2728,
+                "But I say this: in Ahmedabad, government hospital also had lines, long long lines",
+                "At least with lines everyone waits together, no one is thrown out because they cannot pay."
+              ]
+            ],
+            "key": 2728
+          },
+          {
+            "news": "ice-enforcement",
+            "title": "The news said Parsippany. Pawan thought of Rajan.",
+            "who": "pawan-sharma",
+            "quote": [
+              "Rajan has washed my dishes for twelve years, never late, never complains,",
+              "and I know his papers are not right"
+            ]
+          },
+          {
+            "turn": 3075,
+            "title": "“Two dealbreakers now, not one”",
+            "setup": "The raids were “two miles from my restaurant,” Pawan said.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "news",
+                "The news sat in his stomach, he said, “like a hot coal.”"
+              ],
+              [
+                "kantibhai-\"kanti\"-desai",
+                "There were lines at the hospital in Ahmedabad too, he said, but nobody was thrown out."
+              ]
+            ]
+          },
+          {
+            "talk": "12953c46",
+            "title": "The math on the napkin",
+            "topic": "eighty thousand dollars",
+            "setup": "Linda still thought about the lamb from her retirement dinner.",
+            "say": [
+              [
+                4487,
+                "I tell you — lamb rogan josh, you come back anytime, extra naan on the house.",
+                "I have done the math on a napkin at my own bar, I am not guessing.",
+                "Twenty-five dollar minimum wage, for my kitchen and floor staff together,",
+                "that is maybe eighty thousand dollars more a year"
+              ],
+              [
+                4512,
+                "Pawan, that napkin math is worth more to me than anything I've read in a position paper"
+              ]
+            ],
+            "key": 4512
+          },
+          {
+            "talk": "4a8ee6c4",
+            "title": "Pawan gave them until Monday",
+            "topic": "one real number",
+            "setup": "Early voting would open on Monday. Pawan still wanted one number.",
+            "say": [
+              [
+                4607,
+                "I've been chewing on what you said about the premiums,",
+                "and I gotta be straight with you: I still don't have a real answer for you."
+              ],
+              [
+                4620,
+                "I built Tandoori Palace with my hands, Brian, not with slogans,",
+                "and if by April 6 nobody hands me one real number,",
+                "I stay home that day and eat my own butter chicken instead."
+              ],
+              [
+                4637,
+                "Staying home isn't nothing — that's a real vote too,",
+                "it's just a vote of \"none of youse earned it.\""
+              ]
+            ],
+            "key": 4637
+          },
+          {
+            "talk": "ed55832a",
+            "title": "A kitchen on Route 46",
+            "topic": "Rajan's hands",
+            "setup": "A young patient had nearly not come to see Grace. He was afraid of ICE.",
+            "say": [
+              [
+                5565,
+                "Do your kitchen staff talk to you about that kind of fear,",
+                "or do you try to keep it separate from the business, po?"
+              ],
+              [
+                5575,
+                "Beti, I tell you, it is not separate,",
+                "it is sitting right there in my kitchen every single day.",
+                "Rajan — twelve years he wash my dishes,",
+                "every time a police car slow down outside on 46",
+                "I see his hands stop moving for one second."
+              ]
+            ],
+            "key": 5575
+          },
+          {
+            "talk": "a886599b",
+            "title": "The cheap plan, and a prayer",
+            "topic": "who has no insurance",
+            "setup": "At the clinic, Grace sometimes thought about Pawan's kitchen.",
+            "say": [
+              [
+                6568,
+                "I get so many restaurant workers coming in without insurance, paying cash,",
+                "delaying and delaying until it's an ER visit instead of a checkup."
+              ],
+              [
+                6579,
+                "Grace, beti, I tell you, this is exactly my worry too —",
+                "my dishwasher Rajan, my two servers,",
+                "half of them buy the cheap bronze plan and pray nothing happens"
+              ]
+            ],
+            "key": 6568
+          },
+          {
+            "turn": 6619,
+            "title": "Half his kitchen",
+            "setup": "“That is not abstract to me,” Pawan said.",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "grace-reyes",
+                "She saw it every week: cooks and dishwashers putting off the doctor until it was the ER."
+              ],
+              [
+                "kantibhai-\"kanti\"-desai",
+                "After eleven years of paperwork, he told Pawan, “silence is the loudest answer of all.”"
+              ],
+              [
+                "brian-mccarthy",
+                "He did not have an answer about the premiums either."
+              ]
+            ]
+          },
+          {
+            "talk": "5209aa46",
+            "title": "A filing cabinet somewhere",
+            "topic": "a filing cabinet",
+            "setup": "Kanti walked around the lake most days. That evening Pawan was there too.",
+            "say": [
+              [
+                8225,
+                "Arey, Pawan-bhai! Good to see you, no restaurant today?",
+                "my niece's family in Surat, still waiting, still waiting,"
+              ],
+              [
+                8235,
+                "Grace from the community center told me same thing last week,",
+                "seven years for her sister's visa,",
+                "this is not about walls or raids,",
+                "this is about a filing cabinet somewhere that has not moved in a decade."
+              ],
+              [
+                8254,
+                "Arey, Pawan-bhai, you are saying out loud the exact worry that sits in my chest at night."
+              ]
+            ],
+            "key": 8235
+          },
+          {
+            "talk": "35068270",
+            "title": "Kanti does the math in his head",
+            "topic": "what a checkup costs",
+            "setup": "The day before the vote, Kanti was thinking about Ahmedabad.",
+            "say": [
+              [
+                9907,
+                "health inspector, fire code, all that paperwork for Tandoori Palace —",
+                "is it like our municipal corporation in Ahmedabad,",
+                "one stamp missing and they close your kitchen for a week?"
+              ],
+              [
+                9918,
+                "2019, one inspector comes, misreads his own checklist,",
+                "and I am paying lawyer three thousand dollars",
+                "to prove my kitchen was clean the whole time!"
+              ],
+              [
+                9938,
+                "Your lawyer bill, three thousand dollars, that hurts once and then finished. But me?",
+                "every time I go for check-up I am doing the math in my head,",
+                "wondering how much this is costing my own son."
+              ]
+            ],
+            "key": 9938
+          },
+          {
+            "vote": "kantibhai-\"kanti\"-desai",
+            "title": "Kanti had talked it through with his son every morning, over chai.",
+            "quote": "Citizenship in two more years. Then I can vote in '28."
+          },
+          {
+            "vote": "linda-morrison",
+            "title": "Linda voted, and told only her daughter.",
+            "quote": "I will not be pressured by either side. I never have been."
+          },
+          {
+            "talk": "82e5a5a9",
+            "title": "What Omar ordered",
+            "topic": "a man called Rajan",
+            "setup": "Aisha and Omar Khan were regulars at Pawan's. She had a question saved up.",
+            "say": [
+              [
+                10552,
+                "we were at Tandoori Palace like two weeks ago, Omar had the lamb korma,",
+                "and I keep thinking about you saying business costs are killing you.",
+                "Doesn't that math bother you, for your own staff?"
+              ],
+              [
+                10566,
+                "Omar liked the korma? Good, good — extra rice next time, no charge.",
+                "you know Rajan, my dishwasher, twelve years he is with me,",
+                "and Kamla worries about him more than she worries about me some days."
+              ]
+            ],
+            "key": 10566
+          },
+          {
+            "vote": "brian-mccarthy",
+            "title": "Brian voted on his lunch hour.",
+            "quote": "I am not a culture warrior. I am a guy with a mortgage."
+          },
+          {
+            "vote": "pawan-sharma",
+            "title": "Pawan did not stay home and eat his own butter chicken.",
+            "quote": "I came legal. I waited in line. But Rajan — I look the other way."
+          },
+          {
+            "count": true,
+            "title": "At nine o'clock, Parsippany counted.",
+            "closing": [
+              {
+                "who": "brian-mccarthy",
+                "quote": "Well, that's a gut punch, but not exactly a shock"
+              },
+              {
+                "who": "grace-reyes",
+                "quote": "I already cried a little in the break room, quietly, the way I do."
+              },
+              {
+                "who": "pawan-sharma",
+                "quote": [
+                  "I want to see if she actually helps small business owners survive",
+                  "or if I am telling Kanti at temple next year that I made a mistake."
+                ]
+              },
+              {
+                "who": "kantibhai-\"kanti\"-desai",
+                "quote": [
+                  "If Mehul voted the way we discussed,",
+                  "then in some small way this house had a voice in it too."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "randolph": {
+        "premise": "In the same booth at the diner, Frank and Mike want one number in writing before they vote. Vikram's father is seventy-two, and the family has been told that his visa will take twelve years.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Six in the morning in February",
+            "line": "Twenty days to the vote."
+          },
+          "2": {
+            "title": "One sentence, in writing",
+            "line": ""
+          },
+          "3": {
+            "title": "The invoice",
+            "line": ""
+          },
+          "4": {
+            "title": "Boxes",
+            "line": "The Harts still had four boxes in the garage marked “MISC.”"
+          },
+          "5": {
+            "title": "The arithmetic",
+            "line": ""
+          },
+          "6": {
+            "title": "Vikram did the math twice",
+            "line": ""
+          },
+          "7": {
+            "title": "The captain",
+            "line": "Frank's son was a captain in the Army. Frank had been to war, and he worried."
+          },
+          "8": {
+            "title": "Anvi's room",
+            "line": "Vikram's daughter barged in on his meetings. It was her room, he said."
+          },
+          "9": {
+            "title": "Sophia's poster",
+            "line": "Jen's daughter drew a “vote” poster for school. She was nine."
+          },
+          "10": {
+            "title": "The 7:12 is the 7:38 now",
+            "line": ""
+          },
+          "11": {
+            "title": "The dog",
+            "line": ""
+          },
+          "12": {
+            "title": "The train",
+            "line": "Mike did not ask for much. He wanted the train to run on time."
+          },
+          "13": {
+            "title": "Not a great menu",
+            "line": ""
+          },
+          "14": {
+            "title": "One week",
+            "line": "One week to the vote."
+          },
+          "15": {
+            "title": "What Frank talked around",
+            "line": "Frank had commanded a brigade in Iraq. He talked around it."
+          },
+          "16": {
+            "title": "A phone call on a Sunday",
+            "line": "The spring fair came to Randolph."
+          },
+          "17": {
+            "title": "Talking to the steering wheel",
+            "line": ""
+          },
+          "18": {
+            "title": "Banana bread",
+            "line": "Jen had brought the Harts banana bread their first week. Tyler nearly cried."
+          },
+          "19": {
+            "title": "The house",
+            "line": "The Harts had run the numbers on the house. They bought it anyway."
+          },
+          "20": {
+            "title": "Line by line",
+            "line": "One day to the vote. Vikram had read the bill, line by line."
+          },
+          "21": {
+            "title": "Same booth"
+          },
+          "22": {
+            "title": "The morning after"
+          }
+        },
+        "scenes": [
+          {
+            "talk": "ddefddd5",
+            "title": "Hector, at six in the morning",
+            "topic": "who clears the snow",
+            "setup": "Frank had sat in the same booth at the diner for eighteen years.",
+            "say": [
+              [
+                545,
+                "Tony. Sit down a minute — was gonna call you anyway, hedges look sharp this year.",
+                "you've got, what, half your crew on work visas?"
+              ],
+              [
+                557,
+                "Frank, lemme tell you something —",
+                "my guy Hector's out there at six in the morning in February clearing your driveway."
+              ],
+              [
+                582,
+                "Hector at six in the morning in February —",
+                "that's the kind of guy the system oughta work for, not against, I hear you loud and clear."
+              ]
+            ],
+            "key": 557
+          },
+          {
+            "talk": "9d4d4722",
+            "title": "The Harts had just bought a house",
+            "topic": "a starter home",
+            "setup": "Open house at the high school. The Harts were new in town.",
+            "say": [
+              [
+                723,
+                "Honestly, housing affordability is the topic in this town right now.",
+                "my niece and her husband literally cannot find a starter home under 550 in Randolph"
+              ],
+              [
+                731,
+                "honestly that 550 number made me wince because that's basically what we paid",
+                "and we still feel like we got away with something.",
+                "Megan and I are still trying to figure out if this is a tax problem",
+                "and she's knee-deep in the Medicaid provisions right now"
+              ],
+              [
+                756,
+                "Megan, you're a PT, you've seen what happens when coverage gets murky in real time —",
+                "I keep coming back to Danielle's ectopic pregnancy last year.",
+                "I don't think I can talk myself into \"probably\" anymore."
+              ]
+            ],
+            "key": 756
+          },
+          {
+            "talk": "d8cf6bf4",
+            "title": "Jen told Frank about Danielle",
+            "topic": "one sentence, in writing",
+            "setup": "Danielle was Jen's best friend. The year before, she had nearly died.",
+            "say": [
+              [
+                951,
+                "I need one sentence, in writing, that says a doctor treating an ectopic pregnancy",
+                "is not going to get a lawyer involved before he can act.",
+                "That's what happened to Danielle, and it wasn't some edge case, it was a Tuesday."
+              ],
+              [
+                958,
+                "Danielle's name — I didn't know that part, Jen, I'm sorry.",
+                "That's not an edge case, that's a woman who almost died",
+                "because some lawyer wanted a meeting."
+              ]
+            ],
+            "key": 958
+          },
+          {
+            "turn": 1161,
+            "title": "Vibes, and numbers",
+            "setup": "Jen had said out loud what Tyler and Megan were thinking.",
+            "after": "They leaned toward Mejia.",
+            "because": [
+              [
+                "tony-mancini",
+                "His foreman Hector, he said, was deciding whether he could afford to stay insured."
+              ],
+              [
+                "jennifer-\"jen\"-russo",
+                "She wanted numbers, not vibes. So did they."
+              ],
+              [
+                "vikram-iyer",
+                "Property taxes went up whoever was in Congress, he said. They were weather, not politics."
+              ]
+            ]
+          },
+          {
+            "turn": 1162,
+            "title": "What Jen still did not have",
+            "setup": "Frank had been kind. But “sympathy isn't policy,” Jen said.",
+            "after": "She let go of Hathaway.",
+            "because": [
+              [
+                "frank-deluca",
+                "He was sorry about her friend Danielle. He still had nothing in writing to show her."
+              ],
+              [
+                "tyler-&-megan-hart",
+                "They could not get a straight answer about houses either, they told her."
+              ]
+            ]
+          },
+          {
+            "talk": "38f8a1ec",
+            "title": "Vikram pays the day it lands",
+            "topic": "a visa, and an invoice",
+            "setup": "Tony was worried about the bill in Congress. Vikram had his own reason to be.",
+            "say": [
+              [
+                1555,
+                "I still tell people you're one of the only customers who pays the invoice",
+                "the day it lands in your inbox, no chasing.",
+                "I'm payin' $4,200 a month just to cover my guys' health insurance,"
+              ],
+              [
+                1568,
+                "Tony, that's the fourth person now — you, Mike, the Harts.",
+                "I'm trying to figure out if the same carelessness",
+                "bled into the family-sponsored visa provisions, and nobody can give me a straight answer."
+              ],
+              [
+                1594,
+                "Family-sponsored visas — you kiddin' me,",
+                "that's a whole 'nother mess I hadn't even connected."
+              ]
+            ],
+            "key": 1594
+          },
+          {
+            "turn": 1641,
+            "title": "Five neighbors, one bill",
+            "setup": "To an engineer, that was “signal, not coincidence.”",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "tony-mancini",
+                "He had never connected the bill to family visas. Once Vikram said it, he saw it too."
+              ]
+            ]
+          },
+          {
+            "turn": 1644,
+            "title": "Jen had asked for one sentence",
+            "setup": "She had wanted it in writing. “Clarity beats charm,” Jen said.",
+            "after": "She leaned toward Mejia.",
+            "because": [
+              [
+                "tyler-&-megan-hart",
+                "Megan had been hunting for one straight answer too, about something else entirely."
+              ]
+            ]
+          },
+          {
+            "talk": "a4d4f8c8",
+            "title": "Mike and Tyler agreed on the arithmetic",
+            "topic": "four thousand dollars",
+            "setup": "Mike had run the numbers. So had Tyler.",
+            "say": [
+              [
+                2514,
+                "Tyler, last time you said the SALT numbers pulled you off Hathaway",
+                "when you ran them yourself — walk me through that again?"
+              ],
+              [
+                2525,
+                "probably saves us somewhere around four grand a year on the $13,600 we're paying now.",
+                "Megan's got patients whose recovery got pushed back because of prior-auth garbage,",
+                "So I keep landing on: I'll take the four grand,",
+                "but not if it's riding on cuts to people who don't have the equity cushion we do."
+              ],
+              [
+                2546,
+                "That's the same four grand I ran, so at least we're not arguing about the arithmetic.",
+                "Megan, if you're telling me patients are getting bounced on prior auth right now,",
+                "that's the exact gap between what I want to be true about Hathaway",
+                "and what I actually know."
+              ]
+            ],
+            "key": 2525
+          },
+          {
+            "turn": 2586,
+            "title": "What Mike's numbers left out",
+            "setup": "“I need a real number,” Mike said.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "tyler-&-megan-hart",
+                "Megan's patients were being put off, waiting on approvals. There was no row for that in Mike's numbers."
+              ],
+              [
+                "frank-deluca",
+                "Mike had asked him about the subsidies. He was still waiting on the same answer himself."
+              ]
+            ]
+          },
+          {
+            "talk": "1e7f4737",
+            "title": "Vikram did the math twice",
+            "topic": "a father in Bangalore",
+            "setup": "Vikram's parents had been turned down for a visa. Twice.",
+            "say": [
+              [
+                2856,
+                "So now we're looking at the family-sponsored petition instead,",
+                "and the wait time for that, for an Indian national, is about twelve years.",
+                "My father is seventy-two.",
+                "I did the math and I didn't like the answer,",
+                "so I did it again, and it was the same answer."
+              ],
+              [
+                2872,
+                "Your old man could be eighty-four before that petition clears, Vikram,",
+                "that's not a backlog, that's a life sentence with extra steps."
+              ]
+            ],
+            "key": 2856
+          },
+          {
+            "talk": "66406704",
+            "title": "The 7:12 is the 7:38 now",
+            "topic": "a train, and a deadline",
+            "setup": "Easter Sunday, after Father Ray's homily.",
+            "say": [
+              [
+                5057,
+                "you still catching the 7:12 into Manhattan?",
+                "What's the real fix, more state subsidy",
+                "or does the Gateway Tunnel money finally start moving the needle?"
+              ],
+              [
+                5084,
+                "7:38 now, they moved it again — but yeah, still riding it."
+              ],
+              [
+                5095,
+                "I'm not pulling the lever for Mejia over it —",
+                "but Hathaway's got two weeks to put something in writing,",
+                "or he's going to lose a Colonel and a numbers guy on the same issue"
+              ]
+            ],
+            "key": 5095
+          },
+          {
+            "turn": 5140,
+            "title": "With his eyes open",
+            "setup": "Hathaway was, Mike said, “the guy whose gaps I can live with.”",
+            "after": "Mike went back to him.",
+            "because": [
+              [
+                "frank-deluca",
+                "He gave Mike one more reason to doubt. Mike went back all the same."
+              ]
+            ]
+          },
+          {
+            "talk": "755e7e78",
+            "title": "Vikram has no dog",
+            "topic": "a dog",
+            "setup": "Tony was sure of one thing about Vikram.",
+            "say": [
+              [
+                5570,
+                "Vikram! Good to see you, man — how's the dog doing, still tearing up that backyard?"
+              ],
+              [
+                5588,
+                "No dog, Tony — you're thinking of someone else,",
+                "unless you count my daughter's stuffed one she drags everywhere."
+              ],
+              [
+                5598,
+                "Huh — no, wait, I definitely remember a dog,",
+                "maybe I'm thinking of Frank's golden retriever"
+              ]
+            ],
+            "key": 5588
+          },
+          {
+            "talk": "3d7ee15d",
+            "title": "Not a great menu",
+            "topic": "two sets of numbers",
+            "setup": "Frank had been sitting with Mike's numbers.",
+            "say": [
+              [
+                6577,
+                "I keep coming back to the same question —",
+                "are we still living on \"committed to\" and \"fighting for\"?",
+                "I'm not interested in faith-based accounting."
+              ],
+              [
+                6589,
+                "So I'm choosing between a guy who won't show me his math",
+                "and a woman who showed me hers and it's wrong.",
+                "That's not a great menu, Frank, but it's the menu."
+              ],
+              [
+                6612,
+                "Thirty years I watched staff officers dress up \"no\" as \"we're working on it,\"",
+                "and I retired a colonel specifically so I wouldn't have to listen to that anymore."
+              ]
+            ],
+            "key": 6589
+          },
+          {
+            "turn": 6643,
+            "title": "Frank's last checkpoint",
+            "setup": "“That's new territory for me,” Frank said.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "michael-\"mike\"-brennan",
+                "He had promised to ask, and he had. He came back with nothing to show Frank."
+              ],
+              [
+                "tony-mancini",
+                "For once he had not argued back. Frank had been counting on the argument."
+              ]
+            ]
+          },
+          {
+            "talk": "111f8d05",
+            "title": "Frank's son had called",
+            "topic": "Frank Jr.",
+            "setup": "The fair was on across town. Frank was in his booth.",
+            "say": [
+              [
+                7943,
+                "I was just thinking about Frank Jr., he called Sunday.",
+                "I need someone who won't play games with troop funding to score points."
+              ],
+              [
+                7956,
+                "Frank, lemme tell you, that's Frank Jr. talking through you right now and I get it —",
+                "you got a kid in a uniform,",
+                "that's a phone call on a Sunday."
+              ]
+            ],
+            "key": 7956
+          },
+          {
+            "talk": "00117aae",
+            "title": "Talking to the steering wheel",
+            "topic": "Megan's patients",
+            "setup": "Mike was on his way to fill a growler. The Harts were coming the other way.",
+            "say": [
+              [
+                8675,
+                "I was just about to go pick up a growler",
+                "and complain to myself about my health premium renewal,",
+                "so you saved me from talking to the steering wheel.",
+                "Megan, actually, I'm curious what you're seeing on the ground"
+              ],
+              [
+                8701,
+                "Mike, I'll jump in for her",
+                "because she talks about this at dinner more than she probably should —",
+                "She's got Medicaid patients who need like twelve weeks of post-surgical PT",
+                "and if reimbursement gets squeezed, the practice starts capping Medicaid slots,",
+                "and then those patients just... don't finish treatment."
+              ],
+              [
+                8710,
+                "Twelve weeks capped down to whatever they can eat the loss on —",
+                "that's a kid finishing rehab or not."
+              ]
+            ],
+            "key": 8701
+          },
+          {
+            "turn": 8755,
+            "title": "Five separate threads",
+            "setup": "It was Tyler and Megan who did it, Mike said.",
+            "after": "He let go of Hathaway again.",
+            "because": [
+              [
+                "tyler-&-megan-hart",
+                "Some of Megan's patients might not finish their therapy. Mike had a number for everything but that."
+              ]
+            ]
+          },
+          {
+            "vote": "tony-mancini",
+            "title": "Tony voted before the first lawn of the day.",
+            "quote": "Mejia closer to my people. Not perfect. Closer."
+          },
+          {
+            "vote": "vikram-iyer",
+            "title": "Vikram voted before he drove the children to school.",
+            "quote": "My father may not have twelve years."
+          },
+          {
+            "talk": "f49ccb37",
+            "title": "A straight answer",
+            "topic": "one number on paper",
+            "setup": "Half past twelve. Neither of them had voted yet.",
+            "say": [
+              [
+                10553,
+                "Mike. Same booth, huh.",
+                "I want to ask you straight, since you actually model this stuff for a living.",
+                "You ever see a number attached to any of it?",
+                "Federal share, state match, timeline — anything on paper?"
+              ],
+              [
+                10563,
+                "Straight answer, Frank — no."
+              ],
+              [
+                10591,
+                "I'm not voting for a slogan.",
+                "I'll write in Tom Kowalski before I do that, and God help me,",
+                "that man can't even balance his own bar tab at the post."
+              ]
+            ],
+            "key": 10591
+          },
+          {
+            "vote": "jennifer-\"jen\"-russo",
+            "title": "Jen voted before school pickup.",
+            "quote": "'Probably' is a long walk to the booth."
+          },
+          {
+            "vote": "frank-deluca",
+            "title": "Undecided to the end, Frank went with his side.",
+            "quote": "I did not serve thirty years to watch institutions dismantled."
+          },
+          {
+            "count": true,
+            "title": "At nine o'clock, Randolph counted.",
+            "closing": [
+              {
+                "who": "tyler-&-megan-hart",
+                "quote": "Honestly, I feel like the math finally made sense to us."
+              },
+              {
+                "who": "jennifer-\"jen\"-russo",
+                "quote": [
+                  "I can exhale a little",
+                  "But I'd be lying if I said there wasn't a knot in my stomach too"
+                ]
+              },
+              {
+                "who": "frank-deluca",
+                "quote": [
+                  "Mission's over, and the numbers don't lie.",
+                  "that's Sunday dinner conversation for the next two years."
+                ]
+              },
+              {
+                "who": "michael-\"mike\"-brennan",
+                "quote": [
+                  "I never even made it to the polls myself,",
+                  "which stings more than I want to admit right now."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "one-day": {
+      "dover": {
+        "premise": "Miguel has a question he is afraid to ask out loud, Esperanza cuts her pills in half, and Tom has eighteen months of insurance left. This is one day in Dover.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Eighteen months",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "74870679",
+            "title": "Sofia had an hour before her shift",
+            "topic": "insurance that runs out",
+            "setup": "Tom came to the library for the military history. Sofia worked there.",
+            "say": [
+              [
+                142,
+                "Hey Sofia. I keep seeing you here every week — you working today or studying?",
+                "Look, I don't usually bring this stuff up"
+              ],
+              [
+                167,
+                "Both, actually — I'm on shift in an hour but squeezing in some reading for my poli sci class.",
+                "And yeah, Tom, I've been following it."
+              ],
+              [
+                244,
+                "Medicare for All sounds good until you ask who pays for it",
+                "and how long it takes to actually happen.",
+                "I got maybe eighteen months before COBRA runs out"
+              ]
+            ],
+            "key": 244
+          },
+          {
+            "news": "ICE Enforcement Increases in Morris County",
+            "title": "There was talk of raids at work, here in Dover.",
+            "who": "tom-kowalski",
+            "quote": [
+              "I know the guys who work construction and kitchens here aren't criminals,",
+              "they're just trying to feed their families like I did for thirty years."
+            ]
+          },
+          {
+            "talk": "6d1ceb9d",
+            "title": "She had not told her children about the pills",
+            "topic": "half a pill",
+            "setup": "Tom remembered the pasteles. Then he asked about her pills.",
+            "say": [
+              [
+                505,
+                "I was just thinking about those pasteles you brought over in December — best I've had."
+              ],
+              [
+                517,
+                "Ay, Tom, those pills.",
+                "Mine cost $340 every month even with Part D, and sometimes I cut them in half"
+              ],
+              [
+                530,
+                "Don't cut those pills in half, Esperanza — I'm serious.",
+                "That's how people end up in the ER, and then you're really screwed."
+              ]
+            ],
+            "key": 517
+          },
+          {
+            "turn": 556,
+            "title": "Eighteen months of insurance",
+            "setup": "“That's not theoretical, that's my life,” Tom said of his insurance.",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "His insurance would run out next year, and he was too young for Medicare."
+              ]
+            ]
+          },
+          {
+            "talk": "ac777dd8",
+            "title": "What Miguel had been afraid to ask",
+            "topic": "the raids",
+            "setup": "Miguel kept his voice low. It was about the raids.",
+            "say": [
+              [
+                683,
+                "You worked at the Arsenal a long time, you know Dover.",
+                "I... I have to ask you something."
+              ],
+              [
+                695,
+                "Miguel, I'm gonna be straight with you.",
+                "I think some people understand and some don't want to.",
+                "I see what's happening"
+              ],
+              [
+                707,
+                "That means something to me, Tom. You understand."
+              ]
+            ],
+            "key": 695
+          },
+          {
+            "talk": "6d8c9752",
+            "title": "Two fathers at St. Mary's",
+            "topic": "the children",
+            "setup": "They talked about their children first.",
+            "say": [
+              [
+                806,
+                "Alejandro is in third grade, Isabella in kindergarten"
+              ],
+              [
+                818,
+                "Miguel, hermano, my youngest Mateo is in seventh grade now — the time flies, no?"
+              ],
+              [
+                832,
+                "Every morning when I go to the corner, I think: is this the day?"
+              ]
+            ],
+            "key": 832
+          }
+        ]
+      },
+      "montclair": {
+        "premise": "Rabbi Goldstein knows how he means to vote and cannot make his peace with it. On his walk he tells everyone he meets. This is one day in Montclair.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "The rabbi's walk",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "93379f54",
+            "title": "What Rabbi Goldstein told Peggy",
+            "topic": "how he means to vote",
+            "setup": "Peggy caught Rabbi Goldstein on his walk.",
+            "say": [
+              [
+                144,
+                "I've been thinking about this special election and it's got me worried."
+              ],
+              [
+                169,
+                "Look, I understand that anxiety completely.",
+                "And yet...",
+                "I'm not voting for Mejia"
+              ],
+              [
+                251,
+                "Well, isn't that something."
+              ]
+            ],
+            "key": 169
+          },
+          {
+            "talk": "dbdea37a",
+            "title": "Sarah had wanted to ask him for weeks",
+            "topic": "his vote, and his faith",
+            "setup": "Sarah asked him how he squared his vote with what he taught.",
+            "say": [
+              [
+                508,
+                "Look, I've been wanting to talk to you since that conversation at the Bradford event."
+              ],
+              [
+                520,
+                "Look, Sarah, you're asking the exact question I ask myself every morning.",
+                "You're right — Reform Judaism is unequivocal on reproductive autonomy."
+              ],
+              [
+                536,
+                "Daniel, I — God, that's honest. And painful to hear.",
+                "I understand why October 7th changed everything for you, I really do."
+              ]
+            ],
+            "key": 520
+          },
+          {
+            "turn": 562,
+            "title": "What he had taught for thirty years",
+            "setup": "“I need to sit with this discomfort longer,” he said.",
+            "after": "Rabbi Goldstein let go of Hathaway.",
+            "because": [
+              [
+                "own",
+                "He worried about his freedom to pray. Miguel, in Dover, worried about being deported."
+              ]
+            ]
+          },
+          {
+            "turn": 567,
+            "title": "The people in the shop",
+            "setup": "Priya thought of who shopped at Saffron & Silk, and who worked there.",
+            "after": "She leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "The people she paid could lose their insurance. Some of her customers were afraid."
+              ]
+            ]
+          },
+          {
+            "turn": 568,
+            "title": "Jordan meant to vote after all",
+            "setup": "Until that day Jordan had been a “might not vote.”",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "He had aged off his mother's plan. Now she could lose the help that paid for it."
+              ],
+              [
+                "own",
+                "Half the people he worked with lived in Dover, where the raids were."
+              ]
+            ]
+          },
+          {
+            "talk": "be57bb0c",
+            "title": "The scarf took three visits",
+            "topic": "a scarf, and a vote",
+            "setup": "Priya asked about the scarf first, and then about his vote.",
+            "say": [
+              [
+                686,
+                "Rabbi Goldstein! Good to see you —",
+                "how's your wife enjoying that scarf you took forever to pick out?",
+                "Listen, I've been thinking about this election"
+              ],
+              [
+                698,
+                "that scarf took me three visits because Miriam has very specific taste",
+                "and I have very little eye for color"
+              ],
+              [
+                714,
+                "that's exactly where I'm stuck too — just from the other direction."
+              ]
+            ],
+            "key": 714
+          },
+          {
+            "turn": 859,
+            "title": "A vote from moral loneliness",
+            "setup": "“This is not a vote I'm proud of,” he said.",
+            "after": "Rabbi Goldstein went back to Hathaway.",
+            "because": [
+              [
+                "own",
+                "He had gone back and forth for weeks. In the end it was one thing, and it was Israel."
+              ]
+            ]
+          }
+        ]
+      },
+      "parsippany": {
+        "premise": "Pawan has a restaurant to keep open, Brian has a house to keep, and Kanti is learning a new country's politics from his neighbors. This is one day in Parsippany.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Extra naan, like always",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "84277243",
+            "title": "Kanti asked Linda what his son had meant",
+            "topic": "what a doctor may do",
+            "setup": "Mehul had tried to explain women's rights to his father. Kanti asked Linda.",
+            "say": [
+              [
+                146,
+                "Namaste, Linda-ben. You are well?",
+                "My son Mehul, he was explaining to me something"
+              ],
+              [
+                171,
+                "Kanti, of course.",
+                "Let me be clear about what's at stake here — this isn't just abstract politics.",
+                "In 2022, the Supreme Court overturned Roe v. Wade"
+              ],
+              [
+                256,
+                "Arey, Linda-ben, now I am understanding a little bit.",
+                "You are saying... if something goes wrong with pregnancy, the doctors cannot help?"
+              ]
+            ],
+            "key": 171
+          },
+          {
+            "news": "ICE Enforcement Increases in Morris County",
+            "title": "There were raids in Parsippany now, people said.",
+            "who": "kantibhai-\"kanti\"-desai",
+            "quote": "Arey, this news makes my hands shake."
+          },
+          {
+            "turn": 573,
+            "title": "What Kanti cost his son",
+            "setup": "Kanti's son already paid for his father's insurance.",
+            "after": "He had no vote to give. He leaned toward Mejia all the same.",
+            "because": [
+              [
+                "own",
+                "Now that might cost more, and people he knew were afraid to come to the temple."
+              ]
+            ]
+          },
+          {
+            "turn": 575,
+            "title": "Pawan counted it both ways",
+            "setup": "“I am torn in half right now,” Pawan said.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "own",
+                "By his count a $25 wage would cost him $80,000 a year. The raids could cost him his best worker."
+              ]
+            ]
+          },
+          {
+            "turn": 576,
+            "title": "What it would cost at home",
+            "setup": "Raj liked things he could put a number on. Now he could.",
+            "after": "Raj and Sunita leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "Sunita's clients counted on the help with premiums. Raj's brother was waiting on a visa."
+              ]
+            ]
+          },
+          {
+            "turn": 578,
+            "title": "Brian began to wonder",
+            "setup": "Brian had been talking to a couple who could not afford a first house.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "own",
+                "He liked what he had heard about taxes. He had begun to wonder what came with it."
+              ]
+            ]
+          },
+          {
+            "talk": "8b2b302c",
+            "title": "Pawan told Kanti about Rajan",
+            "topic": "a man called Rajan",
+            "setup": "Pawan had been hoping Kanti would be at the temple.",
+            "say": [
+              [
+                690,
+                "Kanti bhai! How are you, how are the grandchildren?",
+                "I tell you, I am so happy to see you here today",
+                "because I need to talk to someone sensible"
+              ],
+              [
+                701,
+                "Arey, Pawan beta, the grandchildren are doing well, thank you for asking.",
+                "Yes, I waited eleven years for my green card - eleven years!"
+              ],
+              [
+                720,
+                "Kanti bhai, you are asking the exact question that is keeping me up at night.",
+                "Yes, Rajan is undocumented — I am not proud of it"
+              ]
+            ],
+            "key": 701
+          },
+          {
+            "turn": 772,
+            "title": "Two people Linda kept thinking of",
+            "setup": "Linda kept coming back to “Pawan's fear for Rajan.”",
+            "after": "She leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "And there was Grace, the nurse, whose sister had waited seven years for a visa."
+              ]
+            ]
+          },
+          {
+            "turn": 773,
+            "title": "Brian had a house to keep",
+            "setup": "The county would reassess every house. It “pushed me over the edge,” Brian said.",
+            "after": "He went back to Hathaway.",
+            "because": [
+              [
+                "own",
+                "There was college to pay for, and $13,100 a year in property tax already."
+              ]
+            ]
+          },
+          {
+            "talk": "441ed5d4",
+            "title": "Brian's usual",
+            "topic": "what a dinner costs",
+            "setup": "Brian had come by for his dinner. Pawan told him what it cost to make.",
+            "say": [
+              [
+                810,
+                "Brian! Beta, good to see you!",
+                "extra naan like always, yes?"
+              ],
+              [
+                822,
+                "Pawan, look, I hear you — and that chicken tikka masala is worth every penny, by the way.",
+                "You're absolutely right about the cost squeeze."
+              ],
+              [
+                840,
+                "Yes, yes, I know about the ACA subsidies, beta —",
+                "I tell you, this is exactly what is tearing me apart!",
+                "I have four part-time servers"
+              ]
+            ],
+            "key": 840
+          },
+          {
+            "turn": 870,
+            "title": "Twenty-three years of Tandoori Palace",
+            "setup": "“I have to vote for survival,” Pawan said.",
+            "after": "He went back to Hathaway.",
+            "because": [
+              [
+                "own",
+                "If he closed, he said, everybody lost their jobs anyway."
+              ]
+            ]
+          }
+        ]
+      },
+      "randolph": {
+        "premise": "The Harts bought their first house four months ago, and the numbers already hurt. Frank has a flag out front, and a friend whose men are afraid to leave the house. This is one day in Randolph.",
+        "complete": true,
+        "days": {
+          "1": {
+            "title": "Four months in the house",
+            "line": ""
+          }
+        },
+        "scenes": [
+          {
+            "talk": "0ec66f2f",
+            "title": "Tyler introduced himself at last",
+            "topic": "a new neighbor",
+            "setup": "Tyler wanted to know two things: had Frank served, and was it always this ugly.",
+            "say": [
+              [
+                156,
+                "I've been meaning to actually introduce myself properly since we moved in.",
+                "I see your flag out every morning"
+              ],
+              [
+                196,
+                "Appreciate that, Tyler. And affirmative — thirty years.",
+                "The tone? It's not the worst I've seen, but it's not good."
+              ]
+            ],
+            "key": 196
+          },
+          {
+            "talk": "c34462b2",
+            "title": "Tony had other things to worry about",
+            "topic": "paper and flip phones",
+            "setup": "Vikram had been thinking about artificial intelligence.",
+            "say": [
+              [
+                529,
+                "Vikram, lemme tell you something —",
+                "you're talkin' to a guy who still uses a paper schedule book",
+                "and a flip phone for half my crew"
+              ],
+              [
+                551,
+                "You're right that the immediate pressures are different for you"
+              ]
+            ],
+            "key": 529
+          },
+          {
+            "turn": 584,
+            "title": "Vikram stopped optimizing",
+            "setup": "It could be twelve years before Vikram's parents had a visa.",
+            "after": "He leaned toward Mejia.",
+            "because": [
+              [
+                "own",
+                "“I am no longer willing to optimize for tax savings while my father ages in Bangalore.”"
+              ]
+            ]
+          },
+          {
+            "turn": 595,
+            "title": "Megan had been right to worry",
+            "setup": "Megan had been worried about her patients. Then Tyler read the news.",
+            "after": "Tyler and Megan let go of Hathaway.",
+            "because": [
+              [
+                "own",
+                "People like them could lose their coverage. She was probably right, he thought."
+              ]
+            ]
+          },
+          {
+            "news": "Property Tax Reassessment Coming to Morris County",
+            "title": "The Harts had owned their house for four months.",
+            "who": "tyler-&-megan-hart",
+            "quote": "Oh god, this is exactly what we were afraid of."
+          },
+          {
+            "talk": "369b2b44",
+            "title": "Frank asked Tony about his men",
+            "topic": "two of Tony's men",
+            "setup": "Frank had been meaning to ask Tony about the raids.",
+            "say": [
+              [
+                692,
+                "I know we needle each other about politics over a beer"
+              ],
+              [
+                706,
+                "Two of my guys, two of the hardest workers I've ever had, are scared to leave their houses"
+              ],
+              [
+                726,
+                "Tony, I hear you. And that's exactly what I'm trying to understand —",
+                "the difference between smart enforcement and chaos."
+              ]
+            ],
+            "key": 706
+          },
+          {
+            "turn": 793,
+            "title": "Four months into a mortgage",
+            "setup": "“I have to vote for our survival first,” Tyler said.",
+            "after": "Tyler and Megan went back to Hathaway.",
+            "because": [
+              [
+                "own",
+                "They already paid $13,600 a year in property tax, and a new assessment was coming."
+              ]
+            ]
+          },
+          {
+            "turn": 878,
+            "title": "Jen held her nose",
+            "setup": "Jen called it “barely above a coin flip.”",
+            "after": "She leaned toward Hathaway.",
+            "because": [
+              [
+                "own",
+                "The new assessment could add five thousand dollars to her tax bill, or eight."
+              ]
+            ]
+          },
+          {
+            "turn": 879,
+            "title": "Frank thought about Tony's men",
+            "setup": "“I'm still waiting,” Frank said.",
+            "after": "He let go of Hathaway.",
+            "because": [
+              [
+                "own",
+                "Tom, in Dover, could lose his insurance. Two of Tony's men were afraid to leave the house."
+              ]
+            ]
+          },
+          {
+            "turn": 880,
+            "title": "The Harts were stuck",
+            "setup": "Tyler had been thinking about what Mike told him.",
+            "after": "Tyler and Megan were undecided again.",
+            "because": [
+              [
+                "own",
+                "What might save their house might cost Megan's patients their coverage."
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

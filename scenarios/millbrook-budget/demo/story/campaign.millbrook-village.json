@@ -1,0 +1,1276 @@
+{
+ "version": 1,
+ "scenario": "millbrook-budget",
+ "feed": "campaign",
+ "town": "millbrook-village",
+ "events": 1770,
+ "premise": "The town sold its old mill for twelve million dollars, and it can only spend the money once. Adele wants the smokestack to stand, Gordon wants the debt gone, Nell wants a way down to the river, and the bridge is posted at eight tons.",
+ "leads": [
+  "adele-pruitt",
+  "gordon-tibbs",
+  "nell-braddock",
+  "marcus-bell"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-10-25",
+   "at": 0,
+   "title": "Pretty pictures and no plumbing"
+  },
+  {
+   "day": 2,
+   "date": "2026-10-26",
+   "at": 152,
+   "title": "The number doubles"
+  },
+  {
+   "day": 3,
+   "date": "2026-10-27",
+   "at": 347,
+   "title": "Four point two on the gauge"
+  },
+  {
+   "day": 4,
+   "date": "2026-10-28",
+   "at": 509,
+   "title": "Forty children, twice a day"
+  },
+  {
+   "day": 5,
+   "date": "2026-10-29",
+   "at": 784,
+   "title": "Arithmetic and not a bet"
+  },
+  {
+   "day": 6,
+   "date": "2026-10-30",
+   "at": 983,
+   "title": "The sharpest question"
+  },
+  {
+   "day": 7,
+   "date": "2026-10-31",
+   "at": 1144,
+   "title": "Plain as a loom ticket"
+  },
+  {
+   "day": 8,
+   "date": "2026-11-01",
+   "at": 1352,
+   "title": "The sycamore"
+  },
+  {
+   "day": 9,
+   "date": "2026-11-02",
+   "at": 1414,
+   "title": "The mailbox"
+  },
+  {
+   "day": 10,
+   "date": "2026-11-03",
+   "at": 1575,
+   "title": "The water in front of the bow",
+   "mark": "election"
+  },
+  {
+   "day": 11,
+   "date": "2026-11-04",
+   "at": 1684,
+   "title": "The morning after",
+   "mark": "after"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 6,
+   "ms": 2967,
+   "day": 1,
+   "title": "Sunday, October 25",
+   "line": "Nine days to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 6,
+   "to": 100,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 100,
+   "to": 130,
+   "ms": 37707,
+   "id": "cce2ea4f",
+   "people": [
+    "adele-pruitt",
+    "nell-braddock"
+   ],
+   "place": "The Wheelhouse Diner",
+   "topic": "rent on Chestnut Row",
+   "title": "Adele said it before she lost her nerve",
+   "setup": "Adele had spent Saturday at the library, with the plan and a pencil.",
+   "lead": 5683,
+   "lines": [
+    {
+     "at": 121,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Nell, honey, sit down a minute — I want to say this before I lose my nerve.",
+      "I do worry what happens to your rent on Chestnut Row if that riverfront turns pretty."
+     ],
+     "ms": 10922,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 124,
+     "agentId": "nell-braddock",
+     "pages": [
+      "Adele, that’s exactly it — that’s the hole in the plan and I’ve been sitting with it too.",
+      "But the market commons page? String lights, a watercolor of a dog walker,",
+      "no line item I can find for a single protected lease on the Row."
+     ],
+     "ms": 15454,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 128,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Pretty pictures and no plumbing under them, same as I feared."
+     ],
+     "ms": 4448,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 130,
+   "to": 152,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 152,
+   "to": 157,
+   "ms": 2800,
+   "day": 2,
+   "title": "Monday, October 26"
+  },
+  {
+   "kind": "pass",
+   "from": 157,
+   "to": 202,
+   "ms": 2400
+  },
+  {
+   "kind": "news",
+   "from": 202,
+   "to": 236,
+   "at": 202,
+   "headline": "Engineering Report Doubles Main Street Bridge Repair Estimate to $6.8M",
+   "title": "The town had asked an engineer about the bridge. This was the answer.",
+   "ms": 18883,
+   "reaction": {
+    "agentId": "adele-pruitt",
+    "text": "Engine 2 needs eleven extra minutes to reach Chestnut Row — eleven minutes is a long time when it’s your chest, not your porch step, that’s failing.",
+    "pages": [
+     "Engine 2 needs eleven extra minutes to reach Chestnut Row —",
+     "eleven minutes is a long time when it’s your chest, not your porch step, that’s failing."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 236,
+   "to": 238,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 238,
+   "to": 261,
+   "ms": 30307,
+   "id": "7e18c3fc",
+   "people": [
+    "adele-pruitt",
+    "nell-braddock"
+   ],
+   "place": "Millbrook Free Library",
+   "topic": "the riverbank, and the bridge",
+   "title": "A foot past the anchor post",
+   "setup": "Adele had taught Nell every brick of that mill.",
+   "lead": 4283,
+   "lines": [
+    {
+     "at": 249,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I was out at the fence line Thursday",
+      "and that riverbank’s slumped another foot past the old anchor post since spring."
+     ],
+     "ms": 8334,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 257,
+     "agentId": "nell-braddock",
+     "pages": [
+      "Adele, that bank’s been chewing since before Dad passed,",
+      "that’s not erosion, that’s a countdown."
+     ],
+     "ms": 7098,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 259,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I’ve been so set on keeping the Harrow name on that riverbank",
+      "I let the bridge numbers just sit there scaring me instead of using them."
+     ],
+     "ms": 9392,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 1
+  },
+  {
+   "kind": "pass",
+   "from": 261,
+   "to": 306,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 306,
+   "to": 333,
+   "ms": 31848,
+   "id": "e8a4bed9",
+   "people": [
+    "gordon-tibbs",
+    "nell-braddock"
+   ],
+   "place": "Main Street Bridge",
+   "topic": "an honest number",
+   "title": "Gordon gave Nell the number without the hedge",
+   "setup": "Eight tons, the sign said now. Nell met Gordon under it.",
+   "lead": 4883,
+   "lines": [
+    {
+     "at": 324,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "Nell. Fitting place to meet."
+     ],
+     "ms": 2507,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 330,
+     "agentId": "nell-braddock",
+     "pages": [
+      "So before I decide which boat sinks, I need your honest pension number,",
+      "the one you keep almost giving me."
+     ],
+     "ms": 7686,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 331,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "Fair enough — here’s the number without the hedge.",
+      "Comptroller’s revised unfunded liability is $5.9 million; my card allocates $4.8 against it,",
+      "which means Pay Down Debt doesn’t close that gap, it shrinks it to about $1.1 million."
+     ],
+     "ms": 15572,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "nell-braddock",
+   "turnAt": 345,
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 333,
+   "to": 345,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 345,
+   "to": 346,
+   "ms": 13174,
+   "at": 345,
+   "agentId": "nell-braddock",
+   "was": "greenway",
+   "now": "roads",
+   "title": "A riverwalk that stopped at the bridge",
+   "setup": "What Adele admitted “landed harder than any spreadsheet,” Nell said.",
+   "after": "Nell let go of the greenway, and chose the bridge.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "gordon-tibbs",
+     "talkId": "e8a4bed9",
+     "note": "He walked her out onto the bridge and gave her the real pension number.",
+     "weight": 0.45
+    },
+    {
+     "kind": "talk",
+     "agentId": "adele-pruitt",
+     "talkId": "7e18c3fc",
+     "note": "She had let the bridge slide, she said, because she was thinking of the Harrow name.",
+     "weight": 0.4
+    },
+    {
+     "kind": "talk",
+     "agentId": "marcus-bell",
+     "talkId": "e0d22310",
+     "note": "He had asked whether the trail would ever reach his kids, or stop at the bridge.",
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 346,
+   "to": 347,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 347,
+   "to": 352,
+   "ms": 6233,
+   "day": 3,
+   "title": "Tuesday, October 27",
+   "line": "It rained. The river gauge read 4.2, and there was nobody on the water."
+  },
+  {
+   "kind": "pass",
+   "from": 352,
+   "to": 481,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 481,
+   "to": 503,
+   "ms": 33296,
+   "id": "c2a521c3",
+   "people": [
+    "marcus-bell",
+    "nell-braddock"
+   ],
+   "place": "Millbrook Farmers Market",
+   "topic": "a way down to the river",
+   "title": "The kayaks came second",
+   "setup": "It had rained all day. Marcus wanted to know if Nell still meant it.",
+   "lead": 5683,
+   "lines": [
+    {
+     "at": 494,
+     "agentId": "marcus-bell",
+     "pages": [
+      "Hey, Nell — good, you’re exactly who I wanted to run into.",
+      "You still there with roads after everything, or has the put-in been tugging you back?"
+     ],
+     "ms": 9922,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 498,
+     "agentId": "nell-braddock",
+     "pages": [
+      "I want that put-in so bad I can taste it.",
+      "Adele — Adele, of all people — told me she let that bridge slide in her own head,",
+      "and if she can put the ruins second, I can put my kayaks second too."
+     ],
+     "ms": 13337,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 501,
+     "agentId": "marcus-bell",
+     "pages": [
+      "Clap-clap — good look, Nell, seriously."
+     ],
+     "ms": 3154,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 2
+  },
+  {
+   "kind": "pass",
+   "from": 503,
+   "to": 509,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 509,
+   "to": 514,
+   "ms": 2800,
+   "day": 4,
+   "title": "Wednesday, October 28"
+  },
+  {
+   "kind": "pass",
+   "from": 514,
+   "to": 627,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 627,
+   "to": 663,
+   "ms": 30973,
+   "id": "be209868",
+   "people": [
+    "adele-pruitt",
+    "cass-malone"
+   ],
+   "place": "Main Street Bridge",
+   "topic": "forty children",
+   "title": "Adele met Cass on the bridge",
+   "setup": "Cass had driven Bus 7 over that bridge for years.",
+   "lead": 4417,
+   "lines": [
+    {
+     "at": 640,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Cass, I didn’t know you crossed here every morning.",
+      "Forty children, twice a day."
+     ],
+     "ms": 6157,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 643,
+     "agentId": "cass-malone",
+     "pages": [
+      "I cross this deck every morning with a busload of babies,",
+      "and I feel every one of those weight-limit signs in my back teeth."
+     ],
+     "ms": 8745,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 659,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I think you’ve gone and moved me, Cass —",
+      "I still want that bench where the dye house door stood,",
+      "but not badly enough to gamble on your brakes."
+     ],
+     "ms": 10454,
+     "tone": "neutral",
+     "trimmed": true
+    }
+   ],
+   "turned": "adele-pruitt",
+   "turnAt": 672,
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 663,
+   "to": 672,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 672,
+   "to": 673,
+   "ms": 11588,
+   "at": 672,
+   "agentId": "adele-pruitt",
+   "was": "greenway",
+   "now": "roads",
+   "title": "What Walter would have done",
+   "setup": "“Walter fixed what was broken,” Adele said of her husband.",
+   "after": "She chose the bridge over the ruins.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "cass-malone",
+     "talkId": "be209868",
+     "note": "Her bus weighed twelve tons. The sign said eight. She had forty children aboard.",
+     "weight": 0.9
+    },
+    {
+     "kind": "talk",
+     "agentId": "nell-braddock",
+     "talkId": "c1faf0ff",
+     "note": "She had weighed the riverbank against the bridge, honestly, with Adele listening.",
+     "weight": 0.5
+    },
+    {
+     "kind": "talk",
+     "agentId": "gordon-tibbs",
+     "talkId": "851a738d",
+     "note": "He never did bring her a price for saving just the wall.",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 673,
+   "to": 784,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 784,
+   "to": 788,
+   "ms": 2800,
+   "day": 5,
+   "title": "Thursday, October 29"
+  },
+  {
+   "kind": "pass",
+   "from": 788,
+   "to": 815,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 815,
+   "to": 837,
+   "ms": 47336,
+   "id": "9b2df509",
+   "people": [
+    "adele-pruitt",
+    "gordon-tibbs"
+   ],
+   "place": "Chestnut Row",
+   "topic": "Theo, and the weave room floor",
+   "title": "What Adele would tell her grandson",
+   "setup": "Theo had asked his grandmother what a loom was. She had only chain-link to show.",
+   "lead": 6483,
+   "lines": [
+    {
+     "at": 826,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I keep thinking about Theo, how he’s never going to see that weave room floor",
+      "his grandfather walked for eighteen years.",
+      "But I’ll tell you plain, Gordon, Cass has got me thinking about that bridge",
+      "and I don’t know how I look Theo in the eye and pick a walking path over that."
+     ],
+     "ms": 18810,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 832,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "So here’s where I land, for the record — I’m still voting to pay the debt down,",
+      "because it’s the one option that’s arithmetic and not a bet."
+     ],
+     "ms": 9686,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 835,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Mind you, Gordon, “arithmetic and not a bet” sounds fine sitting at your kitchen table,",
+      "but Cass isn’t doing arithmetic, she’s counting heads on a bus every morning."
+     ],
+     "ms": 11157,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 3
+  },
+  {
+   "kind": "pass",
+   "from": 837,
+   "to": 841,
+   "ms": 7000
+  },
+  {
+   "kind": "news",
+   "from": 841,
+   "to": 860,
+   "at": 841,
+   "headline": "Anonymous Donor Pledges $2M Match for the Riverwalk Greenway",
+   "title": "The letter was read aloud twice on the diner porch. Nobody had signed it.",
+   "ms": 16074,
+   "reaction": {
+    "agentId": "nell-braddock",
+    "text": "I don’t have it in me to trade Adele’s porch for a ribbon-cutting with a donor plaque I can’t read.",
+    "pages": [
+     "I don’t have it in me to trade Adele’s porch",
+     "for a ribbon-cutting with a donor plaque I can’t read."
+    ]
+   }
+  },
+  {
+   "kind": "pass",
+   "from": 860,
+   "to": 983,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 983,
+   "to": 988,
+   "ms": 2800,
+   "day": 6,
+   "title": "Friday, October 30"
+  },
+  {
+   "kind": "pass",
+   "from": 988,
+   "to": 1003,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1003,
+   "to": 1026,
+   "ms": 39251,
+   "id": "5f438c46",
+   "people": [
+    "adele-pruitt",
+    "gordon-tibbs"
+   ],
+   "place": "Chestnut Row",
+   "topic": "a crack in the index card",
+   "title": "Adele asked the sharpest question",
+   "setup": "Gordon carried his arithmetic on an index card.",
+   "lead": 4283,
+   "lines": [
+    {
+     "at": 1010,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I’ve been turning that figure over all week — five hundred forty thousand dollars a year,",
+      "and wondering if paying down debt just frees up money",
+      "that never actually gets spent on the bridge at all."
+     ],
+     "ms": 13572,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1016,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "For the record, Adele, that’s the sharpest question anyone’s put to me on this whole business,",
+      "and my index card doesn’t answer it cleanly."
+     ],
+     "ms": 9627,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1024,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "A promise on a future warrant is no different than a rendering with the smokestack left out.",
+      "“Maybe next annual meeting” isn’t a plank on that bridge deck."
+     ],
+     "ms": 10569,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "gordon-tibbs",
+   "turnAt": 1136,
+   "before": 4
+  },
+  {
+   "kind": "pass",
+   "from": 1026,
+   "to": 1136,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1136,
+   "to": 1137,
+   "ms": 13017,
+   "at": 1136,
+   "agentId": "gordon-tibbs",
+   "was": "bonds",
+   "now": "undecided",
+   "title": "What thirty-four years had taught him",
+   "setup": "Adele and Marcus had each found “the same crack” in his index card.",
+   "after": "Gordon no longer knew how he would vote.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "adele-pruitt",
+     "talkId": "5f438c46",
+     "note": "The money it freed would need another vote, she said, and a vote can go either way.",
+     "weight": 0.35
+    },
+    {
+     "kind": "talk",
+     "agentId": "marcus-bell",
+     "talkId": "51f9dfb0",
+     "note": "He had found the same soft spot by himself, at the library.",
+     "weight": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1137,
+   "to": 1144,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1144,
+   "to": 1148,
+   "ms": 4233,
+   "day": 7,
+   "title": "Saturday, October 31",
+   "line": "The harvest fair was on across the river."
+  },
+  {
+   "kind": "pass",
+   "from": 1148,
+   "to": 1221,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1221,
+   "to": 1243,
+   "ms": 42846,
+   "id": "0c9e6502",
+   "people": [
+    "adele-pruitt",
+    "gordon-tibbs"
+   ],
+   "place": "Millbrook Farmers Market",
+   "topic": "a promise and a repair",
+   "title": "Say that number again, slower",
+   "setup": "Adele found Gordon at the market.",
+   "lead": 3400,
+   "lines": [
+    {
+     "at": 1229,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Now say that number again slower, because you’ve got my attention —",
+      "half a million dollars a year going out of this town just to feed old debt?",
+      "Which is it — money already bleeding out,",
+      "or money we’d only start keeping if we vote to pay it down?"
+     ],
+     "ms": 17046,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1235,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "Fair catch, Adele, and for the record you’re right to press it.",
+      "What it does NOT do is guarantee a dime of it ever becomes a bridge repair,",
+      "because that’s a separate warrant, a separate vote, years out."
+     ],
+     "ms": 13925,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1241,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Well, there it is, plain as Walter’s handwriting on a loom ticket —",
+      "no dime promised, no dime owed."
+     ],
+     "ms": 7275,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "turned": "gordon-tibbs",
+   "turnAt": 1251,
+   "before": 5
+  },
+  {
+   "kind": "pass",
+   "from": 1243,
+   "to": 1251,
+   "ms": 4000
+  },
+  {
+   "kind": "turn",
+   "from": 1251,
+   "to": 1252,
+   "ms": 11429,
+   "at": 1251,
+   "agentId": "gordon-tibbs",
+   "was": "undecided",
+   "now": "roads",
+   "title": "An emergency, not a rendering",
+   "setup": "“Adele made me say the quiet part out loud,” Gordon said.",
+   "after": "The old town clerk chose the bridge.",
+   "because": [
+    {
+     "kind": "talk",
+     "agentId": "adele-pruitt",
+     "talkId": "0c9e6502",
+     "note": "His plan did not bind the town to fix a thing, and she had made him say so.",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 1252,
+   "to": 1352,
+   "ms": 4800
+  },
+  {
+   "kind": "card",
+   "from": 1352,
+   "to": 1357,
+   "ms": 2800,
+   "day": 8,
+   "title": "Sunday, November 1"
+  },
+  {
+   "kind": "pass",
+   "from": 1357,
+   "to": 1377,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1377,
+   "to": 1394,
+   "ms": 39573,
+   "id": "07ec4ece",
+   "people": [
+    "adele-pruitt",
+    "nell-braddock"
+   ],
+   "place": "The Wheelhouse Diner",
+   "topic": "the sycamore",
+   "title": "They would sandbag it themselves",
+   "setup": "Adele had been out to the fence line again.",
+   "lead": 4017,
+   "lines": [
+    {
+     "at": 1386,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "Root ball of that old sycamore’s half hanging in the water now."
+     ],
+     "ms": 4566,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 1389,
+     "agentId": "nell-braddock",
+     "pages": [
+      "That’s the one you showed me the roots ate through the old flume gate, right?",
+      "Part of me wants to say screw it, we sandbag it ourselves.",
+      "A slumped bank is a five-year problem, a posted bridge that fails is a five-week problem."
+     ],
+     "ms": 15336,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 1392,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "But a fire truck stuck on the wrong side of Main Street while some child’s house burns —",
+      "no ruin is worth that, not even his.",
+      "We sandbag it ourselves if we have to, like you said, and we vote the bridge Tuesday."
+     ],
+     "ms": 14454,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 6
+  },
+  {
+   "kind": "pass",
+   "from": 1394,
+   "to": 1414,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1414,
+   "to": 1419,
+   "ms": 2900,
+   "day": 9,
+   "title": "Monday, November 2",
+   "line": "One day to the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 1419,
+   "to": 1438,
+   "ms": 2400
+  },
+  {
+   "kind": "talk",
+   "from": 1438,
+   "to": 1460,
+   "ms": 39753,
+   "id": "ea5fc460",
+   "people": [
+    "adele-pruitt",
+    "gordon-tibbs"
+   ],
+   "place": "Chestnut Row",
+   "topic": "the ruins, and the bridge",
+   "title": "Walter’s name on the mailbox",
+   "setup": "It rained on Chestnut Row. Neither of them went in.",
+   "lead": 4550,
+   "lines": [
+    {
+     "at": 1449,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I was just passing the mailbox — Walter’s name’s still on it, mind you —",
+      "I won’t pretend it doesn’t feel like I’m choosing to let the dye house finish dying."
+     ],
+     "ms": 10686,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 1453,
+     "agentId": "gordon-tibbs",
+     "pages": [
+      "You can want the ruins and still vote the bridge, those aren’t contradictions.",
+      "Nell and every kid on that bus outrank the dye house on my index card,",
+      "and I think you know that’s not nothing coming from me."
+     ],
+     "ms": 14101,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 1458,
+     "agentId": "adele-pruitt",
+     "pages": [
+      "I’ll stand up in that gymnasium and say roads, same as you,",
+      "with Walter’s name on the mailbox and my hand not quite steady about it."
+     ],
+     "ms": 9216,
+     "tone": "positive",
+     "trimmed": true
+    }
+   ],
+   "before": 6
+  },
+  {
+   "kind": "pass",
+   "from": 1460,
+   "to": 1575,
+   "ms": 3600
+  },
+  {
+   "kind": "card",
+   "from": 1575,
+   "to": 1579,
+   "ms": 2900,
+   "day": 10,
+   "title": "Tuesday, November 3",
+   "line": "The day of the vote."
+  },
+  {
+   "kind": "pass",
+   "from": 1579,
+   "to": 1592,
+   "ms": 2400
+  },
+  {
+   "kind": "vote",
+   "from": 1592,
+   "to": 1593,
+   "ms": 8719,
+   "agentId": "marcus-bell",
+   "title": "It was the first vote Marcus had cast in Millbrook.",
+   "reason": "Fourteen kids at practice, eleven pairs of cleats. Run the math on that before you run mine.",
+   "eligible": true
+  },
+  {
+   "kind": "vote",
+   "from": 1593,
+   "to": 1594,
+   "ms": 5940,
+   "agentId": "nell-braddock",
+   "title": "Nell voted at seven in the morning.",
+   "reason": "If the greenway raises Chestnut Row rents, do I win the river and lose my house?",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 1594,
+   "to": 1613,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 1613,
+   "to": 1639,
+   "ms": 39775,
+   "id": "82d6caf9",
+   "people": [
+    "marcus-bell",
+    "nell-braddock"
+   ],
+   "place": "The Wheelhouse Diner",
+   "topic": "who stays",
+   "title": "The water in front of Nell’s bow",
+   "setup": "Noon at the diner. They had both voted, and neither could leave it alone.",
+   "lead": 6017,
+   "lines": [
+    {
+     "at": 1628,
+     "agentId": "marcus-bell",
+     "pages": [
+      "Nell, I keep coming back to the two families I lost off the roster this year —",
+      "would a nicer riverwalk have kept them? Nah.",
+      "But a bridge that isn’t posted, a Fields that doesn’t flood nine practices a spring —",
+      "that’s the kind of thing that makes a family think “we can actually build a life here.”"
+     ],
+     "ms": 20104,
+     "tone": "negative",
+     "trimmed": true
+    },
+    {
+     "at": 1632,
+     "agentId": "nell-braddock",
+     "pages": [
+      "Okay, that lands hard, Marcus.",
+      "I still love that greenway plan, I’ve read it more times than I should admit.",
+      "The water in front of my bow right now is the bridge and the Fields."
+     ],
+     "ms": 12454,
+     "tone": "positive",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 8
+  },
+  {
+   "kind": "pass",
+   "from": 1639,
+   "to": 1669,
+   "ms": 7000
+  },
+  {
+   "kind": "vote",
+   "from": 1669,
+   "to": 1670,
+   "ms": 6950,
+   "agentId": "adele-pruitt",
+   "title": "Adele voted that evening.",
+   "reason": "Walter would say fix the bridge first. He fixed things. That was his answer to everything.",
+   "eligible": true
+  },
+  {
+   "kind": "vote",
+   "from": 1670,
+   "to": 1671,
+   "ms": 5868,
+   "agentId": "gordon-tibbs",
+   "title": "Gordon voted against his own index card.",
+   "reason": "A tax cut is a hope, a bridge repair is an appropriation.",
+   "eligible": true
+  },
+  {
+   "kind": "pass",
+   "from": 1671,
+   "to": 1681,
+   "ms": 7000
+  },
+  {
+   "kind": "count",
+   "from": 1681,
+   "to": 1684,
+   "ms": 39867,
+   "title": "At half past eight the town had its answer.",
+   "closing": [
+    {
+     "agentId": "marcus-bell",
+     "text": "Clap-clap — that’s the count I stood in the back of that gym hoping for.",
+     "pages": [
+      "Clap-clap — that’s the count I stood in the back of that gym hoping for."
+     ],
+     "ms": 5385
+    },
+    {
+     "agentId": "nell-braddock",
+     "text": "Some part of me, the girl who does 61 rentals in a July with no put-in, feels the greenway drifting further downstream.",
+     "pages": [
+      "Some part of me, the girl who does 61 rentals in a July with no put-in,",
+      "feels the greenway drifting further downstream."
+     ],
+     "ms": 8741
+    },
+    {
+     "agentId": "gordon-tibbs",
+     "text": "The debt question doesn’t vanish because it lost tonight; a repriced pension liability doesn’t disappear on a losing vote, it just waits its turn.",
+     "pages": [
+      "The debt question doesn’t vanish because it lost tonight;",
+      "a repriced pension liability doesn’t disappear on a losing vote, it just waits its turn."
+     ],
+     "ms": 10329
+    },
+    {
+     "agentId": "adele-pruitt",
+     "text": "Walter’s smokestack keeps holding up the sky with no one but me checking on it most mornings.",
+     "pages": [
+      "Walter’s smokestack keeps holding up the sky",
+      "with no one but me checking on it most mornings."
+     ],
+     "ms": 7212
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "from": 1684,
+   "to": 1688,
+   "ms": 2900,
+   "day": 11,
+   "title": "Wednesday, November 4",
+   "line": "The morning after."
+  },
+  {
+   "kind": "pass",
+   "from": 1688,
+   "to": 1770,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "bonds": 3,
+    "greenway": 6,
+    "roads": 3,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 131,
+   "day": 1,
+   "counts": {
+    "bonds": 3,
+    "greenway": 6,
+    "roads": 4,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 347,
+   "day": 2,
+   "counts": {
+    "bonds": 3,
+    "greenway": 5,
+    "roads": 5,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 509,
+   "day": 3,
+   "counts": {
+    "bonds": 3,
+    "greenway": 4,
+    "roads": 5,
+    "undecided": 4
+   }
+  },
+  {
+   "at": 678,
+   "day": 4,
+   "counts": {
+    "bonds": 3,
+    "greenway": 3,
+    "roads": 7,
+    "undecided": 3
+   }
+  },
+  {
+   "at": 983,
+   "day": 5,
+   "counts": {
+    "bonds": 3,
+    "greenway": 4,
+    "roads": 7,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 1138,
+   "day": 6,
+   "counts": {
+    "bonds": 2,
+    "greenway": 5,
+    "roads": 7,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 1254,
+   "day": 7,
+   "counts": {
+    "bonds": 2,
+    "greenway": 4,
+    "roads": 8,
+    "undecided": 2
+   }
+  }
+ ],
+ "ms": 725707
+}

@@ -1,0 +1,344 @@
+{
+ "version": 1,
+ "scenario": "nj11-2026",
+ "feed": "one-day",
+ "town": "montclair",
+ "events": 883,
+ "premise": "Rabbi Goldstein knows how he means to vote and cannot make his peace with it. On his walk he tells everyone he meets. This is one day in Montclair.",
+ "leads": [
+  "rabbi-daniel-goldstein",
+  "priya-patel",
+  "jordan-williams",
+  "margaret-\"peggy\"-o'brien",
+  "sarah-&-david-chen"
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": null,
+   "at": 0,
+   "title": "The rabbi’s walk"
+  }
+ ],
+ "steps": [
+  {
+   "kind": "card",
+   "from": 0,
+   "to": 10,
+   "ms": 2800,
+   "day": 1,
+   "title": "One day in Montclair"
+  },
+  {
+   "kind": "pass",
+   "from": 10,
+   "to": 87,
+   "ms": 2600
+  },
+  {
+   "kind": "talk",
+   "from": 87,
+   "to": 253,
+   "ms": 20187,
+   "id": "93379f54",
+   "people": [
+    "margaret-\"peggy\"-o'brien",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Anderson Park",
+   "topic": "how he means to vote",
+   "title": "What Rabbi Goldstein told Peggy",
+   "setup": "Peggy caught Rabbi Goldstein on his walk.",
+   "lead": 3883,
+   "lines": [
+    {
+     "at": 144,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "I’ve been thinking about this special election and it’s got me worried."
+     ],
+     "ms": 5036,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 169,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "Look, I understand that anxiety completely.",
+      "And yet…",
+      "I’m not voting for Mejia."
+     ],
+     "ms": 7620,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 251,
+     "agentId": "margaret-\"peggy\"-o'brien",
+     "pages": [
+      "Well, isn’t that something."
+     ],
+     "ms": 2448,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 253,
+   "to": 395,
+   "ms": 7000
+  },
+  {
+   "kind": "talk",
+   "from": 395,
+   "to": 538,
+   "ms": 31980,
+   "id": "dbdea37a",
+   "people": [
+    "sarah-&-david-chen",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Bay Street Station",
+   "topic": "his vote, and his faith",
+   "title": "Sarah had wanted to ask him for weeks",
+   "setup": "Sarah asked him how he squared his vote with what he taught.",
+   "lead": 5150,
+   "lines": [
+    {
+     "at": 508,
+     "agentId": "sarah-&-david-chen",
+     "pages": [
+      "Look, I’ve been wanting to talk to you since that conversation at the Bradford event."
+     ],
+     "ms": 6470,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 520,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "Look, Sarah, you’re asking the exact question I ask myself every morning.",
+      "You’re right — Reform Judaism is unequivocal on reproductive autonomy."
+     ],
+     "ms": 10532,
+     "tone": "negative",
+     "trimmed": true,
+     "key": true
+    },
+    {
+     "at": 536,
+     "agentId": "sarah-&-david-chen",
+     "pages": [
+      "Daniel, I — God, that’s honest. And painful to hear.",
+      "I understand why October 7th changed everything for you, I really do."
+     ],
+     "ms": 8628,
+     "tone": "negative",
+     "trimmed": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 538,
+   "to": 562,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 562,
+   "to": 563,
+   "ms": 10793,
+   "at": 562,
+   "agentId": "rabbi-daniel-goldstein",
+   "was": "hathaway",
+   "now": "undecided",
+   "title": "What he had taught for thirty years",
+   "setup": "“I need to sit with this discomfort longer,” he said.",
+   "after": "Rabbi Goldstein let go of Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "He worried about his freedom to pray. Miguel, in Dover, worried about being deported.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 563,
+   "to": 567,
+   "ms": 6000
+  },
+  {
+   "kind": "turn",
+   "from": 567,
+   "to": 568,
+   "ms": 14833,
+   "at": 567,
+   "agentId": "priya-patel",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "The people in the shop",
+   "setup": "Priya thought of who shopped at Saffron & Silk, and who worked there.",
+   "after": "She leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "The people she paid could lose their insurance. Some of her customers were afraid.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "turn",
+   "from": 568,
+   "to": 569,
+   "ms": 10317,
+   "at": 568,
+   "agentId": "jordan-williams",
+   "was": "undecided",
+   "now": "mejia",
+   "title": "Jordan meant to vote after all",
+   "setup": "Until that day Jordan had been a “might not vote.”",
+   "after": "He leaned toward Mejia.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "He had aged off his mother’s plan. Now she could lose the help that paid for it.",
+     "weight": 1
+    },
+    {
+     "kind": "own",
+     "weight": 1,
+     "note": "Half the people he worked with lived in Dover, where the raids were."
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 569,
+   "to": 638,
+   "ms": 6000
+  },
+  {
+   "kind": "talk",
+   "from": 638,
+   "to": 716,
+   "ms": 29637,
+   "id": "be57bb0c",
+   "people": [
+    "priya-patel",
+    "rabbi-daniel-goldstein"
+   ],
+   "place": "Watchung Plaza",
+   "topic": "a scarf, and a vote",
+   "title": "The scarf took three visits",
+   "setup": "Priya asked about the scarf first, and then about his vote.",
+   "lead": 5083,
+   "lines": [
+    {
+     "at": 686,
+     "agentId": "priya-patel",
+     "pages": [
+      "Rabbi Goldstein! Good to see you —",
+      "how’s your wife enjoying that scarf you took forever to pick out?",
+      "Listen, I’ve been thinking about this election."
+     ],
+     "ms": 10749,
+     "tone": "neutral"
+    },
+    {
+     "at": 698,
+     "agentId": "rabbi-daniel-goldstein",
+     "pages": [
+      "That scarf took me three visits because Miriam has very specific taste",
+      "and I have very little eye for color."
+     ],
+     "ms": 7804,
+     "tone": "neutral",
+     "trimmed": true
+    },
+    {
+     "at": 714,
+     "agentId": "priya-patel",
+     "pages": [
+      "That’s exactly where I’m stuck too — just from the other direction."
+     ],
+     "ms": 4801,
+     "tone": "neutral",
+     "trimmed": true,
+     "key": true
+    }
+   ],
+   "before": 0
+  },
+  {
+   "kind": "pass",
+   "from": 716,
+   "to": 859,
+   "ms": 7000
+  },
+  {
+   "kind": "turn",
+   "from": 859,
+   "to": 860,
+   "ms": 9207,
+   "at": 859,
+   "agentId": "rabbi-daniel-goldstein",
+   "was": "undecided",
+   "now": "hathaway",
+   "title": "A vote from moral loneliness",
+   "setup": "“This is not a vote I’m proud of,” he said.",
+   "after": "Rabbi Goldstein went back to Hathaway.",
+   "because": [
+    {
+     "kind": "own",
+     "note": "He had gone back and forth for weeks. In the end it was one thing, and it was Israel.",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "kind": "pass",
+   "from": 860,
+   "to": 883,
+   "ms": 7000
+  }
+ ],
+ "river": [
+  {
+   "at": 0,
+   "day": 1,
+   "counts": {
+    "hathaway": 1,
+    "mejia": 4,
+    "undecided": 2
+   }
+  },
+  {
+   "at": 570,
+   "day": 1,
+   "counts": {
+    "mejia": 6,
+    "undecided": 1
+   }
+  },
+  {
+   "at": 867,
+   "day": 1,
+   "counts": {
+    "hathaway": 1,
+    "mejia": 6
+   }
+  }
+ ],
+ "ms": 172354
+}

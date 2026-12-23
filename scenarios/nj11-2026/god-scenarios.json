@@ -10,7 +10,7 @@
   {
     "id": "healthcare-increase",
     "name": "Healthcare Premiums Increase 20%",
-    "description": "New Jersey insurance commissioner announces that ACA marketplace premiums will increase by 20% next quarter due to the removal of enhanced subsidies in the One Big Beautiful Bill.",
+    "description": "New rates come out for New Jersey's ACA marketplace, and health insurance premiums go up another 20% next year. The extra subsidies ran out at the end of 2025 and the One Big Beautiful Bill did not extend them. Some families say they will go without and take the risk.",
     "category": "healthcare",
     "expected_impact": "Strong shift toward Mejia across Dover and Montclair. Parsippany healthcare workers galvanized. Randolph concerned about costs but split on solution.",
     "affected_towns": ["dover", "montclair", "parsippany", "randolph"]
@@ -24,43 +24,43 @@
     "affected_towns": ["parsippany", "dover", "randolph"]
   },
   {
-    "id": "gateway-reversal",
-    "name": "Hathaway Reverses Gateway Tunnel Position",
-    "description": "Joe Hathaway announces he can no longer support the Gateway Tunnel project, citing cost overruns. This reverses his previous pro-Gateway stance shared with Mejia.",
+    "id": "gateway-stops",
+    "name": "Work Stops on the Gateway Tunnel",
+    "description": "Work on the Gateway tunnel is shut down. The federal money is held up, the crews are sent home, and nobody can say when they will be back.",
     "category": "infrastructure",
-    "expected_impact": "NJ Transit commuters in all towns shift toward Mejia. Randolph commuters especially affected. Montclair transit-dependent residents alarmed.",
+    "expected_impact": "Commuters in every town are sore about it, Randolph's most of all. Mejia and Hathaway are both for the tunnel, so it should harden more people than it moves.",
     "affected_towns": ["randolph", "montclair", "parsippany", "dover"]
   },
   {
     "id": "school-cuts",
     "name": "Morris County School Funding Cuts",
-    "description": "New Jersey announces a 15% reduction in state aid to Morris County school districts, effective next fiscal year. Randolph and Parsippany schools expected to be hardest hit.",
+    "description": "New Jersey cuts state aid to Morris County school districts by 15%, starting next school year. Dover's schools, which lean on that money the most, stand to lose the most.",
     "category": "education",
-    "expected_impact": "Parents in Randolph and Parsippany shift focus to education. Undecided suburban parents may break toward whichever candidate addresses this. Dover less affected.",
-    "affected_towns": ["randolph", "parsippany", "montclair"]
+    "expected_impact": "Parents in Dover, Randolph and Parsippany shift focus to education. Undecided suburban parents may break toward whichever candidate addresses this. Montclair, in Essex County, looks on.",
+    "affected_towns": ["dover", "randolph", "parsippany"]
   },
   {
     "id": "rent-control",
-    "name": "Mejia Endorses Statewide Rent Control",
-    "description": "Analilia Mejia announces support for statewide rent control legislation, capping annual increases at 3%. Landlord associations immediately condemn the proposal.",
+    "name": "A Statewide Cap on Rents",
+    "description": "A proposal in Trenton would cap rent increases across New Jersey at 3% a year. Tenants fill the hearing room, and so do landlords.",
     "category": "housing",
-    "expected_impact": "Renters in Dover and Montclair rally to Mejia. Property owners in Randolph and Parsippany push toward Hathaway. Sharp class divide visible.",
+    "expected_impact": "Renters in Dover and Montclair are for it. Owners in Randolph and Parsippany are not. Nothing in this package says where a candidate stands on it, so see whose argument it helps.",
     "affected_towns": ["dover", "montclair", "randolph", "parsippany"]
   },
   {
-    "id": "trump-endorsement",
-    "name": "Trump Endorses Hathaway",
-    "description": "Former President Trump posts on Truth Social endorsing Joe Hathaway, calling him 'a great young Republican who will fight for New Jersey.' Hathaway's campaign has not yet responded.",
+    "id": "one-vote-house",
+    "name": "The House Comes Down to One Vote",
+    "description": "A resignation in Congress leaves the House split by a single vote. Whoever wins this seat decides which party runs it.",
     "category": "national_politics",
-    "expected_impact": "Polarizing. Strengthens Hathaway with base Republicans in Randolph. Pushes unaffiliated voters in Montclair and Parsippany away. Dover largely indifferent to national politics.",
+    "expected_impact": "Polarizing. People with a party hold on to it harder, in Randolph and in Montclair. The unaffiliated ask whether either candidate would ever vote against their own side.",
     "affected_towns": ["randolph", "montclair", "parsippany", "dover"]
   },
   {
     "id": "community-award",
     "name": "Dover Restaurant Wins Regional Award",
-    "description": "La Finca, Carlos Restrepo's Colombian restaurant on Blackwell Street, wins 'Best New Jersey Restaurant' from NJ Monthly magazine. National media picks up the story as a symbol of immigrant entrepreneurship.",
+    "description": "La Finca, Carlos Restrepo's restaurant on Blackwell Street, is named the best in the state by a New Jersey magazine. By Saturday there is a line out the door.",
     "category": "community",
-    "expected_impact": "Positive community sentiment in Dover. Humanizes immigrant story across all towns. Subtle pro-Mejia effect as narrative aligns with her immigration stance.",
+    "expected_impact": "Dover is pleased, and so is anybody who has eaten there. It is about dinner and not about the ballot, so nobody should change their mind over it.",
     "affected_towns": ["dover", "montclair", "parsippany", "randolph"]
   }
 ]
