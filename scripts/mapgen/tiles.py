@@ -47,7 +47,7 @@ fern and flower tiles used here.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 TILESET_IMAGE = "frontend/public/assets/tilesets/rpg-tileset.png"
 TILE_SIZE = 16
@@ -133,7 +133,11 @@ class Blob:
     its top-left corner, and so on. ``fringe_*`` are optional overhang tiles
     drawn OUTSIDE the patch (they overlap the neighbour terrain). ``hole_nw``
     is placed at the top-left tile of a 2x2 concave hole cut into this
-    material (i.e. it is the inverse corner piece).
+    material (i.e. it is the inverse corner piece). ``thin`` holds the
+    pieces of a patch one tile wide, keyed by its open sides in the order
+    n s w e (``ns``, ``nwe`` ...); a blob without them shows one edge only.
+    ``inner`` holds fills with one corner cut (``nw`` ...), for the inside of
+    a bend.
     """
 
     name: str
@@ -154,6 +158,8 @@ class Blob:
     hole_ne: int = 0
     hole_sw: int = 0
     hole_se: int = 0
+    thin: dict[str, int] = field(default_factory=dict, hash=False)
+    inner: dict[str, int] = field(default_factory=dict, hash=False)
 
     def edge_tiles(self) -> dict[str, object]:
         return {

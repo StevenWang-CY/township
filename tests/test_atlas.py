@@ -1,22 +1,24 @@
 """The District Atlas assets keep their contract for every shipped scenario.
 
-``overworld-sites.json`` is v2 with a pad rect and a walk loop per town, the
-overworld PNGs are the panel's native size, every pad on the composed canvas
-holds real buildings, and every town has a crisp, non-blank postcard whose
-``POSTCARD`` crop lies inside its map.
+``overworld-sites.json`` is v2 with a pad rect and a walk loop per town and a
+painted way between every two, the overworld PNGs are the panel's native size,
+every pad holds real buildings and an empty street, and every town has a crisp,
+non-blank postcard whose ``POSTCARD`` crop lies inside its map.
 """
 
 from __future__ import annotations
 
 import importlib
+import itertools
 import json
+import math
 from pathlib import Path
 
 import pytest
 from conftest import REPO_ROOT
 from PIL import Image
 
-from scripts.mapgen import overworld, render_postcards
+from scripts.mapgen import atlas_land, overworld, render_postcards, render_preview
 
 SCENARIOS = Path(REPO_ROOT) / "scenarios"
 MAPS = Path(REPO_ROOT) / "frontend/public/assets/maps"
@@ -43,16 +45,17 @@ def _town_ids(scenario: str) -> set[str]:
 
 @pytest.fixture(scope="module")
 def composed() -> dict[str, overworld.Overworld]:
-    """The composed canvases (no files written) — one per shipped scenario."""
+    """The composed maps (no files written), one per shipped scenario."""
     return {scenario: overworld.compose_overworld(scenario) for scenario in SHIPPED}
 
 
 @pytest.mark.parametrize("scenario", SHIPPED)
-def test_sites_document_is_v2_with_a_pad_and_walk_per_town(scenario):
+def test_sites_document_is_v2_with_a_pad_and_walk_per_town(scenario, composed):
     doc = _sites(scenario)
     assert doc["version"] == 2
     assert doc["image"]["width"] == overworld.OUT_W == 960
     assert doc["image"]["height"] == overworld.OUT_H == 608
+    assert doc["sites"] == composed[scenario].sites(), "run make maps"
     by_id = {site["id"]: site for site in doc["sites"]}
     assert set(by_id) == _town_ids(scenario)
     for site in doc["sites"]:
@@ -75,34 +78,47 @@ def test_sites_document_is_v2_with_a_pad_and_walk_per_town(scenario):
 
 
 @pytest.mark.parametrize("scenario", SHIPPED)
+def test_a_painted_way_joins_every_two_towns(scenario, composed):
+    """From the middle of one street to the middle of the other, in the order
+    the towns are named, and never off the picture."""
+    doc = _sites(scenario)
+    assert doc["routes"] == composed[scenario].routes(), "run make maps"
+    streets = {
+        site["id"]: (site["x"], site["pad"]["y"] * T + atlas_land.STREET * T)
+        for site in doc["sites"]
+    }
+    joined = {frozenset(route["between"]) for route in doc["routes"]}
+    assert joined == {frozenset(pair) for pair in itertools.combinations(streets, 2)}
+    for route in doc["routes"]:
+        assert route["kind"] in ("road", "rail") and len(route["line"]) >= 2
+        for town, end in zip(route["between"], (route["line"][0], route["line"][-1]), strict=True):
+            assert math.dist(streets[town], end) <= T, f"{route['between']} does not reach {town}"
+        for x, y in route["line"]:
+            assert 0 <= x <= overworld.OUT_W and 0 <= y <= overworld.OUT_H
+
+
+@pytest.mark.parametrize("scenario", SHIPPED)
 def test_pads_do_not_overlap_and_hold_buildings(scenario, composed):
     o = composed[scenario]
-    doc = _sites(scenario)
-    rects = {site["id"]: site["pad"] for site in doc["sites"]}
-    ids = sorted(rects)
-    for i, a in enumerate(ids):
-        ra = rects[a]
-        for b in ids[i + 1 :]:
-            rb = rects[b]
-            apart = (
-                ra["x"] + ra["w"] <= rb["x"]
-                or rb["x"] + rb["w"] <= ra["x"]
-                or ra["y"] + ra["h"] <= rb["y"]
-                or rb["y"] + rb["h"] <= ra["y"]
-            )
-            assert apart, f"pads {a} and {b} overlap"
+    rects = {site["id"]: site["pad"] for site in _sites(scenario)["sites"]}
+    for a, b in itertools.combinations(rects.values(), 2):
+        apart = (
+            a["x"] + a["w"] <= b["x"]
+            or b["x"] + b["w"] <= a["x"]
+            or a["y"] + a["h"] <= b["y"]
+            or b["y"] + b["h"] <= a["y"]
+        )
+        assert apart, f"pads {a} and {b} overlap"
     base = o.m.layers["buildings-base"]
-    for tid, pad in rects.items():
-        assert o.pads[tid].as_dict() == pad, "composed pad matches the shipped document"
-        cells = [
-            base[yy][xx]
-            for yy in range(pad["y"], pad["y"] + pad["h"])
-            for xx in range(pad["x"], pad["x"] + pad["w"])
-        ]
-        assert any(cells), f"pad {tid} has no buildings-base tile"
-        street = o.m.layers["ground-detail"]
-        rows = o.pads[tid].street_rows
-        assert any(street[rows[0]][xx] for xx in range(pad["x"], pad["x"] + pad["w"]))
+    for town, pad in rects.items():
+        rows = range(pad["y"], pad["y"] + pad["h"])
+        cells = [base[y][x] for y in rows for x in range(pad["x"], pad["x"] + pad["w"])]
+        assert sum(1 for g in cells if g) >= 24, f"{town} has nothing to know it by"
+        # its people stand in the street, in front of everything
+        street = range(pad["y"] + pad["h"] - 2, pad["y"] + pad["h"])
+        assert not any(base[y][x] for y in street for x in range(pad["x"], pad["x"] + pad["w"])), (
+            f"{town} has a building in its street"
+        )
 
 
 @pytest.mark.parametrize("scenario", SHIPPED)
@@ -113,6 +129,28 @@ def test_overworld_pngs_are_native_panel_size(scenario):
         assert im.size == (1920, 1216)
     with Image.open(MAPS / scenario / "overworld-clouds.png") as im:
         assert im.size == (960, 608)
+
+
+@pytest.mark.parametrize("scenario", SHIPPED)
+def test_open_country_is_the_largest_thing_on_the_map(scenario):
+    """Lawn along the border, so that the page can carry it on, and no road
+    or water taking the picture over."""
+    with Image.open(MAPS / scenario / "overworld.png") as im:
+        rgb = im.convert("RGB")
+        lawn = overworld.lawn_of(render_preview.scenario_season(scenario))
+        near = sum(
+            n
+            for n, c in rgb.getcolors(1 << 20)
+            if max(abs(a - b) for a, b in zip(c, lawn, strict=True)) <= 14
+        )
+        assert near / (im.width * im.height) > 0.4
+
+
+def test_the_shipped_picture_is_the_painted_one(composed):
+    with Image.open(MAPS / "millbrook-budget" / "overworld.png") as im:
+        assert im.convert("RGB").tobytes() == composed["millbrook-budget"].paint().tobytes(), (
+            "run make maps"
+        )
 
 
 def _quadrant_colours(im: Image.Image) -> list[int]:
@@ -153,12 +191,30 @@ def test_postcard_crop_lies_inside_the_map(scenario, town):
     assert render_postcards.crop_origin(scenario, town, tmj["width"], tmj["height"]) == (tx, ty)
 
 
-def test_unknown_towns_get_a_generic_pad_inside_the_canvas():
-    geo = overworld._generic_geography(
-        "harbor-bridge", {"north-quay": "North Quay", "south-quay": "South Quay"}
-    )
-    assert set(geo["pads"]) == {"north-quay", "south-quay"}
-    for x, y in geo["pads"].values():
+def test_a_district_nobody_has_drawn_still_gets_a_map():
+    towns = {"north-quay": "North Quay", "south-quay": "South Quay", "mill-end": "Mill End"}
+    o = overworld.Overworld("harbor-bridge", towns)
+    assert set(o.pads) == set(towns)
+    for x, y in o.pads.values():
         assert 0 <= x and x + overworld.PAD_W <= overworld.OW_W
         assert 0 <= y and y + overworld.PAD_H <= overworld.OW_H
-    assert geo["paths"], "the generic layout chains its towns with a road"
+    assert {frozenset(r["between"]) for r in o.routes()} == {
+        frozenset(p) for p in itertools.combinations(towns, 2)
+    }
+    # a package whose drawn map lacks one of its towns is drawn plain as well
+    assert set(
+        overworld.Overworld(
+            "nj11-2026", {**dict.fromkeys(("dover", "montclair"), ""), "wharton": "Wharton"}
+        ).pads
+    ) == {"dover", "montclair", "wharton"}
+
+
+@pytest.mark.parametrize("towns", range(1, 7))
+def test_up_to_six_undrawn_towns_have_room_to_themselves(towns):
+    names = [f"town-{i}" for i in range(towns)]
+    for seed in range(40):
+        pads = atlas_land.generic_country(f"nowhere-{seed}", names).pads
+        assert set(pads) == set(names)
+        for (ax, ay), (bx, by) in itertools.combinations(pads.values(), 2):
+            apart = abs(ax - bx) >= atlas_land.PAD_W or abs(ay - by) >= atlas_land.PAD_H
+            assert apart, f"{towns} towns, seed {seed}: {pads}"

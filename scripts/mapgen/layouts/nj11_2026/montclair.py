@@ -1,517 +1,261 @@
-"""Hand-tuned layout for Montclair, NJ (nj11-2026) — 75x50 tiles.
+"""Montclair, NJ (nj11-2026), 75x50 tiles.
 
-Reading of the town: leafy, progressive, affluent arts hub. Bloomfield Ave
-is the spine — a tree-lined avenue with a DOUBLE row of street trees, tudor
-timber-band boutiques behind clipped hedges, and brownstone-ish cream
-rowhouses with metal stoop railings and garages off a rear alley. The
-memorable set-piece is the NW quarter: the Montclair Art Museum — grand
-stone facade with banners over a stone-floored plaza with a fountain on the
-door axis, benches, planters, railings — with the members' parking lot
-behind it. Autumn warmth via fruit trees, yellow planters and flower drifts.
+A hill of gardens. The museum has the top of it, the shops and the park the
+terrace below, and the avenue bends round its foot; fieldstone walls hold the
+ground up and flights of steps join it. The ground is painted whole
+(``_ground``), because nothing on a hill is square.
 
-Grid plan (cols x rows):
-  - Bloomfield Ave ..... horizontal road rows 23-25, west+east map exits,
-                         signals at Church St
-  - Church St .......... vertical road cols 44-46, north exit -> Bloomfield
-  - S. Fullerton Ave ... vertical road cols 27-29, Bloomfield -> south exit
-  - Grove St ........... vertical road cols 51-53, Bloomfield -> station
-  - museum set-piece ... building cols 10-19 rows 9-16, fountain plaza
-                         rows 17-21 opening onto the avenue, lot rows 3-6
-                         behind it off a lane down the west side
-  - Claremont homes .... three cottages rows 3-9 on a walk (row 10) that
-                         meets Church St, behind the boutiques
-  - boutique row ....... tudor shops cols 21-34, rows 13-19, hedged gardens
-  - town hall .......... cols 35-42, rows 12-18, paved forecourt
-  - Anderson Park ...... cols 47-58 rows 8-21: bandshell, pond, sculptures
-  - brownstones ........ two cream rowhouses cols 60-72 rows 13-20, stoops,
-                         rear garages rows 9-11 off an alley (row 12)
-  - Watchung Plaza ..... cafe + bookshop + deli rows 28-34, plaza rows 35-39
-  - library ............ cols 19-26 rows 28-34, forecourt to Fullerton
-  - St. Paul Baptist ... cols 8-15 rows 32-39, tan lane to the avenue,
-                         a cottage on the lane's south leg
-  - Bay St Station ..... cols 55-63 rows 30-36, platform + rail rows 42-46,
-                         a brownstone east of it
-  - Fullerton row ...... three row houses rows 41-46 on a walk (row 47)
-                         between Fullerton and the rail terminal
+    the top ............. north-west: the Art Museum, cols 4-15, rows 2-9,
+                          and its sculpture garden
+    the terrace ......... Boutique Row, cols 13-32, rows 13-18: bookshop,
+                          cafe, gallery, Saffron & Silk, over a lane with a
+                          wall to lean on; Town Hall, cols 34-43; Anderson
+                          Park and its bandshell, cols 44-56
+    Park Street ......... cols 58-60, from the north exit to the avenue;
+                          the Dutch Colonial with the porch is Peggy's
+    Bloomfield Avenue ... rows 26-31, falling to the east
+    the foot of the hill  St. Paul Baptist, the library and its garden,
+                          Watchung Plaza, and the station where the line ends
+    Fullerton Avenue .... cols 45-47, from the avenue to the south exit
 """
 
 from __future__ import annotations
 
-from mapgen import moderntiles as M
-from mapgen import tiles as R
-from mapgen.build_maps import (
-    MapCanvas,
-    awning_strip,
-    bench,
-    church,
-    cottage,
-    driveway,
-    emit_edge_ring,
-    emit_ground_shade,
-    emit_ground_wear,
-    facade_wall,
-    garage,
-    grand,
-    hedge_line,
-    noticeboard,
-    pad_stamp,
-    park_stalls,
-    path,
-    patio,
-    platform,
-    shed,
-    signal,
-    storefront,
-    street_blade,
-)
+from mapgen import buildings as B
+from mapgen import dressing as D
+from mapgen import halls as H
+from mapgen import kit as K
+from mapgen.canvas import MapCanvas
+from mapgen.painted import Ground, curve
+from mapgen.roads import Curve
+from mapgen.terrain import edge_ring, ground_shade, ground_wear
 
-#: Roads leaving the map: (side, road segment's first row / column, sign).
+#: Roads leaving the map: (side, the road's first row or column, sign).
 EXITS = [
-    ("w", 23, "TO VERONA"),
-    ("e", 23, "TO BLOOMFIELD"),
-    ("n", 44, "TO UPPER MONTCLAIR"),
-    ("s", 27, "TO WEST ORANGE"),
+    ("w", 26, "TO VERONA"),
+    ("e", 29, "TO BLOOMFIELD"),
+    ("n", 58, "TO UPPER MONTCLAIR"),
+    ("s", 45, "TO WEST ORANGE"),
 ]
 
-#: District Atlas postcard: top-left tile of the 14x9 crop framing the
-#: set-piece (the Art Museum's banners over the sculpture garden).
-POSTCARD = (8, 11)
+#: Top-left tile of the 14x9 postcard: the bandshell among its trees.
+POSTCARD = (43, 3)
+
+MUSEUM, PARK, PLAZA, HALL = "Art Museum", "Anderson Park", "Watchung Plaza", "Town Hall"
+STATION, LIBRARY, BOUTIQUES = "Bay Street Station", "Public Library", "Boutique Row"
+CHURCH, AVENUE = "St. Paul Baptist", "Bloomfield Ave"
+
+#: The edges of the two terraces, west to east.
+TOP = curve([(-2, 12.6), (5, 12.9), (12, 12.6), (19, 11.4), (26, 8.6), (30, 4.8), (31.6, 1.4), (31.6, -2)])
+TERRACE = curve([(-2, 22.4), (8, 22.5), (20, 22.5), (31, 21.9), (39, 20.4), (48, 19.9), (57, 19), (65, 16.4), (70, 14.8), (73.4, 14.4), (77, 14.4)])
+#: The middles of the streets, and where they are crossed.
+BLOOMFIELD = curve([(-1, 27.5), (8, 27.5), (24, 27.5), (40, 27.9), (54, 28.8), (64, 30), (70, 30.5), (76, 30.5)])
+PARK_STREET, FULLERTON = [(59.5, -1), (59.5, 29)], [(46.5, 29), (46.5, 51)]
+CROSSINGS = {"bloomfield": (10.4, 22.4, 37.4, 50, 62.6), "park": (24,), "fullerton": (31.6,)}
 
 
-def tudor_shop(
-    m: MapCanvas,
-    x: int,
-    y: int,
-    w: int,
-    door_dx: int | None = None,
-    sign: int | None = None,
-    awning: bool = False,
-    door: str = "red",
-    landmark: str | None = None,
-) -> None:
-    """Tudor boutique: cedar shingle roof (3) + timber band (2) + light
-    cream shopfront (2). Footprint w x 7 — a red door pops against the
-    cream, and every free bay gets a bright display window. ``landmark``
-    registers the front for the spot pass."""
-    m.reserve(x, y - 1, w, 8)
-    m.stamp("buildings-top", M.shingle_stamp("cedar", w, 3), x, y)
-    m.stamp("buildings-base", pad_stamp(R.WALL_TIMBER_BAND, w, 2), x, y + 3)
-    m.stamp("buildings-base", facade_wall("cream", w, rows=[4, 5]), x, y + 5)
-    dd = door_dx if door_dx is not None else (w - 2) // 2
-    ds = R.DOOR_RED if door == "red" else R.DOOR_WOOD
-    # top row overlays the wall on buildings-top: the arched door art has
-    # transparent corners that must not punch grass holes into the facade
-    m.building_stamp(ds, x + dd, y + 5, top_rows=1)
-    # display-window rhythm: fill the shopfront bays the door leaves free
-    placed = x - 2
-    for wx in range(x + 1, x + w - 2):
-        if wx < placed + 2 or (wx <= x + dd + 1 and x + dd <= wx + 1):
-            continue
-        m.stamp("buildings-base", M.WINDOW, wx, y + 5)
-        placed = wx
-    if awning:
-        m.stamp("buildings-top", awning_strip(w), x, y + 3)
-    elif sign is not None:
-        if w >= 5:
-            sx = x + w - 3 if dd <= 1 else x + 1
-        else:
-            sx = x + dd
-        # buildings-top: the sign tile has transparent margins, so drawing
-        # it over the band (instead of replacing the band tile) avoids
-        # punching a grass-colored hole through the facade
-        m.stamp("buildings-top", R.SIGNS_WALL[sign % len(R.SIGNS_WALL)], sx, y + 4)
-    m.collide(x, y, w, 7)
-    m.register_front(landmark, x, y, w, 7, x + dd, y + 6, y + 3)
-    from mapgen.build_maps import shadow_rect
+def _ground() -> Ground:
+    g = Ground(0, 0, 75, 50)
+    g.terrace(g.area([(-2, -2), *TERRACE, (77, -2)]))
+    g.terrace(g.area([(-2, -2), *TOP]))
 
-    shadow_rect(m, x, y, w, 7)
+    avenue, park, fullerton = g.stroke(BLOOMFIELD, 3), g.stroke(PARK_STREET, 3), g.stroke(FULLERTON, 3)
+    commuters = g.rect(65, 34, 9, 5, 0.3) | g.rect(67, 31, 2, 4)
+    g.pavement(
+        g.stroke(BLOOMFIELD, 7) | g.stroke(PARK_STREET, 6) | g.stroke(FULLERTON, 6)
+        | g.rect(3, 9.5, 14, 2.6, 0.4) | g.rect(3.2, 14.8, 10, 7.2, 0.8)  # the museum's forecourt, the square below it
+        | g.rect(11, 18.8, 24, 3.1, 0.5) | g.rect(33, 16.6, 12, 3.2, 0.5)  # the lane, Town Hall's forecourt
+        | g.rect(28, 30.5, 17, 11.4, 0.8)  # Watchung Plaza
+        | g.rect(17, 37.5, 12, 2.3, 0.4) | g.rect(15.6, 30, 2.4, 9.8, 0.4)  # round the library
+        | g.rect(3, 40.5, 10, 2.9, 0.5) | g.rect(13, 30, 1.8, 13.4, 0.4)  # St. Paul's
+        | g.rect(48, 40.5, 27, 3.4) | g.rect(49, 31, 3, 10) | g.rect(64, 32, 10, 8, 0.4)  # the platform, the car park
+        | g.rect(62, 9, 9, 2) | g.rect(62, 24, 13, 4),  # the houses' walks
+        "blue",
+    )
+    for x, y, w in ((8.5, 12.0, 4), (9.8, 21.8, 3), (22.0, 21.9, 3), (36.6, 20.1, 3), (49.4, 19.4, 3)):
+        g.steps(x, y, w, 8)
+    g.asphalt(avenue | park | fullerton | commuters)
+    g.dashes(BLOOMFIELD, but=g.rect(44, 20, 5, 20) | g.rect(57, 20, 5, 20))
+    g.dashes(PARK_STREET, but=avenue.grown(20))
+    g.dashes(FULLERTON, but=avenue.grown(20))
+    for at in CROSSINGS["bloomfield"]:
+        g.zebra(at, avenue)
+    g.zebra(CROSSINGS["park"][0], park, way="v")
+    g.zebra(CROSSINGS["fullerton"][0], fullerton, way="v")
+
+    # the same loop round the bandshell for fifty-three years
+    loop = curve([(45.6, 13.5), (46.8, 16.4), (51, 17.7), (55, 16.4), (56, 13.4), (54.8, 11.6), (50.5, 12.2), (46.6, 11.6)], closed=True)
+    g.path(
+        g.stroke(loop, 1.6) | g.stroke(curve([(50.9, 17.4), (50.9, 19.2)]), 1.6)
+        | g.stroke([(55.6, 14.4), (57.4, 14.4)], 1.7) | g.stroke([(44, 17.8), (46.4, 16)], 1.5)
+    )
+    g.path(g.stroke(curve([(16.6, 10.7), (19, 9.6), (22, 7.4), (24.6, 5), (28.6, 3)]), 1.4) | g.oval(21.6, 7.2, 3.6, 2.3))
+    # the reading garden: four beds round a stone
+    garden = g.rect(17.4, 40.4, 11, 7.6, 1.2)
+    for x, y in ((18.8, 41.6), (23.8, 41.6), (18.8, 44.8), (23.8, 44.8)):
+        garden = garden - g.rect(x, y, 3.3, 2, 0.3)
+    g.path(garden | g.rect(22, 39.6, 1.9, 2))
+    return g
+
+
+PAINTED = {"ground": _ground}
 
 
 def compose(m: MapCanvas) -> None:
-    rng = m.rng
-
-    # ================= ground tone =================
-    m.base_grass()
-    m.meadow(47, 8, 13, 12)  # Anderson Park lawn
-    m.meadow(3, 42, 5, 5)  # SW meadow remnant
-    m.meadow(2, 26, 6, 6)  # west lawn by the avenue
-
-    # ================= rail corridor (before roads/buildings) =============
-    # NJT Montclair-Boonton line: gravel ballast runs off the EAST map edge
-    # (phantom cells keep the fill seamless at x=74) and ends in a proper
-    # terminal at the west end — rounded ballast apron, metal buffer
-    # barrier, capped rails, freight barrel. Track = 3-row band of dark
-    # vertical planks (cross-ties) + two seamless metal rail courses.
-    ballast = {(x, y) for x in range(42, 77) for y in range(42, 47)}
-    m.blob("ground-detail", ballast, R.GRAVEL, holes=False)
-    for y in (43, 44, 45):  # cross-tie band
-        for x in range(45, 75):
-            m.set("ground-detail", x, y, rng.choice(R.PLANKS_V_DARK))
-    for y in (43, 44):  # two rail courses
-        m.set("deco-below", 45, y, R.RAIL_BAR_CAP_W)
-        for x in range(46, 75):
-            m.set("deco-below", x, y, rng.choice(R.RAIL_BAR_H))
-    m.stamp("deco-below", R.FENCE_METAL["bars_v"], 44, 43)  # buffer stop
-    m.stamp("deco-below", R.BARREL, 42, 45)  # freight clutter, apron
-    m.collide(42, 42, 33, 5)
-    m.reserve(42, 42, 33, 5)
-
-    # ================= roads =================
-    m.road_h(23, 0, 74, width=3)  # Bloomfield Avenue
-    m.road_v(44, 0, 25, width=3)  # Church Street, north exit
-    m.road_v(27, 25, 49, width=3)  # S. Fullerton Ave, south exit
-    m.road_v(51, 25, 38, width=3)  # Grove St -> Bay Street Station
-
-    # ================= paved walks (poured with the sidewalks) ============
-    m.pave(7, 6, 2, 17)  # museum service lane, avenue -> members' lot
-    m.pave(22, 10, 22, 1)  # Claremont homes' walk to Church St
-    m.pave(60, 12, 13, 1)  # brownstones' rear alley
-    m.pave(57, 21, 16, 1)  # brownstones' front walk to the park path
-    m.pave(41, 35, 9, 1)  # deli's apron joining the plaza
-    m.pave(65, 36, 7, 1)  # station brownstone's walk to the forecourt
-    m.pave(30, 47, 12, 1)  # Fullerton row's walk
-    m.pave(2, 47, 8, 1)  # lane cottage's walk...
-    m.pave(8, 41, 2, 7)  # ...up to the church lane
-
-    # ================= buildings (reserve before paint_roads) =============
-    # -- Montclair Art Museum: grand stone facade with banners
-    grand(m, 10, 9, 10, 8, facade="stone_large", roof="stone", windows=True, landmark="Art Museum")
-    m.stamp("buildings-base", R.BANNER_RED_A, 13, 12)
-    m.stamp("buildings-base", R.BANNER_RED_B, 16, 12)
-    park_stalls(m, 10, 3, 10, 4, "h", landmark="Art Museum", fill=0.7)
-    # -- Claremont homes behind the boutiques
-    cottage(m, 22, 3, 7, 7, roof="slate")
-    cottage(m, 30, 3, 6, 7, roof="deck_dark")
-    cottage(m, 37, 3, 6, 7, roof="slate")
-    # -- Boutique Row: two generous tudor shopfronts — cedar shingles,
-    #    red doors, display windows between the timber bays
-    tudor_shop(m, 21, 13, 7, awning=True, landmark="Boutique Row")
-    tudor_shop(m, 28, 13, 7, sign=4, landmark="Boutique Row")  # bakery pretzel
-    m.pave(23, 20, 2, 2)  # stoop paths across the front gardens
-    m.pave(30, 20, 2, 2)
-    # -- Town Hall: brick arch, civic banners, paved forecourt
-    grand(m, 35, 12, 8, 7, facade="brick", landmark="Town Hall")
-    m.pave(37, 19, 4, 3)
-    # -- Brownstone rowhouses with stoops (railings added after paint),
-    #    a shared driveway between them up to the rear alley and garages
-    cottage(m, 60, 13, 6, 8, landmark="Anderson Park")
-    cottage(m, 67, 13, 6, 8, roof="deck_dark", landmark="Anderson Park")
-    driveway(m, 66, 13, 1, 9, car_at=(66, 17))
-    garage(m, 61, 9, roof="slate")
-    garage(m, 68, 9, roof="cedar", door_dx=1)
-    # -- Watchung Plaza: cafe + tudor bookshop + a deli over a shared plaza
-    storefront(m, 31, 28, 6, 7, facade="cream", awning=True, landmark="Watchung Plaza")  # cafe
-    tudor_shop(m, 38, 28, 6, door_dx=3, sign=0, landmark="Watchung Plaza")  # bookshop
-    storefront(m, 44, 28, 6, 7, facade="brick", roof="slate", sign=1)  # deli
-    m.pave(30, 35, 11, 5)
-    # -- Public Library
-    grand(
-        m, 19, 28, 8, 7, facade="stone_small", roof="stone", windows=True, landmark="Public Library"
-    )
-    m.pave(20, 35, 7, 2)
-    # -- St. Paul Baptist Church, a cottage on the lane below the churchyard
-    church(m, 8, 32, 8, 8, variant="clapboard", landmark="St. Paul Baptist")
-    cottage(m, 2, 40, 6, 7, roof="slate")
-    shed(m, 12, 44)
-    # -- Bay Street Station, a brownstone east of it
-    grand(
-        m,
-        55,
-        30,
-        9,
-        7,
-        facade="stone_large",
-        roof="stone",
-        door="metal",
-        windows=True,
-        landmark="Bay Street Station",
-    )
-    m.pave(54, 37, 12, 2)
-    cottage(m, 66, 28, 6, 8, roof="deck_dark")
-    # -- Fullerton row: three attached row houses above the rail terminal
-    storefront(
-        m,
-        31,
-        40,
-        4,
-        6,
-        facade="cream",
-        roof="deck_dark",
-        window=False,
-        yard=True,
-        landmark="Watchung Plaza",
-    )
-    storefront(
-        m,
-        35,
-        40,
-        4,
-        6,
-        facade="brick",
-        roof="slate",
-        window=False,
-        yard=True,
-        landmark="Watchung Plaza",
-    )
-    storefront(
-        m,
-        39,
-        40,
-        3,
-        6,
-        facade="cream",
-        roof="deck_dark",
-        window=False,
-        sign=None,
-        yard=True,
-        landmark="Watchung Plaza",
-    )
-
-    # (the plaza's south row of shops sits one row up from the map's foot,
-    # so their doors open onto standable ground rather than the world margin)
-
-    # ================= paint the road network =================
+    m.stone = "blue"
+    m.reserve(48, 44, 27, 6)
+    m.collide(48, 44, 27, 6)
+    m.painted("ground")
+    streets = (("bloomfield", BLOOMFIELD), ("park", PARK_STREET), ("fullerton", FULLERTON))
+    m.curves = [Curve(name, line, crossings=CROSSINGS[name]) for name, line in streets]
+    _buildings(m)
     m.paint_roads()
+    m.railway(44, 50, 74)
 
-    # ================= museum fountain plaza (set-piece) ==================
-    m.stamp("ground-detail", pad_stamp(R.STONE_FLOOR_PAD, 10, 5), 10, 17)
-    m.stamp("deco-below", M.FOUNTAIN, 14, 18)  # on the door axis
-    m.collide(14, 18, 2, 2)
-    m.stamp("deco-below", R.PLANTER_YELLOW, 11, 17)
-    m.stamp("deco-below", R.PLANTER_PURPLE, 17, 17)
-    m.collide(11, 17, 2, 2)
-    m.collide(17, 17, 2, 2)
-    bench(m, 12, 20, landmark="Art Museum")
-    bench(m, 17, 20, landmark="Art Museum")
-    m.stamp("deco-below", R.BOULDER_PURPLE[0], 10, 19)  # sculptures
-    m.stamp("deco-below", R.BOULDER_PURPLE[2], 19, 19)
-    m.collide(10, 19, 1, 2)
-    m.collide(19, 19, 1, 2)
-    fm = R.FENCE_METAL
-    for ry in (17, 19):  # garden railings
-        m.stamp("deco-below", fm["bars_v"], 9, ry)
-        m.stamp("deco-below", fm["bars_v"], 20, ry)
-    m.collide(9.3, 17, 0.4, 4)
-    m.collide(20.3, 17, 0.4, 4)
-    m.lamp(10, 21)
-    m.lamp(19, 21)
-    # flower drifts on the west lawn
-    m.flowers(4, 18, n=6, spread=2)
-    m.flowers(4, 14, n=4, spread=2)
-    m.stamp("deco-below", R.FLOWER_PATCH, 3, 20)
-    hedge_line(m, 9, 7, 9, 15)  # hedge screening the lot lane from the museum lawn
+    _the_top(m)
+    _the_lane(m)
+    _the_park(m)
+    _the_avenue(m)
+    _the_foot(m)
+    _talks(m)
+    edge_ring(m, EXITS)
+    ground_shade(m)
+    ground_wear(m)
 
-    # ================= boutique front gardens =================
-    hedge_line(m, 21, 21, 22, 21)
-    hedge_line(m, 25, 21, 29, 21)
-    hedge_line(m, 32, 21, 34, 21)
-    m.flowers(25, 20, n=4, spread=1)
-    # Claremont homes: hedges between the lots
-    hedge_line(m, 29, 4, 29, 9)
-    hedge_line(m, 36, 4, 36, 9)
-    m.flowers(43, 5, n=4, spread=1)
 
-    # ================= town hall forecourt =================
-    m.set("deco-below", 36, 21, M.mg("planter_box"))
-    m.set("deco-below", 41, 21, M.mg("planter_box"))
-    m.collide(36.1, 21.3, 0.8, 0.7)
-    m.collide(41.1, 21.3, 0.8, 0.7)
-    m.flowers(36, 19, n=4, spread=1)
-    m.flowers(42, 20, n=4, spread=1)
+def _buildings(m: MapCanvas) -> None:
+    H.hall(m, 4, 2, 12, 8, "ashlar", top="copper", portico=True, banners="wine", landmark=MUSEUM)
+    B.shop(m, 13, 13, 6, 6, "bookshop", walls="timber", landmark=BOUTIQUES)
+    B.shop(m, 19, 13, 4, 6, "cafe", walls="brick", top="copper", landmark=BOUTIQUES)
+    B.shop(m, 23, 13, 6, 6, "gallery", walls="plaster", landmark=BOUTIQUES)
+    B.shop(m, 29, 13, 4, 6, "boutique", walls="tan", top="brown", landmark=BOUTIQUES)
+    H.hall(m, 34, 9, 10, 8, "brick", portico=True, cupola=True, landmark=HALL)
+    H.whole(m, "bandshell", 45, 4, roof_rows=3, solid_from=3)
+    # Park Street: Peggy's, and two that look over the avenue
+    B.house(m, 63, 2, 7, 7, "white", roof="slate", door="green", up="sash", porched=True, stack=None)
+    m.over("gambrel_white_slate", 63, 2)
+    B.house(m, 62, 17, 6, 7, "timber", roof="slate", door="red", gabled="l")
+    B.house(m, 69, 17, 6, 7, "cream", roof="umber", door="blue", gabled="r")
+    # the foot of the hill
+    H.church(m, 4, 33, 8, 8, "white", roof="slate", landmark=CHURCH)
+    H.hall(m, 18, 31, 10, 7, "brick", roof="slate", landmark=LIBRARY)
+    B.shop(m, 30, 31, 5, 6, "restaurant", walls="brick", landmark=PLAZA)
+    B.shop(m, 35, 31, 5, 6, "bakery", walls="plaster", landmark=PLAZA)
+    B.shop(m, 40, 31, 4, 6, "florist", walls="brick", landmark=PLAZA)
+    H.station(m, 53, 32, STATION, name="depot")
+    B.house(m, 31, 43, 6, 6, "sage", roof="slate", door="oak", home=False)
+    B.house(m, 38, 43, 6, 6, "butter", roof="umber", door="green", home=False)
 
-    # ================= brownstone stoops =================
-    for rx in (59, 64, 71):
-        m.stamp("deco-below", fm["rail_h"], rx, 21)
-        m.collide(rx, 21.4, 2, 0.4)
-    m.flowers(58, 19, n=3, spread=1)
 
-    # ================= Anderson Park =================
-    # bandshell stage: light deck + striped canopy + posts
-    m.stamp("ground-detail", pad_stamp(R.DECK_LIGHT, 5, 3), 47, 11)
-    m.stamp("buildings-top", awning_strip(5), 47, 10)
-    m.stamp("deco-below", R.POST_WOOD_A, 47, 13)
-    m.stamp("deco-below", R.POST_WOOD_B, 51, 13)
-    m.collide(47, 14, 1, 1)
-    m.collide(51, 14, 1, 1)
-    bench(m, 48, 15, landmark="Anderson Park")
-    bench(m, 50, 15, landmark="Anderson Park")
-    # pond with foam shimmer
-    m.stamp("deco-below", R.POND_GRASS, 53, 11)
-    m.collide(53, 11, 6, 5)
-    m.anchor("water-foam", 55, 13)
-    # path loop: in from Church St, out to the avenue
-    ppath = {(x, 16) for x in range(47, 57)}
-    ppath |= {(x, 17) for x in range(47, 57)}
-    ppath |= {(x, y) for x in (55, 56) for y in range(18, 22)}
-    path(m, ppath)
-    # sculptures on the lawn
-    m.stamp("deco-below", R.BOULDER_PURPLE[1], 50, 19)
-    m.stamp("deco-below", R.BOULDER_GRAY_A, 57, 19)
-    m.collide(50, 19, 1, 2)
-    m.collide(57, 19, 2, 2)
-    m.flowers(52, 19, n=6, spread=2)
-    m.flowers(58, 15, n=4, spread=1)
-    m.stamp("deco-below", R.FLOWER_PATCH, 48, 18)
-    m.tree(49, 8, stamp="tree_fruit_a")
-    m.tree(57, 9, stamp="tree_light")
-    m.tree(50, 20, stamp="tree_round_small")
-    m.lamp(52, 18)
+def _the_top(m: MapCanvas) -> None:
+    D.place(m, "yew", 7, 10)
+    D.scatter(m, [
+        ("flowerbed_3", 4, 11), ("sculpture_ring", 21, 5), ("sculpture_stones", 26, 4), ("bench", 19, 9), ("bench", 23, 6), ("urn", 16, 8),
+    ], MUSEUM)
+    for x, y, tree in ((18, 5, "cherry"), (28.5, 1, "cherry"), (2, 9, "birch")):
+        m.tree(x, y, tree)
+    D.scatter(m, [("azalea", 1, 11), ("boxwood", 18, 10), ("shrub", 24, 1)])
+    # the slope below it: blossom, and a bench that looks down the hill
+    for x, y, tree in ((25, 12, "dogwood"), (32, 8, "cherry"), (39, 5, "cherry"), (35, 3, "birch")):
+        m.tree(x, y, tree)
+    D.scatter(m, [("bench", 28, 9), ("azalea", 27, 11), ("azalea", 36, 6)], MUSEUM)
 
-    # ================= Watchung Plaza dressing =================
-    patio(
-        m,
-        31,
-        36,
-        3,
-        2,
-        stools=((0, 0), (2, 1)),
-        landmark="Watchung Plaza",
-        floor=False,
-        blocks=((0, 0, 3, 2),),
-    )
-    m.stamp("deco-below", R.MENU_BOARD, 31, 38)
-    m.collide(31, 38, 2, 2)
-    m.stamp("deco-below", R.SIGNS_STANDING[2], 35, 36)  # cafe mug sign
-    m.collide(35, 37, 2, 1)
-    m.stamp("deco-below", R.PLANTER_PURPLE, 39, 38)
-    m.collide(39, 38, 2, 2)
-    bench(m, 37, 37, landmark="Watchung Plaza")
-    m.lamp(30, 39)
-    m.set("deco-below", 48, 35, M.mg("newsbox"))
-    m.collide(48.2, 35.3, 0.6, 0.7)
-    m.tree(43, 39, stamp="tree_round_small")
 
-    # ================= library frontage =================
-    noticeboard(m, 19, 36, landmark="Public Library")
-    m.collide(19.2, 36.3, 0.6, 0.7)
-    bench(m, 24, 36, landmark="Public Library")
-    m.stamp("deco-below", R.PLANTER_YELLOW, 19, 37)
-    m.collide(19, 37, 2, 2)
-    m.flowers(23, 38, n=4, spread=2)
+def _the_lane(m: MapCanvas) -> None:
+    D.place(m, "fountain", 4, 16, BOUTIQUES)
+    D.scatter(m, [
+        ("book_cart", 13, 19), ("chalkboard_cup", 20, 19), ("cafe_table", 21, 20), ("easel", 24, 18), ("bench", 15, 21), ("bench", 29, 21),
+        ("trough", 5, 20), ("bin", 13, 21), ("bike_green", 31, 20),
+    ], BOUTIQUES)
+    for x, y in ((12, 20), (26, 21), (34, 21)):
+        m.lamp(x, y)
+    m.tree(2, 17, "cherry")
+    m.tree(4, 21, "dogwood")
+    # Town Hall
+    D.scatter(m, [("yew", 42, 17), ("flowerbed_2", 43, 19), ("bench", 40, 19)], HALL)
 
-    # ================= St. Paul Baptist + churchyard =================
-    lane = {(x, y) for x in (17, 18) for y in range(27, 42)}
-    lane |= {(x, y) for x in range(10, 19) for y in (40, 41)}
-    path(m, lane)
-    # fenced memorial flower garden west of the church
-    f = R.FENCE_WOOD
-    m.stamp("deco-below", f["corner_nw"], 2, 33)
-    m.stamp("deco-below", f["corner_ne"], 6, 33)
-    m.stamp("deco-below", f["corner_sw"], 2, 37)
-    m.stamp("deco-below", f["corner_se"], 6, 37)
-    for i, x in enumerate(range(4, 6)):
-        m.stamp("deco-below", f["rail_h_a" if i % 2 == 0 else "rail_h_b"], x, 33)
-        m.stamp("deco-below", f["rail_h_a" if i % 2 else "rail_h_b"], x, 37)
-    m.stamp("deco-below", f["rail_v"], 2, 35)
-    m.stamp("deco-below", f["rail_v"], 6, 35)
-    m.collide(2, 33, 6, 1)
-    m.collide(2, 37, 6, 1)
-    m.collide(2, 34, 1, 3)
-    m.collide(7, 34, 1, 3)
-    m.stamp("deco-below", R.FLOWER_PATCH, 3, 35)
-    m.flowers(4, 36, n=5, spread=1)
-    m.tree(4, 30, stamp="tree_dark")
-    m.stamp("deco-below", R.PLANTER_YELLOW, 14, 42)
-    m.collide(14, 42, 2, 2)
-    m.flowers(15, 30, n=4, spread=1)
-    m.flowers(11, 45, n=4, spread=1)
 
-    # ================= Bay Street Station =================
-    platform(m, 51, 39, 16, 3, landmark="Bay Street Station")
-    m.collide(51, 41.6, 16, 0.4)
-    # metal railings cap both platform ends so the deck reads as a
-    # platform, not a floating wall
-    m.stamp("deco-below", R.FENCE_METAL["bars_v"], 51, 39)
-    m.stamp("deco-below", R.FENCE_METAL["bars_v"], 66, 39)
-    m.collide(51, 39, 1, 2)
-    m.collide(66, 39, 1, 2)
-    m.lamp(52, 39)
-    m.lamp(64, 39)
-    bench(m, 58, 40, landmark="Bay Street Station")
-    m.set("deco-below", 61, 40, M.mg("trash_bin"))
-    m.collide(61.2, 40.3, 0.6, 0.7)
-    m.stamp("deco-below", M.BUS_SIGN, 56, 26)  # bus stop on the avenue
-    m.collide(56.3, 27.3, 0.4, 0.7)
-    # commuter parking marks on the avenue's south edge
-    for x in range(56, 64, 2):
-        m.set("ground-detail", x, 25, M.mg("parking_stall"))
-    m.tree(66, 38, stamp="tree_round_small")
-    m.flowers(72, 33, n=4, spread=1)
-    hedge_line(m, 65, 29, 65, 34)  # hedge between the station and the house
+def _the_park(m: MapCanvas) -> None:
+    D.scatter(m, [
+        ("flowerbed_3", 49, 14), ("azalea", 48, 15), ("azalea", 52, 15), ("sculpture_stones", 53, 12), ("bench", 47, 14), ("bench", 53, 17),
+        ("bench", 47, 18), ("bin", 49, 18),
+    ], PARK)
+    for x, y, tree in ((56, 10, "elm"), (44, 9, "dogwood"), (55, 23, "cherry"), (44, 23, "dogwood"), (56, 18, "linden")):
+        m.tree(x, y, tree)
+    D.noticeboard(m, 56, 15, PARK)
+    m.lamp(46, 13)
+    m.lamp(52, 19)
+    m.fire = (52, 13)
+    D.scatter(m, [("rocker", 64, 9), ("letterbox", 62, 10), ("boxwood", 70, 9), ("azalea", 66, 11)])
+    for x, y, tree in ((73, 9, "oak"), (62, 7, "dogwood"), (71.5, 13, "cherry"), (64, 14, "birch")):
+        m.tree(x, y, tree)
+    D.scatter(m, [("azalea", 67, 14), ("shrub", 69, 12)])
 
-    # ================= Fullerton row =================
-    m.set("deco-below", 43, 47, M.mg("mailbox"))
-    m.collide(43.2, 47.2, 0.6, 0.8)
-    m.flowers(36, 48, n=4, spread=1)
 
-    # ================= double tree rows along Bloomfield ==================
-    for x in (3, 8):  # west, both sides
-        m.tree(x, 21, stamp="tree_round_small")
-        m.tree(x, 27, stamp="tree_round_small")
-    m.tree(13, 27, stamp="tree_round_small")
-    m.tree(21, 27, stamp="tree_round_small")
-    m.tree(37, 27, stamp="tree_round_small")
-    m.tree(48, 21, stamp="tree_round_small")
-    m.tree(53, 21, stamp="tree_round_small")
-    m.tree(58, 21, stamp="tree_round_small")
-    for x in (41, 49):
-        m.tree(x, 27, stamp="tree_round_small")
-    for x in (57, 62, 70):
-        m.tree(x, 27, stamp="tree_round_small")
+def _the_avenue(m: MapCanvas) -> None:
+    for x, y in ((6, 25), (17, 25), (29, 25), (43, 24), (53, 26), (21, 30), (35, 30), (57, 32), (71, 28)):
+        m.lamp(x, y)
+    for x, y in ((14, 30), (27, 30), (52, 32), (63, 33)):
+        m.tree(x, y, "linden")
+    D.scatter(m, [
+        ("bench", 14, 25), ("bin", 18, 25), ("newsbox", 20, 25), ("mailbox", 32, 24), ("bench", 30, 25), ("hydrant", 24, 30),
+        ("bike_rack", 34, 23),
+    ], AVENUE)
+    D.bus_stop(m, 55, 26)
+    D.stop_sign(m, 57, 25)
+    D.stop_sign(m, 49, 33)
+    # the bank between the park's wall and the street
+    D.scatter(m, [("azalea", 46, 23), ("forsythia", 42, 22), ("flowerbed_3", 47, 22), ("yew", 53, 21), ("boxwood", 56, 22)])
+    D.scatter(m, [("boxwood", 68, 23), ("boxwood", 61, 24)])
 
-    # ================= tree clusters (leafy negative space) ===============
-    m.tree(4, 6, stamp="tree_dark")
-    m.tree(4, 10, stamp="tree_light")
-    m.tree(42, 3, stamp="tree_round_small")
-    m.stamp("deco-below", R.FERN, 2, 9)
-    # Church St treeline north, on the east verge (col 43 is the sidewalk)
-    m.tree(49, 14, stamp="tree_round_small")
-    m.tree(49, 18, stamp="tree_round_small")
-    m.tree(48, 4, stamp="tree_dark")
-    # NE woods behind the brownstones' alley
-    for x, y in ((61, 5), (65, 4), (72, 6)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark")))
-    m.stamp("deco-below", R.BUSH_ROUND, 59, 11)
-    # SW meadow
-    m.tree(13, 47, stamp="tree_light")
-    m.stamp("deco-below", R.ROCK_MED, 17, 47)
-    m.tree(20, 46, stamp="tree_dark")
-    m.tree(24, 44, stamp="tree_round_small")
-    m.flowers(24, 41, n=4, spread=2)
 
-    # ================= street furniture along Bloomfield ==================
-    for x in (5, 36, 50, 73):
-        m.lamp(x, 21)
-    for x in (15, 37, 64):
-        m.lamp(x, 26)
-    m.set("deco-below", 20, 22, M.mg("hydrant"))
-    m.collide(20.2, 22.3, 0.6, 0.7)
-    m.set("deco-below", 35, 22, M.mg("mailbox"))
-    m.collide(35.2, 22.2, 0.6, 0.8)
-    m.set("deco-below", 41, 22, M.mg("trash_bin"))
-    m.collide(41.2, 22.3, 0.6, 0.7)
-    m.set("deco-below", 42, 26, M.mg("newsbox"))
-    m.collide(42.2, 26.3, 0.6, 0.7)
-    m.stamp("deco-below", M.BUS_SIGN, 33, 26)
-    m.collide(33.3, 27.3, 0.4, 0.7)
-    m.set("ground-detail", 16, 25, M.mg("storm_drain"))
-    m.set("ground-detail", 48, 25, M.mg("storm_drain"))
-    # signals at the Church St junction, street blades at the other two
-    signal(m, 44, 23, 46, 25)
-    street_blade(m, 26, 27)
-    street_blade(m, 54, 27)
+def _the_foot(m: MapCanvas) -> None:
+    # St. Paul's
+    D.scatter(m, [
+        ("flowerbed_2", 3, 42), ("flowerbed_2", 10, 42), ("bench", 1, 41), ("azalea", 12, 37), ("azalea", 2, 38), ("post_leaf", 11, 43),
+    ], CHURCH)
+    m.tree(2, 34, "cherry")
+    m.lamp(14, 42)
+    # the library and its garden
+    D.scatter(m, [
+        ("post_book", 26, 38), ("bike_rack", 24, 38), ("sculpture_stones", 22, 42), ("bench", 19, 47), ("bench", 25, 47),
+    ], LIBRARY)
+    for bx, by in ((19, 42), (24, 42), (19, 45), (24, 45)):
+        D.place(m, "flowerbed_3", bx, by)
+    for x, y, tree in ((16, 45, "cherry"), (29, 45, "dogwood"), (29, 41, "sapling")):
+        m.tree(x, y, tree)
+    # the plaza
+    D.scatter(m, [
+        ("street_clock", 28, 36), ("cafe_parasol_red", 30, 39), ("cafe_parasol_gold", 41, 38), ("chalkboard_fork", 34, 37),
+        ("chalkboard_loaf", 39, 37),
+        ("trough", 34, 41), ("trough", 38, 41), ("newsbox_green", 44, 37),
+    ], PLAZA)
+    m.tree(39.5, 42, "sapling")
+    m.lamp(33, 41)
+    m.lamp(41, 41)
+    # the end of the line
+    m.stamp("deco-below", K.STAMPS["buffer_stop"], 50, 44)
+    D.rolling_stock(m, 44, [("coach", 55), ("coach_cab", 65)])
+    for x in (53, 64, 73):
+        m.lamp(x, 42)
+    D.scatter(m, [("bench", 55, 41), ("bench", 66, 41), ("bin", 68, 41), ("trough", 51, 40), ("crates", 69, 41)], STATION)
+    # where people wait for it
+    for x in (54, 58, 67, 71):
+        m.spot("platform", x, 42, "down", STATION, exact=True)
+    D.lot(m, 65, 34, 9, 5, full=1)
+    D.place(m, "shelter", 48, 36, STATION)
+    D.road_sign(m, 49, 42, "TO WEST ORANGE")
 
-    # map edge collision walls
-    m.collide(0, -1, m.w, 1)
-    m.collide(0, m.h, m.w, 1)
-    m.collide(-1, 0, 1, m.h)
-    m.collide(m.w, 0, 1, m.h)
 
-    # ================= woods ring, ground tones, desire lines ============
-    emit_edge_ring(m, EXITS)
-    emit_ground_shade(m)
-    emit_ground_wear(m)
-
-    # landmark labels for the scene
-    for lm in m.landmarks.values():
-        m.anchor("label", lm.x + lm.w / 2 - 0.5, lm.y + lm.h / 2 - 1, name=lm.name, text=lm.name)
+def _talks(m: MapCanvas) -> None:
+    m.talk(PARK, 50, 12)
+    m.talk(PARK, 51, 16)
+    m.talk(BOUTIQUES, 18.5, 20)
+    m.talk(BOUTIQUES, 28.5, 20)
+    m.talk(MUSEUM, 13.5, 11)
+    m.talk(HALL, 36, 19)
+    m.talk(AVENUE, 11, 25)
+    m.talk(CHURCH, 10.5, 41)
+    m.talk(LIBRARY, 19, 38)
+    m.talk(PLAZA, 35, 38)
+    m.talk(STATION, 61, 41)

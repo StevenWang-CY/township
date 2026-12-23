@@ -387,10 +387,15 @@ chain:
   not publish a per-tile change log for that compilation.
 - Township copied AI Town's compiled `rpg-tileset.png` byte-for-byte without
   changing the sheet.
-- Township's `frontend/public/assets/maps/*-preview.png` files are new rendered
-  arrangements of tiles from the sheet. Game-scene captures under
-  `docs/media/` may further scale, crop, light, or composite those arrangements
-  with Township art and UI.
+- Township recolors the tiles it draws from the sheet, which in the maps that
+  ship are eight pieces of lawn: `scripts/mapgen/grade.py` and `scripts/mapgen/seasons.py` map each
+  source color to one of Township's own palette, in the browser and in rendered
+  pictures alike. The drawing itself is not changed.
+- The previews, postcards, overworld pictures and ready-painted grounds
+  (`*.ground.webp`) under `frontend/public/assets/maps/` are new rendered
+  arrangements of tiles, some of them recolored tiles from this sheet. Game-scene captures under `docs/media/`
+  may further scale, crop, light, or composite those arrangements with Township
+  art and UI.
 - The `.tmj` files under `frontend/public/assets/maps/` are Township-authored
   layout data that reference tile identifiers; they do not embed the source
   pixels.
@@ -425,23 +430,26 @@ governs those files.
 
 ---
 
-## 5. Cinzel and Inter typefaces
+## 5. Newsreader, Inter and Cinzel typefaces
 
-- **Cinzel upstream:**
-  <https://github.com/google/fonts/tree/main/ofl/cinzel>
-- **Inter upstream:**
+- **Newsreader upstream** (reading text and titles):
+  <https://github.com/google/fonts/tree/main/ofl/newsreader>
+- **Inter upstream** (controls and labels):
   <https://github.com/google/fonts/tree/main/ofl/inter>
+- **Cinzel upstream** (the wordmark until 2026; no longer used, still shipped):
+  <https://github.com/google/fonts/tree/main/ofl/cinzel>
 - **License:** SIL Open Font License, Version 1.1
-- **Cinzel copyright:** Copyright 2020 The Cinzel Project Authors
+- **Newsreader copyright:** Copyright 2020 The Newsreader Project Authors
 - **Inter copyright:** Copyright 2020 The Inter Project Authors
+- **Cinzel copyright:** Copyright 2020 The Cinzel Project Authors
 
-The self-hosted, Latin-subset webfonts at
-`frontend/src/assets/fonts/cinzel-latin.woff2` and
-`frontend/src/assets/fonts/inter-latin.woff2` are format-converted, Latin-subset
-versions of the upstream variable fonts; Township made no glyph-design
-changes. The corresponding complete OFL texts and copyright notices ship at
-`frontend/public/assets/fonts/Cinzel-OFL.txt` and
-`frontend/public/assets/fonts/Inter-OFL.txt`.
+The self-hosted webfonts at `frontend/src/assets/fonts/newsreader-latin.woff2`,
+`newsreader-italic-latin.woff2`, `inter-latin.woff2` and `cinzel-latin.woff2`
+are format-converted, Latin-subset versions of the upstream variable fonts.
+Inter is further limited to its text size and to weights 400 to 700. Township
+made no glyph-design changes. The complete OFL texts and copyright notices ship
+at `frontend/public/assets/fonts/Newsreader-OFL.txt`, `Inter-OFL.txt` and
+`Cinzel-OFL.txt`.
 
 ---
 
@@ -458,12 +466,24 @@ and their listed runtime dependencies. Versions are resolved by
 | React | 19.2.8 | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | React DOM | 19.2.8 | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | Scheduler | 0.27.0 | Copyright (c) Meta Platforms, Inc. and affiliates. |
-| React Router | 7.18.1 | Copyright (c) React Training LLC 2015–2019; Remix Software Inc. 2020–2021; Shopify Inc. 2022–2023 |
-| React Router DOM | 7.18.1 | Copyright (c) React Training LLC 2015–2019; Remix Software Inc. 2020–2021; Shopify Inc. 2022–2023 |
+| React Router | 7.18.2 | Copyright (c) React Training LLC 2015–2019; Remix Software Inc. 2020–2021; Shopify Inc. 2022–2023 |
+| React Router DOM | 7.18.2 | Copyright (c) React Training LLC 2015–2019; Remix Software Inc. 2020–2021; Shopify Inc. 2022–2023 |
 | cookie | 1.1.1 | Copyright (c) 2012–2014 Roman Shtylman; Copyright (c) 2015 Douglas Christopher Wilson |
 | set-cookie-parser | 2.7.2 | Copyright (c) 2015 Nathan Friedly |
 
-The following MIT text applies to every package in the table above:
+Phaser carries other people's code inside it, which travels with the bundle:
+
+| Inside Phaser | License | Copyright notice |
+|---|---|---|
+| Matter.js 0.20.0 | MIT | Copyright (c) Liam Brummitt and contributors. |
+| poly-decomp.js | MIT | Copyright (c) 2013 Stefan Hedman |
+| RBush | MIT | Copyright (c) 2016 Vladimir Agafonkin |
+| quickselect | ISC | Copyright (c) 2018, Vladimir Agafonkin |
+| Earcut | ISC | Copyright (c) 2016, Mapbox |
+| Simplify.js | BSD-2-Clause | Copyright (c) 2017, Vladimir Agafonkin. All rights reserved. |
+
+The following MIT text applies to every package above that is not listed as ISC
+or BSD-2-Clause:
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -485,20 +505,70 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+The ISC License, for Earcut and quickselect:
+
+```
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
+The BSD-2-Clause License, for Simplify.js:
+
+```
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met:
+
+   1. Redistributions of source code must retain the above copyright notice, this list of
+      conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice, this list
+      of conditions and the following disclaimer in the documentation and/or other materials
+      provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ---
 
-## 7. Township-created visual assets
+## 7. Township-created assets
 
 For clarity, the following are Township-authored and covered by Township's MIT
 license, not by the third-party licenses above:
 
-- `frontend/public/assets/tilesets/township-modern.png` — generated by
-  `scripts/mapgen/moderntiles.py`; its generator samples the vendored RPG
-  sheet's palette for visual cohesion but does not copy source tiles.
+- `frontend/public/assets/tilesets/township-modern.png` — painted by
+  `scripts/mapgen/moderntiles.py` and `scripts/mapgen/kit/`. Its first 30 rows
+  were generated with a palette sampled from the vendored RPG sheet; everything
+  below them is original. No source tiles are copied. `township-places.png` and
+  `township-ground.png`, beside it, are painted by the same kit.
+- Every resident, portrait and passer-by in the product — painted at runtime by
+  `frontend/src/game/people/` from the looks in the scenario package. None of the
+  vendored character sheets in Sections 1, 2 and 4 is drawn any more; the files
+  are still in the repository, under their own terms, and are left out of the
+  built site.
 - `frontend/public/assets/characters/accessories/*.png` — generated Township
-  accessory overlays.
-- `frontend/public/assets/maps/*.tmj` — original map layout and collision data.
-- Textures generated at runtime by `frontend/src/game/pixelTextures.ts`.
+  accessory overlays, no longer drawn.
+- `frontend/public/assets/maps/**/*.tmj` — original map layout and collision data.
+- Textures generated at runtime by `frontend/src/game/pixelTextures.ts` and
+  `frontend/src/game/town/propArt.ts`.
+- Every sound in the product — synthesized at runtime by
+  `frontend/src/lib/sound/`. No recordings are used.
 
 When these assets are combined with third-party character or tile art in a
 rendered scene, the applicable third-party attribution and license remain in

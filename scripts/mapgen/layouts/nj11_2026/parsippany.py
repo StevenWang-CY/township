@@ -1,514 +1,295 @@
-"""Hand-tuned layout for Parsippany-Troy Hills (nj11-2026) — 75x50 tiles.
+"""Parsippany-Troy Hills, NJ (nj11-2026), 75x50 tiles.
 
-Reading of the town: the district's largest municipality — a modern,
-comfortable suburb whose soul is Lake Parsippany. The memorable set-piece is
-the north-west quarter: a two-lobed lake pinched at a narrows crossed by the
-stone bridge, with a swimming dock, a plank boardwalk along the south shore,
-a waterside path loop and ducks (water-foam anchors). Around it the town
-reads corporate-suburban: Route 46 runs coast to coast as a wide commercial
-strip under a signal at Smith Road; a glass-and-stone corporate campus with
-a striped, nearly full parking lot fills the NE beside a second office
-block; the Hindu temple sits behind a formal garden (banners, statue,
-reflecting pond, fruit trees); a strip mall with its own lot fronts Route
-46; garden apartments and driveway cottages fill the SW; and the SE holds
-the community center + school sharing the rec field, with a condo block on
-the field's east side.
+A lake, a temple and a wide road. Route 46 is two carriageways with trees
+down the middle, and everything that is not a house looks at it; the lake has
+the whole of the north-west and goes on past the edge of the map.
 
-Grid plan (cols x rows):
-  - Route 46 ........... horizontal road rows 21-23, west+east map exits
-  - Smith Rd .......... vertical road cols 48-50, top + bottom map exits,
-                        signals at Route 46
-  - Vail Rd ........... vertical road cols 33-35, Route 46 -> bottom exit
-  - lake set-piece .... cols 4-22, rows 2-18: ONE water body pinched to a
-                        narrows (cols 14-18, rows 10-11) fully under the
-                        stone bridge at (14,9), so the bridge visibly
-                        crosses water; lakeside trail rows 10-11 exits the
-                        west map edge; dock cols 18-19; boardwalk row 19
-                        past a lakeside cottage cols 2-7
-  - strip mall ........ shops cols 25-34, rows 9-14, apron row 15, lot
-                        rows 16-19 opening onto Route 46
-  - Hindu temple ...... building cols 36-43 rows 7-13, garden rows 14-19
-                        (approach path cols 38-40 fused into the Route 46
-                        sidewalk, POND_GRASS reflecting pond cols 41-46)
-  - corporate campus .. building cols 51-62 rows 7-15, striped lot rows
-                        16-19; a second office block cols 64-72 rows 12-19
-  - garden apartments . seven attached row houses cols 4-31 rows 26-31 on
-                        a walk (row 32); three cottages with driveways
-                        rows 34-40 below them; lane rows 41-42 tees into
-                        Vail Rd
-  - library ........... cols 24-31 rows 34-40, door on the lane
-  - transit stop ...... awning shelter cols 41-46 rows 26-31 (+ a shop
-                        beside it), concrete platform rows 32-33 out to
-                        Smith Rd, bus bay cols 45-47 rows 34-39 notched
-                        into Smith Rd with a bus pulled in
-  - community/school .. cols 55-71 rows 26-32, plaza rows 33-34, fenced
-                        rec field rows 36-45, condo block cols 65-72
+    Lake Parsippany ..... from the north-west corner to the boathouse
+    Route 46 ............ westbound rows 20-24, eastbound rows 25-29; crossed
+                          at three places, with an island in the middle
+    the strip ........... Tandoori Palace, cols 4-11; the Indian grocery and
+                          its neighbours, cols 22-33
+    Hindu temple ........ cols 35-42, rows 5-14, its gate and garden below
+    corporate park ...... cols 49-73, two glass blocks, a pond and its geese
+    transit stop ........ cols 36-47: shelters on the highway, a car park
+    community center .... cols 50-60; tennis courts, and the cricket ground
+    houses .............. split-levels on a crescent, rows 31-46
 """
 
 from __future__ import annotations
 
-from mapgen import moderntiles as M
-from mapgen import tiles as R
-from mapgen.build_maps import (
-    MapCanvas,
-    bench,
-    cottage,
-    driveway,
-    emit_edge_ring,
-    emit_ground_shade,
-    emit_ground_wear,
-    grand,
-    hedge_line,
-    noticeboard,
-    park_stalls,
-    path,
-    path_rect,
-    platform,
-    signal,
-    storefront,
-    street_blade,
-    vehicle,
-)
+from mapgen import buildings as B
+from mapgen import dressing as D
+from mapgen import halls as H
+from mapgen import kit as K
+from mapgen.canvas import MapCanvas, T
+from mapgen.kit.brush import hx, ramp
+from mapgen.painted import ROUGH, Ground, beside, curve
+from mapgen.roads import Curve
+from mapgen.terrain import edge_ring, ground_shade, ground_wear
 
-#: Roads leaving the map: (side, road segment's first row / column, sign).
+#: Roads leaving the map: (side, the road's first row or column, sign). A
+#: carriageway that only brings people in has nothing to point at.
 EXITS = [
-    ("w", 21, "TO DENVILLE"),
-    ("e", 21, "TO I-287"),
-    ("n", 48, "TO BOONTON"),
-    ("s", 48, "TO RT 10"),
-    ("s", 33, "TO MORRIS PLAINS"),
+    ("w", 22, "TO DENVILLE"),
+    ("w", 27, ""),
+    ("e", 20, ""),
+    ("e", 25, "TO I-287"),
+    ("n", 44, "TO BOONTON"),
+    ("s", 31, "TO MORRIS PLAINS"),
+    ("w", 41, "TO LAKE HIAWATHA"),
 ]
 
-#: District Atlas postcard: top-left tile of the 14x9 crop framing the
-#: set-piece (the stone bridge over the lake's narrows).
-POSTCARD = (9, 6)
+#: Top-left tile of the 14x9 postcard: the dock, a canoe, the boathouse.
+POSTCARD = (9, 5)
 
-# Lake Parsippany water mask: row -> (x0, x1) inclusive. ONE connected
-# water body: two broad convex lobes merged through a narrows (cols 14-18,
-# rows 10-11) that sits entirely under the 5x3 stone bridge, so open water
-# laps both the bridge's top and bottom edges and the crossing reads as a
-# bridge over the lake's waist, not a dam on grass. Both lobes stay convex
-# on purpose: the POND_GRASS kit has no usable concave fillet tiles, and
-# every concave bend of this mask lands under the bridge stamp or the
-# lakeside trail, which are painted over it.
-LAKE_SPANS: dict[int, tuple[int, int]] = {
-    2: (8, 18),
-    3: (6, 20),
-    4: (5, 21),
-    5: (4, 22),
-    6: (4, 22),
-    7: (5, 21),
-    8: (6, 20),
-    9: (8, 18),
-    10: (14, 18),
-    11: (14, 18),
-    12: (11, 20),
-    13: (10, 21),
-    14: (9, 21),
-    15: (8, 22),
-    16: (9, 22),
-    17: (10, 21),
-    18: (12, 20),
-}
+LAKE, GROCERY, TEMPLE, ROUTE = "Lake Parsippany", "Indian Grocery", "Hindu Temple", "Route 46"
+HOMES, LIBRARY, OFFICES = "Residential Area", "Public Library", "Corporate Park"
+TRANSIT, COMMUNITY = "NJ Transit Stop", "Community Center"
 
-#: swimming dock (deck pad pasted over the water; its base row 19 is shore)
-DOCK_CELLS = {(x, y) for x in (18, 19) for y in range(16, 19)}
-#: narrows row hidden under the bridge's walkable deck (agents cross here)
-DECK_CELLS = {(x, 10) for x in range(14, 19)}
+#: The lake goes on north of the map, and its shores with it.
+SHORE = [
+    (1.5, -6), (31.2, -6), (31.2, -2), (31.2, 1), (31.2, 2.2), (28.8, 5), (24.4, 7.4), (18, 9.2), (12, 10.4), (6, 10.5), (2.7, 8.8), (1.3, 5.4),
+    (1.5, 1.2), (1.5, -2),
+]
+WESTBOUND = curve([(-1, 23.5), (12, 23.5), (30, 23.2), (44, 22.2), (58, 21.5), (76, 21.5)])
+EASTBOUND = curve([(-1, 28.5), (12, 28.5), (30, 28.2), (44, 27.2), (58, 26.5), (76, 26.5)])
+NORTH_ROAD, SOUTH_ROAD = [(45.5, -1), (45.5, 22)], [(32.5, 28), (32.5, 51)]
+CRESCENT = curve([(32.5, 41.5), (24, 41.2), (14, 42.3), (6, 42.5), (-1, 42.5)])[::-1]
+#: Where Route 46 can be crossed on foot.
+OVER = (13.2, 28.6, 48.4)
 
-#: ai-town lake shoreline, sliced from the registered POND_GRASS kit the
-#: same way the example map builds its sea: bright opaque water fill with a
-#: grass-backed rocky rim + white foam on every edge. No hole corners: the
-#: kit's X-shaped hole block needs paired transition tiles the autotiler
-#: cannot place, so the mask above avoids visible concave bends instead.
-LAKE_BLOB = R.Blob(
-    name="lake_pond",
-    fill=R.WATER_LAKE_FILL,
-    nw=R.gid(61, 66),
-    n=(R.gid(61, 67), R.gid(61, 68)),
-    ne=R.gid(61, 69),
-    w=(R.gid(62, 65), R.gid(63, 65)),
-    e=(R.gid(62, 70), R.gid(63, 70)),
-    sw=R.gid(64, 66),
-    s=(R.gid(64, 67), R.gid(64, 68)),
-    se=R.gid(64, 69),
-)
+BLUE_COURT, GREEN_COURT = ramp("#4c6f88", "#5c839c", "#7096ab"), ramp("#567a63", "#698d73", "#7d9f84")
 
 
-def _lake(m: MapCanvas) -> None:
-    cells = {(x, y) for y, (x0, x1) in LAKE_SPANS.items() for x in range(x0, x1 + 1)}
-    m.blob("ground-detail", cells, LAKE_BLOB, holes=False)
-    # swimming dock jutting into the south lobe, base row on the shore;
-    # its tip is a standing spot looking out over the water
-    platform(m, 18, 16, 2, 4, landmark="Lake Parsippany", edge="n")
-    # stone bridge over the narrows: row 10 is the walkable deck; water
-    # fill (not grass-backed rim) meets both parapets at rows 9 and 12
-    m.stamp("deco-below", R.BRIDGE_STONE, 14, 9)
-    # collision: maximal runs per row, skipping dock + bridge deck
-    walkable = DOCK_CELLS | DECK_CELLS
-    for y, (x0, x1) in LAKE_SPANS.items():
-        run = None
-        for x in range(x0, x1 + 2):
-            blocked = x <= x1 and (x, y) not in walkable
-            if blocked and run is None:
-                run = x
-            elif not blocked and run is not None:
-                m.collide(run, y, x - run, 1)
-                run = None
-    # ducks / ripples
-    for fx, fy in ((11, 4), (17, 3), (11, 16), (20, 16), (14, 13)):
-        m.anchor("water-foam", fx, fy)
+def _ground() -> Ground:
+    g = Ground(0, 0, 75, 50)
+    g.water(g.blob(SHORE) - g.oval(8.5, 7, 2.6, 1.4))
+    g.water(g.blob([(50, 14.2), (53, 13.2), (57, 13.6), (58.4, 15), (56, 16.2), (52, 16.4)]), deep=9)
+
+    west, east = g.stroke(WESTBOUND, 3), g.stroke(EASTBOUND, 3)
+    north, south, crescent = g.stroke(NORTH_ROAD, 3), g.stroke(SOUTH_ROAD, 3), g.stroke(CRESCENT, 3)
+    lots = (
+        g.rect(12.4, 15.6, 9, 5, 0.3) | g.rect(16, 19, 2, 4)  # the strip's
+        | g.rect(60, 12, 14, 5, 0.3) | g.rect(65, 16, 2, 5)  # the offices'
+        | g.rect(36, 33, 11.4, 2.7, 0.3) | g.rect(36, 37, 11, 8, 0.3) | g.rect(33, 40, 4, 2) | g.rect(33, 33.3, 4, 2)  # buses, commuters
+    )
+    g.pavement(
+        g.stroke(beside(WESTBOUND, -2.5), 2.2) | g.stroke(beside(EASTBOUND, 2.5), 2.2)
+        | g.stroke([(45.5, -1), (45.5, 18)], 6) | g.stroke([(32.5, 32), (32.5, 51)], 6) | g.stroke(CRESCENT, 6.4)
+        | g.rect(3, 19.6, 31, 2) | g.rect(12, 15, 10, 6)  # before the strip, round its car park
+        | g.rect(37.4, 14.6, 3.2, 5.6) | g.rect(34, 14.6, 10, 1.7, 0.4)  # the temple's axis
+        | g.rect(48, 10.6, 25, 1.8, 0.4) | g.rect(48.4, 10.6, 1.8, 8) | g.rect(59.4, 11, 14.6, 7, 0.4)
+        | g.rect(35, 29, 13, 16.6, 0.4) | g.rect(48, 34.6, 14, 3, 0.4) | g.rect(47, 27, 2.6, 11)
+        | g.rect(18, 37.6, 12, 2.6) | g.rect(1, 38, 18, 2)
+    )
+    g.asphalt(west | east | north | south | crescent | lots)
+    for at in OVER:  # an island halfway
+        g.pavement(g.rect(at - 0.7, 23, 3, 6) - west - east)
+        g.zebra(at, west)
+        g.zebra(at, east)
+    g.dashes(NORTH_ROAD, but=west.grown(20))
+    g.dashes(SOUTH_ROAD, but=east.grown(20) | g.stroke(CRESCENT[-12:], 5))
+    g.dashes(CRESCENT, but=south.grown(6))
+    for lane in (WESTBOUND, EASTBOUND):
+        g.dashes(lane, but=g.rect(43, 18, 9, 12) | g.rect(27, 18, 9, 14) | g.rect(12, 18, 5, 14), every=2.2, length=0.8)
+    g.zebra(18.4, north, way="v")
+    g.zebra(31.6, south, way="v")
+    g.zebra(28.4, crescent)
+
+    # twice round the lake: the ducks know him
+    shore = curve([(-1, 12.9), (6, 13), (12, 12.6), (18, 12.6), (25, 10.8), (30, 7), (33, 2.8), (33.6, 0.8), (33.6, -2)])
+    g.path(g.stroke(shore, 1.7) | g.stroke([(12.9, 13), (12.9, 14.4)], 1.4))
+    # two tennis courts
+    g.surface(g.rect(62.6, 30.4, 11.4, 7), GREEN_COURT)
+    for x in (63.4, 69):
+        g.surface(g.rect(x, 31, 4.6, 5.8), BLUE_COURT)
+        x0, x1, mid = x + 0.4, x + 4.2, x + 2.3
+        for line in (
+            [(x0, 31.3), (x1, 31.3)], [(x0, 36.5), (x1, 36.5)], [(x0, 31.3), (x0, 36.5)], [(x1, 31.3), (x1, 36.5)],
+            [(x0, 32.6), (x1, 32.6)], [(x0, 35.2), (x1, 35.2)], [(mid, 32.6), (mid, 35.2)],
+        ):
+            g.chalk(line, 1)
+    # the cricket ground, mown in rings, its strip rolled
+    field = g.oval(61.5, 43.4, 12, 5.1)
+    g.tint(field, hx("#d7dd8c"), 70)
+    g.tint(g.oval(61.5, 43.4, 8.4, 3.5), hx("#7da05c"), 60)
+    g.tint(g.oval(61.5, 43.4, 5, 2.1), hx("#e0e29a"), 70)
+    g.chalk([(61.5 + 11.7 * c, 43.4 + 4.8 * s) for c, s in _round()], 1)
+    g.clay(g.rect(58.4, 42.7, 6.2, 1.4))
+    for x in (59.2, 63.8):
+        g.chalk([(x, 42.7), (x, 44.1)], 1)
+    # pools behind the crescent
+    for x, y in ((5, 46.2), (15, 46.4), (25, 46)):
+        g.pavement(g.rect(x - 0.6, y - 0.6, 5.2, 3.2, 0.5), kind=ROUGH)
+        g.pool(g.rect(x, y, 4, 2, 0.6))
+    return g
 
 
-def _fence_rect(
-    m: MapCanvas, x: int, y: int, w: int, h: int, gate_cols: tuple[int, ...] = ()
-) -> None:
-    """Ranch-fence perimeter with optional gate gaps on the top rail."""
-    f = R.FENCE_WOOD
-    m.stamp("deco-below", f["corner_nw"], x, y)
-    m.stamp("deco-below", f["corner_ne"], x + w - 2, y)
-    m.stamp("deco-below", f["corner_sw"], x, y + h - 2)
-    m.stamp("deco-below", f["corner_se"], x + w - 2, y + h - 2)
-    for i, fx in enumerate(range(x + 2, x + w - 2)):
-        rail = f["rail_h_a" if i % 2 == 0 else "rail_h_b"]
-        if fx not in gate_cols:
-            m.stamp("deco-below", rail, fx, y)
-        m.stamp("deco-below", rail, fx, y + h - 2)
-    for fy in range(y + 2, y + h - 2, 2):
-        m.stamp("deco-below", f["rail_v"], x, fy)
-        m.stamp("deco-below", f["rail_v"], x + w - 2, fy)
-    # collision (leave the gate open)
-    if gate_cols:
-        g0, g1 = min(gate_cols), max(gate_cols)
-        m.collide(x, y, g0 - x, 1)
-        m.collide(g1 + 1, y, x + w - g1 - 1, 1)
-    else:
-        m.collide(x, y, w, 1)
-    m.collide(x, y + h - 2, w, 1)
-    m.collide(x, y + 1, 1, h - 3)
-    m.collide(x + w - 1, y + 1, 1, h - 3)
+def _round() -> list[tuple[float, float]]:
+    from math import cos, pi, sin
+
+    return [(cos(k * pi / 40), sin(k * pi / 40)) for k in range(81)]
+
+
+PAINTED = {"ground": _ground}
 
 
 def compose(m: MapCanvas) -> None:
-    rng = m.rng
-
-    # ================= ground tone =================
-    m.base_grass()
-    m.meadow(27, 2, 11, 5)  # north-center commons
-    m.meadow(64, 4, 9, 6)  # NE verge
-    m.meadow(37, 42, 8, 6)  # south commons
-    m.meadow(3, 43, 26, 5)  # cul-de-sac woods floor
-
-    # ================= Lake Parsippany set-piece =================
-    _lake(m)
-
-    # lakeside trail: east shore corridor -> narrows band -> bridge ->
-    # west shore, exiting the west map edge
-    lake_path: set[tuple[int, int]] = set()
-    for y in range(12, 20):
-        lake_path.update({(23, y), (24, y)})
-    for x in range(19, 25):
-        lake_path.update({(x, 10), (x, 11)})
-    for x in range(0, 14):
-        lake_path.update({(x, 10), (x, 11)})
-    path(m, lake_path)
-
-    # ================= roads =================
-    m.road_h(21, 0, 74, width=3)  # Route 46
-    m.road_v(48, 0, 49, width=3)  # Smith Rd, top+bottom exits
-    m.road_v(33, 21, 49, width=3)  # Vail Rd, south exit
-
-    # corporate parking lot joins the asphalt network (curbed ring forms
-    # automatically); entrance drive cuts the Route 46 sidewalk
-    for yy in range(16, 20):
-        for xx in range(52, 63):
-            m.road_mask.add((xx, yy))
-    for xx in range(55, 58):
-        m.road_mask.add((xx, 20))
-    # transit bus bay: a pull-in lane notched into Smith Rd's west side,
-    # continuous with the road asphalt (curbed ring wraps its outer edge)
-    for yy in range(34, 40):
-        for xx in range(45, 48):
-            m.road_mask.add((xx, yy))
-
-    # paved aprons/plazas (continuous with the road sidewalks)
-    m.pave(24, 15, 12, 1)  # strip-mall apron (its lot is paved below)
-    m.pave(36, 32, 12, 2)  # transit platform out to Smith Rd
-    m.pave(52, 33, 20, 2)  # community/school esplanade
-    m.pave(2, 32, 30, 1)  # garden apartments' walk to Vail Rd
-    m.pave(64, 35, 1, 8)  # condo walk down from the esplanade...
-    m.pave(64, 42, 9, 1)  # ...along the block's front
-
-    # ================= buildings (reserve before paint_roads) =============
-    # -- strip mall on Route 46, lot in front
-    storefront(m, 25, 9, 4, 6, facade="cream", roof="stone", sign=1)  # deli
-    storefront(m, 29, 9, 6, 6, facade="brick", roof="cedar", awning=True, landmark="Indian Grocery")
-    park_stalls(m, 24, 16, 12, 4, "h", landmark="Indian Grocery", fill=0.6)
-    # -- Hindu temple (cream, banners; garden composed below). The cream
-    # facade's arch-adjacent tiles have transparent notches; backfill the
-    # upper wall rows with its plain interior tile so no grass pokes
-    # through the silhouette.
-    cream_wall = R.FACADE_CREAM.gids[3][5]
-    m.fill("deco-below", 36, 9, 8, 3, (cream_wall,))
-    grand(m, 36, 7, 8, 7, facade="cream", banners=True, landmark="Hindu Temple")
-    # -- corporate campus: biggest block in town, glass row added below,
-    #    its lot striped and four-fifths full; a second office block east
-    grand(
-        m,
-        51,
-        7,
-        12,
-        9,
-        facade="stone_large",
-        windows=True,
-        door="metal",
-        landmark="Corporate Park",
-    )
-    # (stalls back onto the Route 46 curb either side of the entrance
-    # drive; the aisle in front of the door stays clear)
-    park_stalls(m, 52, 18, 3, 2, "v", fill=0.8, surface="asphalt", curb="s")
-    park_stalls(m, 58, 18, 5, 2, "v", fill=0.8, surface="asphalt", curb="s")
-    grand(m, 64, 12, 9, 8, facade="stone_large", windows=True, door="metal")
-    # -- garden apartments: an attached terrace of narrow row houses
-    for i, x in enumerate(range(4, 32, 4)):
-        storefront(
-            m,
-            x,
-            26,
-            4,
-            6,
-            facade="cream" if i % 2 == 0 else "brick",
-            roof="deck_light" if i % 2 == 0 else "deck_dark",
-            window=False,
-            sign=None,
-            yard=True,
-            landmark="Residential Area",
-        )
-    # -- residential cottages with driveways down to the lane (one grass
-    #    row below the terrace walk, so their back reserve leaves it free)
-    cottage(m, 2, 34, 6, 7, landmark="Residential Area")
-    cottage(m, 9, 34, 6, 7, landmark="Residential Area")
-    cottage(m, 16, 34, 6, 7, roof="slate", landmark="Residential Area")
-    for dx in (8, 15, 22):
-        driveway(m, dx, 34, 1, 7, car_at=(dx, 37))
-    # -- public library, its arch onto the lane
-    grand(m, 24, 34, 8, 7, facade="stone_large", windows=True, landmark="Public Library")
-    # -- lakeside cottage on the boardwalk
-    cottage(m, 2, 12, 6, 7, roof="slate")
-    # -- NJ Transit shelter: striped awning over a brick waiting room,
-    # door opening south onto the platform; a shop beside it
-    storefront(
-        m, 41, 26, 6, 6, facade="brick", roof="cedar", awning=True, landmark="NJ Transit Stop"
-    )
-    # (one column east of Vail Rd's sidewalk, which runs unbroken to the stop)
-    storefront(m, 37, 26, 4, 6, facade="cream", roof="stone", sign=3)  # dry cleaner
-    # -- community center + school on the shared esplanade. The hall is
-    #    registered first so it stays the polling front; the school sits
-    #    inside the Community Center landmark rect and shares its spots.
-    grand(m, 64, 26, 8, 7, facade="brick", landmark="Community Center")
-    storefront(
-        m,
-        55,
-        26,
-        8,
-        7,
-        facade="stone_small",
-        roof="deck_light",
-        sign=1,
-        landmark="Community Center",
-    )
-    # -- condo block on the rec field's east side
-    grand(m, 65, 36, 8, 6, facade="brick", windows=True)
-
-    # ================= paint the road network =================
+    m.painted("ground")
+    m.curves = [
+        Curve("46w", WESTBOUND, crossings=OVER, oneway="w"), Curve("46e", EASTBOUND, crossings=OVER, oneway="e"),
+        Curve("north", NORTH_ROAD, crossings=(18.4,)), Curve("south", SOUTH_ROAD, crossings=(31.6,)), Curve("crescent", CRESCENT, crossings=(28.4,)),
+    ]
+    _buildings(m)
     m.paint_roads()
+    _lake(m)
+    _strip(m)
+    _temple(m)
+    _offices(m)
+    _south(m)
+    _homes(m)
+    _talks(m)
+    edge_ring(m, EXITS)
+    ground_shade(m)
+    ground_wear(m)
 
-    # ================= corporate campus dressing =================
-    # extra teal glass along the ground floor
-    m.stamp("buildings-base", R.WINDOW_TEAL, 54, 13)
-    m.stamp("buildings-base", R.WINDOW_TEAL, 58, 13)
-    # landscaping hedge screening the service yard
-    m.blob_rect("deco-below", 51, 4, 12, 2, R.CANOPY_DARK, holes=False)
-    m.collide(51, 4, 12, 2)
-    m.stamp("deco-below", R.METAL_GRATE, 63, 13)
-    m.collide(63, 13, 2, 2)
-    # drain + entrance bollards
-    m.set("ground-detail", 61, 19, M.mg("storm_drain"))
-    m.set("deco-below", 54, 20, M.mg("bollard"))
-    m.set("deco-below", 58, 20, M.mg("bollard"))
-    m.collide(54.3, 20.3, 0.4, 0.7)
-    m.collide(58.3, 20.3, 0.4, 0.7)
-    hedge_line(m, 64, 11, 72, 11)  # hedge along the office block's back
 
-    # ================= temple garden =================
-    # arch door path runs all the way into the Route 46 sidewalk: the blob
-    # gets side edges down to row 19, and its final row is overwritten with
-    # interior fill so the tan mouth fuses with the pavement (no rounded
-    # dead-end in mid-grass).
-    path_rect(m, 38, 14, 3, 7)
-    m.fill("ground-detail", 38, 20, 3, 1, R.PATH_TAN.fill)
-    m.stamp("deco-below", R.STATUE, 35, 14)
-    m.collide(35, 15, 2, 2)
-    # reflecting pond: the same rock-rimmed POND_GRASS kit as the lake,
-    # seated in a light-meadow bed east of the approach path with flowers
-    # and a bench so it reads as landscaped garden water
-    m.meadow(41, 13, 6, 7)
-    m.stamp("ground-detail", R.POND_GRASS, 41, 14)
-    m.collide(42, 15, 4, 4)
-    m.anchor("water-foam", 43, 16)
-    bench(m, 47, 17, landmark="Hindu Temple")
-    m.stamp("deco-below", R.PLANTER_YELLOW, 35, 17)
-    m.collide(35, 17, 2, 2)
-    m.flowers(36, 18, n=5, spread=1)
-    m.flowers(41, 19, n=4, spread=1)
-    m.flowers(44, 19, n=4, spread=1)
-    m.tree(34, 12, stamp="tree_fruit_a")
-    m.tree(44, 4, stamp="tree_fruit_c")
-    m.lamp(37, 18)
-    hedge_line(m, 41, 13, 46, 13)
+def _buildings(m: MapCanvas) -> None:
+    H.whole(m, "boathouse", 14, 6, roof_rows=2, solid_from=2)
+    m.front(LAKE, 14, 6, 9, 6, 21, 11, 8, door_w=1)
+    B.shop(m, 4, 14, 8, 6, "restaurant", walls="plaster", top="brown", up="arch", landmark=ROUTE)
+    B.shop(m, 22, 14, 6, 6, "grocer", walls="tan", top="brown", landmark=GROCERY)
+    B.shop(m, 28, 14, 4, 6, "boutique", walls="plaster", landmark=GROCERY)
+    H.temple(m, 35, 5, TEMPLE)
+    H.office(m, 49, 2, 10, 9, landmark=OFFICES)
+    H.office(m, 62, 0, 10, 11)
+    H.hall(m, 19, 32, 10, 6, "tan", top="copper", windows="steel", door="blue", landmark=LIBRARY)
+    H.hall(m, 50, 29, 11, 6, "brick", windows="steel", door="green", landmark=COMMUNITY)
+    B.split_level(m, 1, 32, "white", "brick", door="red", landmark=HOMES)
+    B.house(m, 12, 31, 6, 7, "blue", roof="slate", door="red", gabled="r", landmark=HOMES)
 
-    # ================= strip mall apron =================
-    m.set("deco-below", 24, 15, M.mg("planter_box"))
-    m.collide(24.1, 15.3, 0.8, 0.7)
-    m.set("deco-below", 28, 15, M.mg("newsbox"))
-    m.collide(28.2, 15.3, 0.6, 0.7)
-    m.set("deco-below", 35, 15, M.mg("trash_bin"))
-    m.collide(35.2, 15.3, 0.6, 0.7)
-    m.set("deco-below", 26, 20, M.mg("hydrant"))
-    m.collide(26.2, 20.3, 0.6, 0.7)
-    m.set("deco-below", 30, 20, M.mg("mailbox"))
-    m.collide(30.2, 20.2, 0.6, 0.8)
 
-    # ================= lakeside dressing =================
-    # plank boardwalk along the south shore, from the lakeside cottage's
-    # door to the shore trail, with two benches looking over the water
-    m.fill("ground-detail", 2, 19, 21, 1, R.PLANKS_LIGHT)
-    bench(m, 11, 19, landmark="Lake Parsippany")
-    bench(m, 16, 19, landmark="Lake Parsippany")
-    m.stamp("deco-below", R.SIGNS_STANDING[3], 21, 17)  # swim-dock board
-    m.collide(21, 18, 2, 1)
-    bench(m, 25, 15, landmark="Lake Parsippany")
-    bench(m, 9, 12, landmark="Lake Parsippany")  # overlook bench
-    m.lamp(22, 12)
-    m.stamp("deco-below", R.ROCK_MED, 24, 5)
-    m.flowers(25, 13, n=4, spread=1)
-    m.flowers(7, 10, n=4, spread=1)
+def _lake(m: MapCanvas) -> None:
+    m.panel("ground-detail", "deck", 11, 12, 12, 2)
+    m.panel("ground-detail", "deck", 11, 6, 2, 7)
+    m.collision = [box for box in m.collision if not _on(box, 11 * T, 6 * T, 2 * T, 7 * T)]
+    m.reserved -= {(x, y) for x in (11, 12) for y in range(6, 13)}
+    m.tree(8, 7, "willow")
+    D.place(m, "swan_boat", 3, 5, anywhere=True)
+    D.place(m, "canoe_red", 13, 6, anywhere=True)
+    D.place(m, "rowboat", 18, 3, anywhere=True)
+    for x, y in ((2, 8), (24, 5), (14, 3)):
+        m.stamp("deco-below", K.STAMPS["lily_pads"], x, y)
+    for x, y in ((6, 3), (20, 6), (2, 3), (26, 2)):
+        m.anchor("water-foam", x, y)
+    D.scatter(m, [
+        ("cafe_table", 23, 11), ("canoe_green", 24, 9), ("bench", 2, 13), ("bench", 10, 13), ("goose_a", 9, 12), ("goose_b", 1, 12),
+        ("goose_b", 27, 10), ("goose_a", 28, 11), ("reeds", 1, 10), ("reeds", 24, 7), ("bin", 13, 14), ("bench", 28, 9),
+    ], LAKE)
+    m.lamp(1, 14)
+    m.lamp(12, 14)
+    m.lamp(26, 12)
+    for x, y, tree in ((30, 11, "willow"), (2, 17, "birch"), (32, 5, "maple"), (32.5, 9, "birch")):
+        m.tree(x, y, tree)
+    m.fire = (26, 10)
 
-    # lakeshore greenery: bushes along the thin north shore, trees on the
-    # west + east banks
-    m.stamp("deco-below", R.BUSH_ROUND, 5, 0)
-    m.stamp("deco-below", R.BUSH_ROUND, 12, 0)
-    m.stamp("deco-below", R.BUSH_ROUND, 20, 0)
-    m.flowers(9, 1, n=4, spread=1)
-    for x, y in ((1, 3), (2, 8), (24, 3), (25, 5)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark")))
-    m.stamp("deco-below", R.BUSH_ROUND, 9, 17)
 
-    # ================= garden apartments + cottages =================
-    hedge_line(m, 2, 26, 2, 31)  # hedge closing the terrace's west end
-    m.set("deco-below", 3, 30, M.mg("mailbox"))
-    m.collide(3.2, 30.2, 0.6, 0.8)
-    m.flowers(23, 34, n=4, spread=1)
-    # the lane: tees into Vail Rd on the east (junction cells overwritten
-    # with interior fill so the tan meets the asphalt flush)
-    lane = {(x, y) for x in range(2, 33) for y in (41, 42)}
-    path(m, lane)
-    m.fill("ground-detail", 32, 41, 1, 2, R.PATH_TAN.fill)  # Vail Rd mouth
-    noticeboard(m, 24, 43, landmark="Public Library")
-    m.collide(24.2, 43.3, 0.6, 0.7)
-    bench(m, 30, 43, landmark="Public Library")
-    m.lamp(31, 43)
-    m.lamp(8, 43)
-    m.lamp(20, 43)
-    m.tree(4, 45, stamp="tree_fruit_b")
-    m.tree(12, 46, stamp="tree_light")
-    m.tree(18, 45, stamp="tree_round_small")
-    m.tree(27, 46, stamp="tree_dark")
-    m.flowers(15, 45, n=5, spread=2)
+def _on(box: tuple[float, float, float, float], x: float, y: float, w: float, h: float) -> bool:
+    bx, by, bw, bh = box
+    return bx < x + w and x < bx + bw and by < y + h and y < by + bh
 
-    # ================= NJ Transit stop =================
-    # shelter (above) + concrete platform + bus bay: the platform runs from
-    # the shelter door east into the Smith Rd sidewalk, the bay is asphalt
-    # continuous with the road, and a bus waits at the pole sign.
-    m.stamp("deco-below", M.BUS_SIGN, 46, 32)
-    m.collide(46.3, 33.3, 0.4, 0.7)
-    bench(m, 42, 33, landmark="NJ Transit Stop")
-    m.set("deco-below", 45, 33, M.mg("trash_bin"))
-    m.collide(45.2, 33.3, 0.6, 0.7)
-    vehicle(m, "bus", 45, 35, "v")
-    m.set("ground-detail", 46, 39, M.mg("storm_drain"))
-    m.lamp(40, 33)
-    m.tree(37, 36, stamp="tree_round_small")
-    m.stamp("deco-below", R.BUSH_ROUND, 39, 38)
-    m.flowers(38, 35, n=4, spread=1)
 
-    # ================= community center + school =================
-    bench(m, 53, 33, landmark="Community Center")
-    m.set("deco-below", 63, 33, M.mg("trash_bin"))
-    m.collide(63.2, 33.3, 0.6, 0.7)
-    m.stamp("deco-below", R.PLANTER_YELLOW, 63, 30)
-    m.collide(63, 30, 2, 2)
-    m.stamp("deco-below", M.BUS_SIGN, 72, 33)  # school bus stop
-    m.collide(72.3, 34.3, 0.4, 0.7)
-    m.lamp(54, 34)
-    m.lamp(71, 34)
+def _strip(m: MapCanvas) -> None:
+    D.lot(m, 13, 16, 8, 3, full=1)
+    D.scatter(m, [
+        ("crate_greens", 21, 20), ("crate_apples", 22, 20), ("sacks", 32, 20), ("chalkboard_fork", 7, 20), ("trough", 4, 20),
+        ("post_fork", 2, 18),
+    ], GROCERY)
+    for x in range(22, 32):
+        if m.get("buildings-base", x, 16) and x not in (25, 26):
+            m.set("buildings-top", x, 15, K.cell("garland"))
+    m.lamp(3, 21)
+    m.lamp(33, 20)
+    D.bus_stop(m, 20, 21)
 
-    # rec field: fenced light meadow with goal posts
-    m.meadow(55, 37, 8, 8)
-    _fence_rect(m, 54, 36, 10, 10, gate_cols=(58, 59))
-    path_rect(m, 58, 35, 2, 2)  # gate path from the esplanade
-    for gx in (56, 61):
-        m.stamp("deco-below", R.POST_WOOD_A, gx, 39)
-        m.stamp("deco-below", R.POST_WOOD_B, gx, 42)
-        m.collide(gx, 39, 1, 1)
-        m.collide(gx, 42, 1, 1)
-    bench(m, 52, 38, landmark="Community Center")
-    m.lamp(66, 43)
-    m.set("deco-below", 71, 43, M.mg("mailbox"))
-    m.collide(71.2, 43.2, 0.6, 0.8)
 
-    # ================= street furniture along Route 46 ====================
-    for x in (5, 21, 45, 63):
-        m.lamp(x, 19)
-    for x in (12, 30, 40, 56, 68):
-        m.lamp(x, 24)
-    m.set("ground-detail", 30, 23, M.mg("storm_drain"))
-    m.set("ground-detail", 59, 21, M.mg("storm_drain"))
-    m.stamp("deco-below", M.BUS_SIGN, 26, 24)
-    m.collide(26.3, 25.3, 0.4, 0.7)
-    # Smith Rd + Vail Rd lamps
-    m.lamp(47, 5)
-    m.lamp(51, 11)
-    m.lamp(32, 46)
-    # signals at Route 46 & Smith Rd, a street blade where Vail Rd tees in
-    signal(m, 48, 21, 50, 23)
-    street_blade(m, 32, 25)
+def _temple(m: MapCanvas) -> None:
+    """The path to the door runs under the gate, between two small lawns."""
+    D.place(m, "torana", 36, 16, TEMPLE)
+    m.collide(36.4, 20.4, 0.8, 0.5)
+    m.collide(40.9, 20.4, 0.8, 0.5)
+    D.scatter(m, [
+        ("flowerbed_3", 33, 17), ("flowerbed_2", 42, 17), ("bench", 34, 18), ("bench", 42, 18), ("urn", 42, 14), ("cypress", 33, 13),
+        ("cypress", 43, 13),
+    ], TEMPLE)
+    m.tree(43, 9, "cherry")
+    m.tree(33.5, 3, "elm")
 
-    # ================= tree fringes (clustered) =================
-    for x, y in ((29, 4), (33, 3)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark")))
-    m.tree(40, 3, stamp="tree_round_small")
-    for x, y in ((65, 2), (69, 1), (73, 3), (67, 6), (72, 7)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark")))
-    m.stamp("deco-below", R.BUSH_ROUND, 70, 9)
-    for x, y in ((38, 44), (41, 46), (38, 30)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark")))
-    for x, y in ((44, 47), (54, 48), (72, 46), (73, 42)):
-        m.tree(x, y, stamp=rng.choice(("tree_light", "tree_dark", "tree_round_small")))
-    m.stamp("deco-below", R.ROCK_SMALL, 46, 45)
-    m.flowers(50, 46, n=4, spread=2)
 
-    # map edge collision walls
-    m.collide(0, -1, m.w, 1)
-    m.collide(0, m.h, m.w, 1)
-    m.collide(-1, 0, 1, m.h)
-    m.collide(m.w, 0, 1, m.h)
+def _offices(m: MapCanvas) -> None:
+    D.lot(m, 60, 12, 14, 5, full=0.9)
+    D.scatter(m, [
+        ("goose_a", 57, 16), ("goose_b", 55, 17), ("goose_a", 49, 15), ("bench", 54, 12), ("bench", 57, 12), ("sculpture_ring", 59, 8),
+        ("trough", 63, 11), ("trough", 70, 11), ("post_key", 48, 17), ("reeds", 58, 14),
+    ], OFFICES)
+    for x, y, tree in ((60, 5, "linden"), (48, 5, "sapling"), (73, 6, "spruce"), (50, 17.5, "dogwood")):
+        m.tree(x, y, tree)
+    m.lamp(48, 13)
+    m.lamp(59, 13)
 
-    # ================= woods ring, ground tones, desire lines ============
-    emit_edge_ring(m, EXITS)
-    emit_ground_shade(m)
-    emit_ground_wear(m)
 
-    # landmark labels for the scene
-    for lm in m.landmarks.values():
-        m.anchor("label", lm.x + lm.w / 2 - 0.5, lm.y + lm.h / 2 - 1, name=lm.name, text=lm.name)
+def _south(m: MapCanvas) -> None:
+    # the park-and-ride
+    D.lot(m, 36, 37, 11, 8, full=0.85)
+    D.vehicle(m, "bus", 38, 33, "e")
+    D.place(m, "shelter", 36, 30, TRANSIT)
+    D.place(m, "shelter", 45, 30, TRANSIT)
+    D.bus_stop(m, 40, 32)
+    D.scatter(m, [("newsbox", 44, 32)], TRANSIT)
+    m.lamp(35, 36)
+    m.lamp(47, 36)
+    # the community center, the courts, the cricket
+    D.noticeboard(m, 47, 38, COMMUNITY)
+    D.scatter(m, [
+        ("bike_rack", 58, 35), ("flowerbed_3", 50, 37), ("flowerbed_3", 57, 37), ("bench", 60, 36), ("scoreboard", 50, 38),
+        ("wicket", 58, 43), ("wicket", 64, 43),
+        ("bench", 54, 38), ("bench", 66, 38), ("bench", 69, 38),
+    ], COMMUNITY)
+    D.fence(m, "link", 62, 30, 73, 30)
+    D.fence(m, "link", 62, 31, 62, 37)
+    m.lamp(49, 35)
+    m.lamp(61, 35)
+    for x, y, tree in ((74, 39, "oak"), (49, 47, "elm"), (49, 33, "sapling")):
+        m.tree(x, y, tree)
+
+
+def _homes(m: MapCanvas) -> None:
+    D.scatter(m, [
+        ("bike_rack", 28, 38), ("letterbox", 3, 39), ("hoop", 1, 35), ("azalea", 5, 38), ("mailbox", 30, 38),
+    ])
+    for x, y, tree in ((10, 31, "linden"), (30, 34, "maple"), (10, 47, "maple"), (21, 47, "oak"), (2, 47, "spruce")):
+        m.tree(x, y, tree)
+    for x, y in ((5, 40), (17, 39), (13, 45), (30, 44)):
+        m.lamp(x, y)
+    # down the middle of the highway
+    for x, tree in (
+        (3, "sapling"), (7, "dogwood"), (10, "sapling"), (18, "cherry"), (23, "sapling"), (26, "dogwood"), (37, "dogwood"), (41, "sapling"),
+        (53, "dogwood"), (57, "sapling"), (61, "cherry"), (66, "sapling"), (70, "dogwood"),
+    ):
+        m.tree(x, 26 if x < 20 else 25 if x < 36 else 24, tree)
+    m.flowers(20, 25, n=6, spread=2)
+    m.flowers(64, 24, n=6, spread=2)
+
+
+def _talks(m: MapCanvas) -> None:
+    m.talk(LAKE, 6, 12)
+    m.talk(LAKE, 18, 13)
+    m.talk(TEMPLE, 35.5, 15)
+    m.talk(GROCERY, 27.5, 20)
+    m.talk(ROUTE, 11.5, 20)
+    m.talk(OFFICES, 50.5, 12)
+    m.talk(LIBRARY, 21, 38)
+    m.talk(HOMES, 12, 38)
+    m.talk(TRANSIT, 42, 31)
+    m.talk(COMMUNITY, 51, 36)

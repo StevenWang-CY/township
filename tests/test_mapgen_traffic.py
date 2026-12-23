@@ -4,6 +4,7 @@ frontend TrafficLayer drives cars along."""
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -43,18 +44,26 @@ def test_every_town_has_lanes_and_stop_lines(path: Path) -> None:
     for lane in lanes:
         pts = [(lane["x"] + p["x"], lane["y"] + p["y"]) for p in lane["polyline"]]
         assert len(pts) >= 2
-        # axis-aligned, one segment per lane
-        assert pts[0][0] == pts[-1][0] or pts[0][1] == pts[-1][1]
-        # the lane centre runs over asphalt or crosswalk tiles, never grass
-        (x0, y0), (x1, y1) = pts[0], pts[-1]
-        n = 12
-        for i in range(1, n):
-            px = x0 + (x1 - x0) * i / n
-            py = y0 + (y1 - y0) * i / n
-            tx, ty = min(int(px // T), tmj["width"] - 1), min(int(py // T), tmj["height"] - 1)
-            raw = detail["data"][ty * tmj["width"] + tx]
-            assert (raw & 0x0FFFFFFF) in driveable, f"{path.stem} lane {lane['name']} off-road at {tx},{ty}"
-        assert 0 <= x0 <= W and 0 <= y0 <= H and 0 <= x1 <= W and 0 <= y1 <= H
+        # it goes the way it says, bends and all
+        axis, way = (0, 1) if _props(lane)["dir"] in "ew" else (1, 1)
+        way *= -1 if _props(lane)["dir"] in "wn" else 1
+        assert (pts[-1][axis] - pts[0][axis]) * way > 0, (
+            f"{path.stem} lane {lane['name']} runs backwards"
+        )
+        # its middle runs over asphalt or crosswalk tiles, never grass
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
+            n = max(2, round(math.dist((x0, y0), (x1, y1)) / 40))
+            for i in range(n + 1):
+                px, py = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+                if not (0 <= px < W and 0 <= py < H):
+                    continue
+                raw = detail["data"][int(py // T) * tmj["width"] + int(px // T)]
+                assert (raw & 0x0FFFFFFF) in driveable, (
+                    f"{path.stem} lane {lane['name']} off-road at {px / T:.1f}, {py / T:.1f}"
+                )
+        # a street that bends may start and end a tile outside
+        for x, y in (pts[0], pts[-1]):
+            assert -3 * T <= x <= W + 3 * T and -3 * T <= y <= H + 3 * T
     for st in stops:
         p = _props(st)
         assert p["axis"] in ("h", "v") and p["dir"] in ("e", "w", "n", "s")
@@ -68,14 +77,15 @@ def test_traffic_is_derived_deterministically() -> None:
     town = json.loads((REPO / "scenarios/nj11-2026/towns/dover.json").read_text())
     outs = []
     for _ in range(2):
-        m = bm.MapCanvas("dover", town, seed=bm._stable_seed("nj11-2026/dover"))
-        m.base_grass()
-        bm._layout_module("nj11-2026", "dover").compose(m)
-        bm.emit_traffic(m)
+        m = bm.compose_town("nj11-2026", "dover", town)
         outs.append(m.traffic)
     assert outs[0] == outs[1]
     dirs = {t["dir"] for t in outs[0] if t["kind"] == "lane"}
     assert {"e", "w"} <= dirs
+    # lanes keep to the right and leave a car's width between them
+    for seg in m.road_segs:
+        near, far = seg.lanes
+        assert far - near == seg.width * T / 2
     # every stop line is 2 px clear of its crosswalk band and inside the road mask
     for t in outs[0]:
         if t["kind"] != "stopline":
