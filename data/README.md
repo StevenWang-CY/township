@@ -1,6 +1,6 @@
 # `data/` — local runtime state
 
-Scenario content never lives here. Towns, options, context, God's View presets,
+Scenario content never lives here. Towns, options, context, What if presets,
 and personas belong in a complete package under `scenarios/<id>/`; the loader does
 not synthesize a scenario from the former root-level `data/` + `agents/` layout.
 
