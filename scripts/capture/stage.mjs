@@ -86,3 +86,6 @@ export async function goTo(page, want) {
 
 export const pause = (page) => page.evaluate(() => window.__demoPlayer.pause());
 export const shoot = (target, path, more = {}) => target.screenshot({ path, animations: "allow", ...more });
+export const boxOf = (page, selector) => page.locator(selector).first().boundingBox();
+/** One thing, near enough to read in the README's column: 5 by 4, from this corner. */
+export const closeUp = (page, path, x, y, width) => shoot(page, path, { clip: { x, y, width, height: width * 0.8 } });
