@@ -1,0 +1,226 @@
+/* ── Talking with somebody ─────────────────────────────────────
+   Stands where the page beside the town was. On a phone it comes up over the
+   town and leaves a strip of it to go back to. */
+
+.chat-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: calc(var(--z-panel) + 1);
+  display: flex;
+  flex-direction: column;
+  width: min(396px, 100%);
+  min-height: 0;
+  background: var(--color-surface-3);
+  box-shadow: -1px 0 0 var(--color-line), -14px 0 28px -22px var(--color-overlay-ink);
+  color: var(--color-ink);
+  text-wrap: pretty;
+  animation: fade-in 220ms ease-out;
+}
+
+.chat-panel:focus-visible { outline: none; }
+
+/* In a town the conversation takes the page's own place, open or shut. */
+.town > .chat-panel {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 2;
+  width: clamp(320px, 27vw, 396px);
+}
+
+.town:has(> .chat-panel) > .page { display: none; }
+
+/* A click on the town is walking away. The town itself stays bright. */
+.chat-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-panel);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+/* ── The two of you ─────────────────────────────────────────── */
+
+.chat-plate {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  padding-top: 18px;
+}
+
+.meeting { display: block; max-width: none; color: var(--plate-ink); }
+.chat-plate .chat-close { position: absolute; top: 8px; right: 8px; color: inherit; }
+.chat-plate .chat-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.chat-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.chat-who p { margin: 0; }
+
+/* ── What is said ───────────────────────────────────────────── */
+
+.chat-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 20px;
+}
+
+.exchange { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.chat-scroll .exchange:not(:empty) { margin-top: 18px; }
+.exchange-line { animation: fade-in 260ms ease-out; }
+
+.exchange-line--agent { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+.exchange-theirs { margin: 0; max-width: 56ch; font: var(--type-text); }
+
+/* Yours stands beside theirs, in the plain voice of the page. */
+.exchange-yours {
+  width: fit-content;
+  max-width: 84%;
+  margin: 0 0 0 auto;
+  padding: 7px 12px 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font: var(--type-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The narrator, and nobody else. */
+.aside-line {
+  margin: 0;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+}
+
+.chat-scroll .chat-note { margin: 6px 0 0; color: var(--color-ink-3); }
+
+.exchange-line--system + .exchange-line--system { margin-top: -12px; }
+.exchange + .aside-line { margin-top: 18px; }
+.chat-waiting { margin-top: 18px; }
+
+.exchange-listen {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 24px;
+  margin: 2px 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: var(--type-note);
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+.exchange-listen:hover { background: var(--color-surface-2); color: var(--color-ink); }
+
+.chat-failure {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 18px;
+  padding-left: 12px;
+  border-left: 2px solid var(--color-danger);
+}
+
+.chat-failure p { margin: 0; font: var(--type-text); }
+
+/* Things you might say, on the side where your words will stand. */
+.chat-asks { margin: 24px 0 0 40px; }
+.chat-asks > p { margin: 0 0 4px; }
+
+.chat-asks button {
+  display: block;
+  width: 100%;
+  padding: 9px 0 10px;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  background: none;
+  font: var(--type-ui);
+  color: var(--color-forest);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-asks button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ── Your side ──────────────────────────────────────────────── */
+
+.chat-foot {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+}
+
+.chat-foot p { margin: 0; }
+
+.chat-box {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  padding: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.chat-box:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
+
+/* Five lines at most, and none of them cut in half: the space over and under
+   them does not scroll away with the words. */
+.chat-box textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  padding: 0 4px 0 11px;
+  border: solid transparent;
+  border-width: 8px 0 7px;
+  outline: 0;
+  background: none;
+  font: var(--type-line);
+  color: var(--color-ink);
+  resize: none;
+  field-sizing: content;
+}
+
+.chat-box textarea::placeholder { color: var(--color-ink-3); opacity: 1; }
+.chat-box .btn { flex: none; }
+.chat-box .chat-mic { touch-action: none; }
+.chat-box .chat-mic[aria-pressed="true"] { background: var(--color-live); color: var(--color-on-accent); }
+
+.chat-auto { display: flex; gap: 14px; align-items: center; justify-content: space-between; min-height: 44px; }
+.chat-auto p { font: var(--type-text); }
+.chat-auto .btn { flex: none; }
+.chat-foot .person-link:disabled { opacity: 0.5; cursor: default; }
+
+@media (width < 768px) {
+  .chat-panel, .town > .chat-panel {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: calc(var(--z-modal) + 1);
+    width: auto;
+    height: min(88dvh, 100dvh - 56px);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -14px 34px -18px var(--color-overlay-ink);
+    overflow: hidden;
+    animation: chat-up 260ms var(--ease-out-soft);
+  }
+
+  .chat-scrim { z-index: var(--z-modal); background: var(--color-overlay-ink); opacity: 0.5; }
+  .chat-plate { padding-top: 12px; }
+}
+
+@keyframes chat-up { from { transform: translateY(32px); opacity: 0; } }

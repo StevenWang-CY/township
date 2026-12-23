@@ -77,6 +77,9 @@ export interface AgentState {
   tier?: "voice" | "neighbor";
   /** Additive: the town a resident belongs to (agent_moved.town may differ once they commute). */
   home_town?: string;
+  /** Additive: false for a resident whose own story says they cannot vote. No
+   *  ballot is ever cast or counted for them. Absent means they can. */
+  can_vote?: boolean;
   /** Frontend-only: the resident has cast their ballot (decide phase). */
   decided?: boolean;
 }
@@ -87,9 +90,64 @@ export type VoteImpact = "strengthens_current" | "weakens_current" | "changes_mi
 
 /* ── Conversations ─────────────────────────────────────────── */
 
+export type TalkRole = "initiator" | "respondent" | "listener";
+
+/** What a turn in a conversation does. "outside" is said on the day of the vote
+ *  by someone who cannot cast one. Older recordings carry no move at all. */
+export type TalkMove =
+  | "raise"
+  | "carry"
+  | "wonder"
+  | "tell"
+  | "tell_why"
+  | "seek_out"
+  | "ask_why"
+  | "sound_out"
+  | "ask"
+  | "ask_for_help"
+  | "add"
+  | "agree"
+  | "supply"
+  | "counter"
+  | "weigh"
+  | "doubt"
+  | "answer"
+  | "chime_in"
+  | "come_back"
+  | "hold"
+  | "no_answer"
+  | "leave_it"
+  | "grant"
+  | "take_note"
+  | "own_up"
+  | "be_kind"
+  | "snap"
+  | "walk_off"
+  | "make_peace"
+  | "accept"
+  | "small_talk"
+  | "part"
+  | "outside"
+  | (string & {});
+
+/** Unfinished business between two people: a question left open, an errand one
+ *  of their goals sent them on, or a quarrel. */
+export interface ThreadRef {
+  id: string;
+  kind: "unanswered" | "errand" | "quarrel" | (string & {});
+  /** unanswered: open, answered, returned, settled, lapsed, came_round;
+   *  errand: open, done, missed; quarrel: open, repaired, drifted. */
+  status: string;
+  /** Whose business it is, and who it is with (resident ids). */
+  owner: string;
+  other: string;
+}
+
 export interface Conversation {
   id: string;
-  participants: string[]; // agent ids
+  /** Agent ids: whoever opened, whoever answered, then anyone listening. Two to
+   *  four people, all of them standing at `location` in `town`. */
+  participants: string[];
   participant_names: string[];
   town: TownId;
   location: string;
@@ -97,6 +155,28 @@ export interface Conversation {
   summary: string;
   round: number;
   timestamp: string;
+  /* Additive: recordings made before these existed omit them. */
+  roles?: Record<string, TalkRole>;
+  /** "homework" asks a friend for an answer; "return" brings one back. */
+  kind?: "talk" | "homework" | "return" | "repair" | (string & {}) | null;
+  /** Why these people are talking, as a caption of at most 84 characters. */
+  why?: {
+    kind:
+      | "place"
+      | "tie"
+      | "curious"
+      | "visit"
+      | "errand"
+      | "answer"
+      | "help"
+      | "repair"
+      | (string & {});
+    text: string;
+  } | null;
+  /** The argument it turned on; `label` is what the page calls the talk (32 characters at most). */
+  matter?: { issue: string; issue_label: string; label: string; argument_id: string } | null;
+  /** The unfinished business this talk picks up. */
+  thread_id?: string | null;
 }
 
 /* ── News ───────────────────────────────────────────────────── */
@@ -122,7 +202,11 @@ export interface ElectionTally {
   turnout: number;
   undecided?: number;
   abstained: number;
+  /** Residents who can vote. */
   eligible: number;
+  /** Additive: residents who cannot vote, and what they would have chosen (null
+   *  when they could not say). In none of the numbers above. */
+  cannot_vote?: { agent_id: string; name: string; would_have_chosen: string | null }[];
 }
 
 export interface TownSummary {
@@ -200,6 +284,18 @@ export interface ConversationEndedEvent {
   type: "conversation_ended";
   conversation_id: string;
   summary: string;
+  /** Additive: what each participant took away, by resident id. */
+  takeaways?: Record<string, string>;
+  /** Additive: where it took place, so a view of one town can ignore the rest. */
+  town?: TownId | null;
+  /** Additive: what it did to each of them. "held" heard the other side and stayed. */
+  outcomes?: {
+    agent_id: string;
+    outcome: "moved" | "firmed" | "softened" | "held" | "same" | (string & {});
+    argument_id?: string | null;
+  }[];
+  /** Additive: the unfinished business this talk opened or closed. */
+  thread?: ThreadRef | null;
 }
 
 /** One cited cause of an opinion change (validated against the engine's ledger). */
@@ -208,9 +304,13 @@ export interface InfluenceRef {
   /** "conv:<id>" | "news:<id>" | "gossip:<id>" | "persona:<issue>" | "god:<n>" */
   ref: string;
   agent_id?: string | null;
+  /** Whether it pushed them toward where they now stand, or away from it. */
   direction: "toward" | "away";
   weight: number;
   note?: string;
+  /** Additive: the argument behind it ("<option>.<argument>"), and how it got to them. */
+  argument_id?: string | null;
+  how?: "told" | "overheard" | "answered" | "no_answer" | (string & {}) | null;
 }
 
 export interface OpinionTrigger {
@@ -235,6 +335,8 @@ export interface OpinionChangedEvent {
   influences?: InfluenceRef[];
   reason?: string | null;
   delta_confidence?: number | null;
+  /** Additive: the strongest thing said against a view they kept anyway. */
+  held_against?: { agent_id?: string | null; argument_id?: string | null; note?: string } | null;
 }
 
 /** A resident's ballot on decision day (option null = abstained). */
@@ -298,6 +400,9 @@ export interface RoundEndedEvent {
   /** Residents who cast their ballot in this round's decide phase
    *  (additive; recordings made before it exist omit the field). */
   decided_agent_ids?: string[];
+  /** Additive: residents who cannot vote, by id, with what they would have
+   *  chosen (null when they could not say). Never part of a count. */
+  would_have_chosen?: Record<string, string | null>;
 }
 
 /** One round of the run's own plan (the campaign calendar expanded, or the
@@ -317,6 +422,8 @@ export interface SimulationStartedEvent {
   /** Additive (campaign runs). */
   preset?: RunPreset | null;
   plan?: RunPlanEntry[];
+  /** Which run this is. A resumed run keeps the id it had. */
+  run_id?: string | null;
   /** Set when the run resumed from a day checkpoint. */
   resumed_from_day?: number | null;
 }
@@ -336,6 +443,14 @@ export interface AgentSpeechEvent {
   /** Tone of the line as the backend classified it (always on the wire). */
   sentiment?: "positive" | "negative" | "neutral";
   gesture?: "nod" | "shake_head" | "shrug" | "laugh" | "point" | "none";
+  /** Additive: the conversation this line belongs to (absent for a remark). */
+  conversation_id?: string | null;
+  /** Additive: whom it is said to, and its place in the talk (from 0). */
+  to?: string | null;
+  turn?: number | null;
+  /** Additive: what the turn does, and the argument it carries, if it carries one. */
+  move?: TalkMove | null;
+  argument_id?: string | null;
 }
 
 export interface GodsViewResultEvent {
@@ -435,12 +550,6 @@ export interface Relationship {
   last_chat_at: string | null;
   topics_discussed: string[];
   last_classification?: "agreeable" | "challenging" | "curious" | "hostile";
-  player_revealed_to_them?: {
-    name: string;
-    town: TownId;
-    leaning: string;
-    concerns: string[];
-  };
 }
 
 export const TRUST_BAND = (
@@ -467,7 +576,6 @@ export interface TownData {
   character?: string;
   accent_color?: string;
   weather_schedule?: WeatherKind[];
-  ambient_sound?: string;
   landmarks: LandmarkData[];
   demographics?: Record<string, unknown>;
   map?: TownMapInfo | null;
@@ -629,6 +737,11 @@ export interface ScenarioData {
   campaign?: ScenarioCampaign | null;
   /** Start presets the backend accepts ("quick", and "campaign" when declared). */
   presets?: string[];
+  /** What people argue about; `keywords` are lower-case pieces of words that find it in a text. */
+  issues?: Array<{ id: string; label: string; keywords: string[] }>;
+  /** Authored appearances by resident id (the package's cast.json); residents
+   *  without one get a stable look derived from their persona. */
+  cast?: { looks?: Record<string, unknown>; partners?: Record<string, unknown> } | null;
 }
 
 export interface ScenarioRoundPlanEntry {

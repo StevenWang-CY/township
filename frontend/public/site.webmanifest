@@ -1,0 +1,14 @@
+{
+  "name": "Township",
+  "short_name": "Township",
+  "description": "In a small pixel town, made-up residents talk over an election or a town budget until they vote. AI speaks for them. A simulation, not a poll.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F0E8D8",
+  "theme_color": "#F0E8D8",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,343 @@
+/* ── The ledger — how a district made up its mind, set as an almanac. ──
+   Words first: page, headings, the diary, the tables. The drawings are in
+   figures.css. */
+
+.ledger {
+  /* Words kept for screen readers stay inside the page that scrolls. */
+  position: relative;
+  --ledger-width: 1200px;
+  --ledger-gutter: clamp(16px, 4vw, 48px);
+  /* The left margin holds dates and counts, as a diary's does. */
+  --ledger-margin: 168px;
+  padding-bottom: 72px;
+  color: var(--color-ink);
+}
+
+.ledger-column {
+  width: min(100% - 2 * var(--ledger-gutter), var(--ledger-width));
+  margin-inline: auto;
+}
+
+.ledger-section { padding-top: 92px; scroll-margin-top: 0; }
+.ledger-section .title:focus { outline: none; }
+
+/* ── Names, answers, headlines ──────────────────────────────── */
+
+.lg-who {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--strong-text);
+}
+
+/* A name is one thing, wherever there is a line long enough for the longest. */
+.lg-lineup-told .lg-who, .lg-river-caption .lg-who, .lg-diary-also .lg-who { white-space: nowrap; }
+
+@media (width >= 480px) {
+  .lg-who { white-space: nowrap; }
+}
+
+.lg-who--link {
+  cursor: pointer;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--duration-fast);
+}
+
+.lg-who--link:hover, .lg-who--link[aria-pressed="true"] { text-decoration-color: currentColor; }
+
+/* An answer is a ring and a word, at any size of type. The ring is measured in
+   whole pixels, or it comes out as an egg. */
+.lg-answer { white-space: nowrap; }
+
+.lg-answer::before {
+  content: "";
+  display: inline-block;
+  width: max(8px, 0.48em);
+  width: max(8px, round(0.48em, 1px));
+  aspect-ratio: 1;
+  margin: 0 max(4px, 0.2em) 0.07em 0.02em;
+  border: max(2px, 0.115em) solid var(--stance);
+  border-radius: 50%;
+}
+
+.lg-answer--undecided::before { border: max(1.5px, 0.085em) dotted var(--color-ink-3); }
+
+.lg-headline { quotes: "“" "”"; }
+
+/* "17 for Hathaway," goes to the next line together or not at all. */
+.lg-share { display: inline-block; }
+
+/* The last words of a quotation, and the button that follows them. */
+.lg-end { white-space: nowrap; }
+
+/* ── The opening ────────────────────────────────────────────── */
+
+.ledger-head { padding: 26px 0 28px; }
+
+.ledger-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 32px;
+  /* The height of the contents beside it, which come once there are any. */
+  min-height: 24px;
+  margin-bottom: 18px;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+.ledger-dateline p { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; }
+.ledger-trouble { color: var(--color-danger); }
+
+.ledger-contents ul { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 0; list-style: none; }
+
+.ledger-contents button {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ledger-contents button:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+.ledger-question {
+  max-width: 60ch;
+  margin: 0 0 6px;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+
+/* Nobody has answered yet: the question stands alone, and this under it. */
+.ledger-unanswered { display: grid; gap: 14px; max-width: 58ch; min-height: 60px; margin-top: 16px; font: var(--type-text); color: var(--color-ink-2); }
+.ledger-unanswered p { margin: 0; text-wrap: pretty; }
+
+.ledger-standing {
+  max-width: 26em;
+  margin: 0;
+  font: var(--type-display);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+/* ── Whoever is being followed ──────────────────────────────── */
+
+.lg-follow-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-canvas);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.lg-follow-bar > div { display: flex; align-items: center; gap: 6px 14px; min-height: 56px; padding-block: 6px; }
+.lg-follow-bar p { margin: 0; font: var(--type-line); }
+.lg-follow-bar p b { display: block; font: var(--type-line); font-weight: var(--strong-text); }
+.lg-follow-work { display: block; color: var(--color-ink-2); text-wrap: balance; font: var(--type-note); }
+.lg-follow-bar .lg-follow-trail { margin-left: 18px; }
+.lg-follow-then { margin: 0 4px; font: var(--type-note); color: var(--color-ink-2); }
+.lg-follow-bar .btn { margin-left: auto; flex: none; }
+
+/* ── Section heads ──────────────────────────────────────────── */
+
+.lg-section-head { margin-bottom: 36px; }
+.lg-section-lede { max-width: 58ch; margin: 10px 0 0; font: var(--type-text); color: var(--color-ink-2); text-wrap: pretty; }
+.lg-section-lede a { color: inherit; text-decoration: underline 1px; text-underline-offset: 3px; }
+.lg-section-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+
+.lg-segments { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--color-surface-2); }
+
+.lg-segment {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--color-ink-2);
+  font: var(--type-ui);
+  cursor: pointer;
+}
+
+.lg-segment[aria-pressed="true"] { background: var(--color-surface-card); color: var(--color-ink); box-shadow: 0 1px 1px var(--color-line-warm); }
+
+.lg-follow-picker { display: inline-flex; align-items: center; gap: 9px; font: var(--type-ui); color: var(--color-ink-2); }
+
+/* As wide as its longest name. */
+.lg-follow-picker select { width: 240px; }
+
+/* ── The diary ──────────────────────────────────────────────── */
+
+.lg-diary { margin: 0; padding: 0; list-style: none; }
+
+.lg-diary-day {
+  display: grid;
+  grid-template-columns: var(--ledger-margin) minmax(0, 1fr);
+  padding: 24px 0 32px;
+  border-top: 1px solid var(--color-line);
+}
+
+.lg-diary-date { margin: 0; font: var(--type-note); color: var(--color-ink-2); text-wrap: balance; }
+.lg-diary-date > b, .lg-diary-who b { display: block; font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+.lg-diary-who { display: grid; justify-items: start; gap: 10px; padding: 0 12px 2px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.lg-diary-who:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.lg-diary-day--person .lg-diary-date { padding-right: 24px; }
+
+.lg-diary-entries { display: grid; gap: 36px; }
+
+.lg-entry { display: grid; grid-template-columns: 44px minmax(0, 1fr) 292px; gap: 0 18px; scroll-margin-top: 80px; }
+.lg-entry-when { font: var(--type-note); color: var(--color-ink-2); white-space: nowrap; }
+.lg-entry-when, .lg-entry-when + .lg-entry-body { align-self: baseline; }
+
+.lg-entry-line { margin: 0; font: var(--type-text); text-wrap: pretty; }
+
+.lg-entry-quote {
+  max-width: 54ch;
+  margin: 7px 0 0;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+  /* The opening mark hangs in the margin, so the words line up. */
+  text-indent: -0.42em;
+  text-wrap: pretty;
+}
+
+.lg-entry-more {
+  min-height: 24px;
+  /* Room for a finger, and none taken from the line it stands on. */
+  margin-block: -6px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--color-forest);
+  font: var(--type-note);
+  text-indent: 0;
+  text-decoration: underline 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.lg-entry-unless { max-width: 54ch; margin: 14px 0 0; font: var(--type-text); color: var(--color-ink-2); }
+.lg-entry-unless > * { display: block; }
+.lg-entry-unless > b { font: var(--type-note); color: var(--color-ink); font-weight: var(--strong-note); }
+.lg-entry-unless > span { text-indent: -0.42em; text-wrap: pretty; }
+
+.lg-entry-notes { padding-left: 20px; border-left: 1px solid var(--color-line); }
+.lg-notes-head { margin: 0 0 8px; font: var(--type-note); color: var(--color-ink-2); }
+.lg-entry-notes ul { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.lg-note { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; font: var(--type-note); }
+.lg-note p { margin: 1px 0 0; color: var(--color-ink-2); text-indent: -0.42em; text-wrap: pretty; }
+.lg-note .lg-who, .lg-note-title { display: block; font: var(--type-note); text-wrap: balance; font-weight: var(--strong-note); }
+.lg-note .is-quoted { text-indent: -0.48em; }
+.lg-note a { color: inherit; text-decoration: none; }
+.lg-note a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lg-note-mark { margin: 1px 0 0 3px; color: var(--color-ink-2); }
+
+.lg-diary-also { max-width: 62ch; margin: 0; font: var(--type-note); color: var(--color-ink-2); text-wrap: pretty; }
+.lg-diary-also .lg-who { font-weight: var(--strong-note); color: var(--color-ink); }
+.lg-diary-rest { margin: 0; padding: 20px 0 0 var(--ledger-margin); border-top: 1px solid var(--color-line); }
+
+/* ── Talk ───────────────────────────────────────────────────── */
+
+.lg-talk { width: 100%; border-collapse: collapse; }
+.lg-talk thead th { padding: 0 0 8px; font: var(--type-note); color: var(--color-ink-2); text-align: left; }
+.lg-talk tbody th, .lg-talk tbody td { padding: 13px 0; border-top: 1px solid var(--color-line); vertical-align: middle; text-align: left; }
+/* A row of one line sits on one line. */
+.lg-talk tbody tr:not(:has(.lg-talk-phrases)) > * { vertical-align: baseline; }
+.lg-talk tbody th { width: 36%; padding-right: 32px; font-weight: 400; }
+.lg-talk-subject { display: block; font: var(--type-line); text-wrap: balance; }
+.lg-talk-phrases { display: block; margin-top: 2px; font: var(--type-note); color: var(--color-ink-2); text-wrap: pretty; }
+.lg-talk-count { width: 36%; font: var(--type-note); font-weight: var(--strong-note); }
+.lg-talk-bar { display: inline-block; max-width: calc(100% - 64px); height: 9px; margin-right: 9px; border-radius: 0 4px 4px 0; background: var(--color-ink-2); vertical-align: 1px; }
+.lg-talk-other .lg-talk-bar { background: var(--color-line-strong); }
+.lg-talk-moved .lg-face { margin: 2px 4px 2px 0; }
+.lg-talk-more, .lg-talk-none { font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── Votes ──────────────────────────────────────────────────── */
+
+.lg-votes { margin: 0; }
+.lg-votes-row { display: grid; grid-template-columns: var(--ledger-margin) minmax(0, 1fr); padding: 14px 0; border-top: 1px solid var(--color-line); }
+.lg-votes-row dt { font: var(--type-note); color: var(--color-ink-2); }
+.lg-votes-row dt b { display: inline-block; min-width: 2ch; font-weight: var(--strong-note); color: var(--color-ink); text-align: right; }
+.lg-votes-row dd { margin: 0; }
+.lg-votes-faces { display: flex; flex-wrap: wrap; }
+.lg-votes-faces > span { display: block; width: 22px; height: 28px; }
+.lg-votes-faces .is-dim { opacity: 0.22; }
+.lg-votes-row--home .lg-face { filter: grayscale(1) opacity(0.62); }
+
+/* The same votes in figures, under the faces. */
+.lg-figures { width: min(100% - var(--ledger-margin), 560px); margin: 26px 0 0 var(--ledger-margin); border-collapse: collapse; }
+.lg-figures thead th, .lg-figures td { font: var(--type-note); color: var(--color-ink-2); text-align: right; }
+.lg-figures thead th { padding: 0 0 8px 20px; }
+.lg-figures tbody th, .lg-figures tbody td { padding: 8px 0 8px 20px; border-top: 1px solid var(--color-line); }
+.lg-figures tbody th { padding-left: 0; font: var(--type-line); text-align: left; }
+.lg-figures tbody td { color: var(--color-ink); }
+
+/* ── The run's own story ────────────────────────────────────── */
+
+/* As a paper sets one: short lines, side by side. */
+.lg-recap { columns: 3 300px; column-gap: 44px; }
+.lg-recap p { margin: 0 0 14px; font: var(--type-text); break-inside: avoid; text-wrap: pretty; }
+
+/* ── Colophon ───────────────────────────────────────────────── */
+
+.ledger-colophon { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px 44px; margin-top: 104px; padding-top: 22px; border-top: 1px solid var(--color-line-strong); font: var(--type-note); color: var(--color-ink-2); }
+.ledger-colophon p { max-width: 74ch; margin: 0; text-wrap: pretty; }
+.ledger-colophon .lg-colophon-first { font: var(--type-text); color: var(--color-ink); }
+
+/* ── Narrower paper ─────────────────────────────────────────── */
+
+@media (width < 1024px) {
+  .ledger { --ledger-margin: 132px; }
+  .lg-entry { grid-template-columns: 44px minmax(0, 1fr); }
+  .lg-entry-notes { grid-column: 2; margin-top: 16px; padding-left: 16px; }
+}
+
+@media (width < 768px) {
+  .ledger-colophon { grid-template-columns: minmax(0, 1fr); }
+  .lg-figures { width: 100%; margin-left: 0; }
+  .lg-figures thead th, .lg-figures :is(tbody th, tbody td) { padding-left: 10px; }
+  .lg-figures tbody th { padding-left: 0; }
+  .ledger-section { padding-top: 68px; }
+  .ledger-head { padding: 22px 0 24px; }
+  .ledger-dateline p > span:first-child { flex-basis: 100%; }
+  .ledger-contents { display: none; }
+  .lg-section-head { margin-bottom: 26px; }
+
+  .lg-diary-day { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0 26px; }
+  .lg-diary-date { display: flex; align-items: baseline; gap: 10px; }
+  .lg-diary-rest { padding-left: 0; }
+  .lg-entry { gap: 0 12px; }
+
+  /* By person, the face stands beside the name and the work, not above them. */
+  .lg-diary-day--person .lg-diary-date { position: relative; display: block; min-height: 44px; padding: 0 0 0 56px; }
+  .lg-diary-who { display: block; padding: 0; }
+  .lg-diary-who .lg-face { position: absolute; top: 0; left: 0; }
+
+  /* Their name and where they stand. How they got there is on the page below. */
+  .lg-follow-bar > div { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 12px; padding-block: 8px; }
+  .lg-follow-bar .lg-face { grid-row: 1 / 3; }
+  .lg-follow-bar .btn { grid-area: 1 / 3 / 3; padding: 0 10px; }
+  .lg-follow-bar .lg-follow-trail { grid-column: 2; margin-left: 0; }
+  .lg-follow-work, .lg-follow-trail > :not(:last-child), .lg-follow-then { display: none; }
+
+  .lg-talk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lg-talk tbody tr { display: grid; padding: 14px 0; border-top: 1px solid var(--color-line); }
+  .lg-talk tbody th, .lg-talk tbody td { width: auto; padding: 0; border: 0; }
+  .lg-talk tbody td { margin-top: 9px; }
+  .lg-talk-none { display: none; }
+
+  .lg-votes-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .lg-votes-row dt b { min-width: 0; }
+}
+
+@media (width < 480px) {
+  /* The river is dragged with a finger here, and what stands above it changes
+     with the day: it keeps room for the longest. */
+  .ledger-head:has(+ .ledger-band) .ledger-standing { min-height: 5lh; }
+}

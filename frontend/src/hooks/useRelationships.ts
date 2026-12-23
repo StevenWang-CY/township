@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { TRUST_BAND, type Relationship } from "../types/messages";
+import type { Relationship } from "../types/messages";
 import { DEMO_MODE } from "../demo/demoMode";
 import {
   playerCapabilityHeaders,
@@ -55,11 +55,12 @@ export function useRelationships(playerId: string | undefined) {
     () => (playerId ? readCached(playerId) : {})
   );
 
-  // Re-hydrate from localStorage when playerId changes
-  useEffect(() => {
-    if (!playerId) return;
-    setRelationships(readCached(playerId));
-  }, [playerId]);
+  // Somebody else's ties are their own.
+  const [whose, setWhose] = useState(playerId);
+  if (whose !== playerId) {
+    setWhose(playerId);
+    setRelationships(playerId ? readCached(playerId) : {});
+  }
 
   // Initial fetch from backend
   useEffect(() => {
@@ -126,10 +127,5 @@ export function useRelationships(playerId: string | undefined) {
     [relationships]
   );
 
-  const bandFor = useCallback(
-    (agentId: string) => TRUST_BAND(trustFor(agentId)),
-    [trustFor]
-  );
-
-  return { relationships, trustFor, bandFor };
+  return { trustFor };
 }

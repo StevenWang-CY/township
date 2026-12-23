@@ -1,0 +1,177 @@
+/* ── Primitives — the small vocabulary every screen is written in. ──
+   Paper sheets, hairline rules, one kind of button in three weights, chips
+   that are only ever facts. See docs/design-language.md. */
+
+/* ── Sheets ─────────────────────────────────────────────────── */
+
+.sheet {
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.sheet--float { box-shadow: var(--shadow-float); }
+
+.rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--color-line);
+}
+
+/* ── Type ───────────────────────────────────────────────────── */
+
+/* Said or told: speech, captions, quotes, reasons. */
+.prose {
+  font-optical-sizing: auto;
+  color: var(--color-ink);
+  text-wrap: pretty;
+  font: var(--type-text);
+}
+
+/* A word somebody leans on. */
+.prose em { font-style: italic; }
+/* The narrator, and whatever is said about the page itself. */
+.prose--told { color: var(--color-ink-2); }
+
+.title {
+  margin: 0;
+  font-optical-sizing: auto;
+  letter-spacing: var(--track-title);
+  color: var(--color-ink);
+  text-wrap: balance;
+  font: var(--type-title);
+}
+
+.title--lg { letter-spacing: var(--track-display); font: var(--type-display); }
+.title--sm { letter-spacing: 0; font: var(--type-line); font-weight: var(--strong-text); }
+
+/* Where and when. Sentence case, never shouted. */
+.where {
+  color: var(--color-ink-2);
+  font: var(--type-note);
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* ── Buttons ────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: var(--type-ui);
+  cursor: pointer;
+  transition: background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+}
+
+.btn:hover { border-color: var(--color-ink-3); background: var(--color-surface-3); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* One per view: the thing to do next. */
+.btn--primary {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-overlay);
+}
+
+.btn--primary:hover { border-color: var(--color-ink); background: var(--color-ink-2); }
+
+.btn--quiet { border-color: transparent; background: transparent; color: var(--color-ink-2); }
+.btn--quiet:hover { border-color: transparent; background: var(--color-surface-2); color: var(--color-ink); }
+
+.btn--icon { width: 36px; padding: 0; }
+
+/* ── Fields ─────────────────────────────────────────────────── */
+
+/* What is picked is set like a button. What somebody writes in their own words
+   is set like everything else that is said. */
+.input {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font: var(--type-field);
+  font-variant-numeric: tabular-nums;
+}
+
+.input--words { width: 100%; min-height: 42px; padding: 8px 12px; font: var(--type-line); resize: vertical; }
+.input::placeholder { color: var(--color-ink-3); opacity: 1; }
+.input:focus-visible { border-color: var(--color-focus); outline-offset: 0; }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ── Facts ──────────────────────────────────────────────────── */
+
+/* A stance: a small ring of its colour, then the word in ink. Colour alone
+   never says who someone is for. */
+.stance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.stance::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--stance, var(--color-undecided));
+  border-radius: 50%;
+}
+
+.stance--sure::before { background: var(--stance, transparent); }
+.stance--undecided::before { border-style: dotted; border-color: var(--color-ink-3); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+/* ── People ─────────────────────────────────────────────────── */
+
+.portrait {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--color-parchment), var(--color-parchment-2));
+}
+
+.portrait canvas { display: block; }
+
+/* The ring under their feet, brought up around their face. */
+.portrait[style*="--portrait-ring"] {
+  box-shadow: inset 0 0 0 2px var(--portrait-ring);
+}
+
+.portrait[style*="dotted"] { box-shadow: none; outline: 2px dotted var(--color-ink-3); outline-offset: -2px; }
+
+.figure { display: block; }

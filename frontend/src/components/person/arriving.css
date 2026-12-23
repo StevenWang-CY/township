@@ -1,0 +1,252 @@
+/* ── Arriving in town ──────────────────────────────────────────
+   You on one side, what you say about yourself on the other. The picture
+   stays put while the page beside it is read. */
+
+.arriving {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+  background: var(--color-surface-3);
+}
+
+.arriving fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.arriving legend,
+.field > span {
+  display: block;
+  padding: 0;
+  font: var(--type-ui);
+  color: var(--color-ink);
+}
+
+/* ── You ────────────────────────────────────────────────────── */
+
+.wardrobe {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1 / span 2;
+  align-self: start;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  max-height: calc(100dvh - 92px);
+  min-height: 560px;
+  border-right: 1px solid var(--color-line);
+}
+
+.wardrobe-plate {
+  display: grid;
+  place-items: center;
+  padding: 28px 24px;
+}
+
+/* The card and whoever is standing in front of it, as one picture. */
+.wardrobe-scene {
+  position: relative;
+  padding: 0 104px 64px 0;
+}
+
+.town-card {
+  margin: 0;
+  padding: 10px 10px 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-float);
+}
+
+.town-card-picture {
+  width: min(448px, 50vw - 190px);
+  height: 272px;
+  background: var(--color-surface-2) center / 448px 288px no-repeat;
+  image-rendering: pixelated;
+  animation: fade-in 420ms ease-out;
+}
+
+.town-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  align-items: baseline;
+  padding: 9px 4px 11px;
+  font: var(--type-line);
+  color: var(--color-ink-2);
+}
+
+.town-card strong { font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+
+/* Standing in front of the card, on the same floor as the page. */
+.wardrobe-you {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transition: translate 620ms ease-in, opacity 620ms ease-in;
+}
+
+.wardrobe-you::before {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 104px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  translate: -50% 0;
+}
+
+.wardrobe-you .figure { position: relative; }
+.wardrobe-you--leaving { opacity: 0; translate: -44px -56px; }
+
+.wardrobe-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 24px 22px;
+  border-top: 1px solid var(--color-line);
+}
+
+.wardrobe-faces > div { display: flex; gap: 6px; margin-top: 6px; }
+.wardrobe-faces label { position: relative; cursor: pointer; }
+.wardrobe-faces .portrait { transition: box-shadow var(--duration-fast); }
+.wardrobe-faces label:hover .portrait { box-shadow: 0 0 0 1px var(--color-ink-3); }
+.wardrobe-faces input:checked + .portrait { box-shadow: 0 0 0 2px var(--color-surface-3), 0 0 0 4px var(--color-forest); }
+.wardrobe .field { width: 172px; }
+
+/* ── Native controls, drawn by us but still native ──────────── */
+
+.arriving input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.wardrobe-faces input:focus-visible + .portrait,
+.arriving-towns label:has(input:focus-visible),
+.arriving-stances label:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 5px;
+}
+
+.arriving-towns label:has(input:focus-visible),
+.arriving-stances label:has(input:focus-visible) { outline-offset: 2px; }
+
+.field { display: grid; gap: 6px; }
+
+.field .input { width: 100%; }
+.field textarea { min-height: 88px; }
+.field small { font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── What you say ───────────────────────────────────────────── */
+
+.arriving-head,
+.arriving-words {
+  grid-column: 2;
+  justify-self: center;
+  width: min(100%, 540px);
+  padding: 48px 32px 0;
+}
+
+.arriving-words {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+  padding-block: 28px 72px;
+}
+
+:where(.arriving p) { margin: 0; }
+.arriving-head .prose { margin-top: 10px; color: var(--color-ink-2); }
+
+.arriving-towns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.town-choice {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  cursor: pointer;
+  transition: border-color var(--duration-fast);
+}
+
+.town-choice:hover { border-color: var(--color-ink-3); }
+.town-choice:has(input:checked) { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
+
+.town-choice-picture {
+  height: 76px;
+  margin: 1px 1px 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-surface-2) center / 224px 144px;
+  image-rendering: pixelated;
+}
+
+.town-choice-words { display: grid; align-content: start; padding: 8px 12px 10px; }
+.town-choice-words strong { font: var(--type-line); font-weight: var(--strong-text); }
+
+.arriving .arriving-question { margin-top: 6px; }
+
+.arriving-stances { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.arriving-stances label {
+  position: relative;
+  padding: 8px 13px 8px 11px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  cursor: pointer;
+  transition: border-color var(--duration-fast);
+}
+
+.arriving-stances label:hover { border-color: var(--color-ink-3); }
+.arriving-stances label:has(input:checked) { border-color: var(--color-forest); box-shadow: inset 0 0 0 1px var(--color-forest); }
+.arriving-stances .stance { color: var(--color-ink); white-space: normal; }
+
+.arriving footer { display: grid; gap: 12px; justify-items: start; }
+.btn.arriving-enter { min-height: 46px; padding: 0 22px; }
+.arriving-refused { padding-left: 12px; border-left: 2px solid var(--color-danger); font: var(--type-text); }
+
+@media (width < 1024px) {
+  .arriving { grid-template: none / minmax(0, 1fr); }
+  .arriving > * { grid-column: 1; }
+  .arriving-head { padding-block: 32px 24px; }
+  .arriving-words { padding-top: 32px; }
+
+  .wardrobe {
+    position: static;
+    grid-row: auto;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    border-top: 1px solid var(--color-line);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .town-card-picture { width: min(448px, 100vw - 180px); }
+}
+
+@media (width < 768px) {
+  .arriving-head { padding: 20px 18px 18px; }
+  .arriving-head .prose { margin-top: 6px; }
+  .wardrobe-plate { justify-items: start; padding: 16px 12px 18px 16px; }
+  .wardrobe-scene { width: 100%; padding: 0 44px 34px 0; }
+  .town-card-picture { width: auto; max-width: 448px; height: 196px; }
+  .wardrobe-choices { justify-content: flex-start; padding: 16px 18px 20px; }
+  .wardrobe-faces > div { flex-wrap: wrap; }
+  .arriving-words { padding: 28px 18px 56px; }
+}
+
+@media (width < 480px) {
+  /* You stand where it would be, and it is said again beside your town. */
+  .town-card figcaption span { display: none; }
+  .arriving-towns { gap: 8px; }
+  .town-choice-words { padding: 7px 10px 9px; }
+}

@@ -1,30 +1,45 @@
-/* ── LiveTransport ───────────────────────────────────────────
- * The campaign's transport in the dock under a live town's canvas:
- * pause/resume at the next beat, the pace between beats (1× / 4× / 16×),
- * "Skip to next day", where the calendar stands with the run's progress,
- * the budget when one is armed, and a notice when the provider — not the
- * viewer — paused the run. Shown only for a campaign that is running or
- * paused; the quick plan and the hosted replay never mount it.
- * ─────────────────────────────────────────────────────────── */
-
-import { useState } from "react";
+/**
+ * LiveTransport — the strip under a town whose campaign is running.
+ *
+ * Pause when this hour is over, on to the next morning, how far along the
+ * campaign is, how fast one hour follows another, and stop here. Date and hour
+ * are at the head of the page already. It says so when it was the provider, not
+ * the visitor, who paused. The quick plan and the hosted replay never show it.
+ */
+import { useState, type ReactNode } from "react";
 import type { SimulationStatus } from "../types/messages";
-import { calendarHeadline, pausedNotice, type CalendarState } from "../lib/calendar";
+import { useIsPhone } from "../lib/breakpoints";
+import { pausedNotice, type CalendarState } from "../lib/calendar";
 import Icon from "./Icon";
 
-export const TRANSPORT_SPEEDS = [1, 4, 16] as const;
+const PACES = [1, 4, 16];
 
 interface LiveTransportProps {
   status: SimulationStatus;
   /** The reducer's calendar (rides the socket, so it leads the polled status). */
   calendar: CalendarState | null;
-  electionDate?: string | null;
   busy?: boolean;
   error?: string | null;
   onPause: () => unknown;
   onResume: () => unknown;
   onSpeed: (multiplier: number) => unknown;
-  onSkipDay: () => unknown;
+  onSkipDay: () => boolean | Promise<boolean>;
+  onStop: () => boolean | Promise<boolean>;
+  /** More controls for the end of the strip (sound). */
+  children?: ReactNode;
+}
+
+/** The end of a run, when the hour that is on is over. Nothing is lost by it, so
+ *  nobody is asked twice; a campaign can go on from where it stopped. */
+export function StopHere({ busy, onStop }: { busy: boolean; onStop: () => boolean | Promise<boolean> }) {
+  const [stopping, setStopping] = useState(false);
+  const phone = useIsPhone();
+  return (
+    <button
+      type="button" className="btn btn--quiet" disabled={busy || stopping} aria-label={stopping ? undefined : "Stop here"} title="Stop when this hour is over. What was played is kept."
+      onClick={async () => { setStopping(true); if (!await onStop()) setStopping(false); }}
+    >{stopping ? "Stopping…" : phone ? "Stop" : "Stop here"}</button>
+  );
 }
 
 /** A campaign that is under way (running, or paused between beats). */
@@ -32,116 +47,85 @@ export function transportVisible(status: SimulationStatus | null | undefined): s
   return Boolean(status && status.preset === "campaign" && (status.status === "running" || status.paused));
 }
 
-/** The calendar as the polled status reports it (before the first beat's
- *  round_started reaches the socket, or on a page opened mid-run). */
-function calendarFromStatus(status: SimulationStatus): CalendarState | null {
-  if (typeof status.day !== "number") return null;
-  return {
-    day: status.day,
-    // The status carries no plan, so the day's place in the run is unknown
-    // here; the reducer's calendar supplies it as soon as a beat arrives.
-    dayIndex: null,
-    date: status.date ?? null,
-    weekday: status.weekday ?? null,
-    beat: status.beat ?? null,
-    label: status.label ?? null,
-    totalDays: status.total_days ?? null,
-    preset: status.preset ?? null,
-  };
+/** "Day 3 of 22", and what the calendar calls it. Until its first hour
+ *  arrives, or on a page opened halfway, the polled status has to do. */
+function whereabouts(calendar: CalendarState | null, status: SimulationStatus): { day: string; label: string | null } {
+  const day = calendar?.dayIndex ?? calendar?.day ?? status.day ?? null;
+  const total = calendar?.totalDays ?? status.total_days ?? null;
+  if (day === null) return { day: "The campaign is starting.", label: null };
+  return { day: total ? `Day ${day} of ${total}` : `Day ${day}`, label: calendar?.label ?? status.label ?? null };
 }
 
 export default function LiveTransport({
-  status, calendar, electionDate, busy = false, error, onPause, onResume, onSpeed, onSkipDay,
+  status, calendar, busy = false, error, onPause, onResume, onSpeed, onSkipDay, onStop, children,
 }: LiveTransportProps) {
+  const phone = useIsPhone();
   const paused = Boolean(status.paused);
-  const providerPause = pausedNotice(status.paused_reason);
-  const cal = calendar ?? calendarFromStatus(status);
-  const readout = cal ? calendarHeadline(cal, electionDate) : "Starting the campaign…";
-  const progress = typeof status.progress === "number" ? Math.max(0, Math.min(1, status.progress)) : null;
-  const pct = progress === null ? null : Math.round(progress * 100);
+  const waiting = pausedNotice(status.paused_reason);
+  const notice = waiting ?? (paused ? "Paused" : null);
+  const { day, label } = whereabouts(calendar, status);
+  const progress = typeof status.progress === "number" ? Math.round(100 * Math.max(0, Math.min(1, status.progress))) : null;
   const speed = typeof status.speed === "number" ? status.speed : 1;
-  const activeSpeed = TRANSPORT_SPEEDS.reduce(
-    (best, s) => (Math.abs(s - speed) < Math.abs(best - speed) ? s : best),
-    TRANSPORT_SPEEDS[0] as number,
-  );
-  const budget = status.budget;
+  const pace = PACES.reduce((best, s) => (Math.abs(s - speed) < Math.abs(best - speed) ? s : best));
+  const { budget } = status;
 
-  // "Skip to next day" reads as pending until the calendar turns over: the
-  // day it was pressed on is remembered, and the button wakes with day + 1.
+  // Skipping reads as pending until the calendar turns over: the day it was
+  // pressed on is remembered, and the button wakes with the next one.
   const [skipFrom, setSkipFrom] = useState<number | null>(null);
-  const day = cal?.day ?? null;
-  const skipping = skipFrom !== null && (day === null || day === skipFrom);
+  const [asking, setAsking] = useState(false);
+  const today = calendar?.day ?? status.day ?? null;
+  const skipping = skipFrom !== null && (today === null || today === skipFrom);
+  const skip = async () => {
+    setAsking(true);
+    setSkipFrom(today ?? 0);
+    try {
+      if (!await onSkipDay()) setSkipFrom(null);
+    } catch {
+      setSkipFrom(null);
+    } finally {
+      setAsking(false);
+    }
+  };
 
   return (
-    <div className="media-bar media-bar--transport live-transport" role="group" aria-label="Campaign transport">
+    <div className="almanac almanac--live" role="group" aria-label="The campaign">
+      {progress !== null && (
+        <span className="live-track" role="img" aria-label={`${progress}% of the campaign has gone by`}><span style={{ width: `${progress}%` }} /></span>
+      )}
       <button
-        type="button"
-        className="live-transport-btn live-transport-btn--primary"
+        type="button" className="btn btn--primary almanac-play" disabled={busy}
         onClick={() => { void (paused ? onResume() : onPause()); }}
-        disabled={busy}
-        title={paused ? "Resume the campaign" : "Pause at the next beat"}
+        aria-label={paused ? "Go on with the campaign" : "Pause when this hour is over"} title={paused ? "Go on with the campaign" : "Pause when this hour is over"}
       >
-        <Icon name={paused ? "play" : "pause"} size={13} />
-        <span>{paused ? "Resume" : "Pause"}</span>
+        <Icon name={paused ? "play" : "pause"} size={17} />
       </button>
-
-      <div className="live-transport-speeds" role="group" aria-label="Pace between beats">
-        {TRANSPORT_SPEEDS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={`live-transport-speed${activeSpeed === s ? " live-transport-speed--active" : ""}`}
-            aria-pressed={activeSpeed === s}
-            aria-label={`${s}× pace`}
-            disabled={busy}
-            onClick={() => { void onSpeed(s); }}
-          >
-            {s}×
-          </button>
-        ))}
-      </div>
-
       <button
-        type="button"
-        className="live-transport-btn"
-        disabled={busy || skipping}
-        onClick={() => { setSkipFrom(day ?? 0); void onSkipDay(); }}
-        title="Run the rest of today without pausing between beats"
+        type="button" className={`btn btn--quiet${phone ? " btn--icon" : ""}`} disabled={busy || skipping || asking} onClick={() => void skip()}
+        aria-label={skipping ? "On to tomorrow…" : "Next day"} title="Let the rest of today go by at once"
       >
-        <span>{skipping ? "Skipping…" : "Skip to next day"}</span>
-        <Icon name="arrow-right" size={12} />
+        {!phone && <span>{skipping ? "On to tomorrow…" : "Next day"}</span>}
+        <Icon name="next" size={phone ? 16 : 14} />
       </button>
 
-      <div className="live-transport-readout" aria-live="off">
-        <span className="live-transport-day" title={readout}>{readout}</span>
-        {pct !== null && (
-          <span className="live-transport-progress" title={`${pct}% of the run's beats`}>
-            <span className="live-transport-track" aria-hidden="true">
-              <span className="live-transport-fill" style={{ width: `${pct}%` }} />
-            </span>
-            <span className="live-transport-pct">{pct}%</span>
+      <p className="live-line"><span title={label ?? undefined}>{day}{label && !phone && <span className="live-label">{label}</span>}</span></p>
+
+      <div className="live-notes">
+        {budget && budget.limit != null && (
+          <span className="live-note num" title={`${budget.calls} calls to the model so far, about $${budget.estimate_per_beat.toFixed(2)} for each hour in town`}>
+            ${budget.spent.toFixed(2)} of ${budget.limit.toFixed(2)}
           </span>
         )}
+        {notice && <span className={`live-note${waiting ? " live-note--line" : ""}`} role="status">{notice}</span>}
+        {error && <span className="live-error" role="alert">{error}</span>}
       </div>
-
-      {budget && budget.limit != null && (
-        <span
-          className="live-transport-budget"
-          title={`${budget.calls} calls so far · about $${budget.estimate_per_beat.toFixed(2)} per beat`}
-        >
-          Budget ${budget.spent.toFixed(2)} of ${budget.limit.toFixed(2)}
-        </span>
-      )}
-
-      {providerPause ? (
-        <span className="live-transport-notice" role="status">
-          <Icon name="info" size={13} /> {providerPause}
-        </span>
-      ) : paused ? (
-        <span className="live-transport-notice live-transport-notice--quiet" role="status">Paused</span>
-      ) : null}
-
-      {error && <span className="live-transport-error" role="alert">{error}</span>}
+      <div className="almanac-tail">
+        <button
+          type="button" className="btn btn--quiet almanac-speed num" disabled={busy} title="How fast the hours pass" aria-label={`How fast the hours pass: ${pace}×`}
+          onClick={() => { void onSpeed(PACES[(PACES.indexOf(pace) + 1) % PACES.length]); }}
+        >{pace}×</button>
+        <StopHere busy={busy} onStop={onStop} />
+        {children}
+      </div>
     </div>
   );
 }

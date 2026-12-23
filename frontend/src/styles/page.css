@@ -1,0 +1,442 @@
+/* ── The page beside the picture: where, when, who, and what happened. ── */
+
+.page {
+  position: relative;
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface-3);
+  box-shadow: -1px 0 0 var(--color-line), -14px 0 28px -22px var(--color-overlay-ink);
+}
+
+.page[hidden] { display: none; }
+.page:not([hidden]) { animation: page-in 420ms var(--ease-out-soft); }
+@keyframes page-in { from { opacity: 0; translate: 26px 0; } }
+
+.page-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 48px;
+  text-wrap: pretty;
+}
+
+/* In a wide sheet a line still ends where the eye can find the next one. */
+.page-body .prose { max-width: 52ch; }
+.page-body .line-gloss, .page-body .where { max-width: 56ch; }
+
+.page-body:focus-visible { outline-offset: -3px; }
+
+/* ── Masthead ───────────────────────────────────────────────── */
+
+.mast { padding: 16px 24px 14px; }
+.mast p { margin: 0; }
+/* Nearer to its own day, under it, than to the way to other towns. */
+.mast-name { margin-top: 15px; letter-spacing: var(--track-display); font: var(--type-display); }
+
+/* One line, whatever the date and the weather. Where there is no room to say
+   it the weather is only drawn. */
+.mast-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 7px;
+  height: 18px;
+  margin-top: 5px !important;
+  overflow: hidden;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.mast-when svg { flex: none; color: var(--color-ink-3); }
+.mast-sky { color: var(--color-ink-3); }
+.mast-sky::before { content: "·"; margin-right: 7px; }
+.mast-left { margin-top: 1px !important; font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── Tabs ───────────────────────────────────────────────────── */
+
+.page-tabs {
+  display: flex;
+  gap: 22px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.page-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 38px;
+  padding: 9px 0 10px;
+  border: 0;
+  background: none;
+  font: var(--type-ui);
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+.page-tabs button:hover { color: var(--color-ink); }
+.page-tabs button[aria-selected="true"] { color: var(--color-ink); }
+.page-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--color-ink); }
+.page-tabs .num { font: var(--type-note); color: var(--color-ink-3); }
+
+/* ── The story ──────────────────────────────────────────────── */
+
+.story p, .story h3, .today p { margin: 0; }
+.story ol, .story ul, .today ol, .today ul, .residents ul { margin: 0; padding: 0; list-style: none; }
+
+.day-head { padding-bottom: 14px; color: var(--color-ink-2) !important; }
+.story-empty .prose { color: var(--color-ink-2); }
+.story-quiet { color: var(--color-ink-2); }
+
+.now { padding: 14px 0 20px; border-top: 1px solid var(--color-line); animation: fade-in 320ms ease-out; }
+.story > .now:first-child { padding-top: 0; border-top: 0; }
+.now > .where { position: relative; margin-bottom: 3px; }
+/* A lamp in the margin: the words beside it stay where they are when it goes out. */
+.now[data-live] > .where:first-child::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-glow);
+}
+
+.now-setup, .now-after { margin-top: 10px !important; color: var(--color-ink-2); }
+
+.lines { display: grid; gap: 15px; margin-top: 15px !important; }
+.line { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; animation: fade-in 260ms ease-out; }
+.now > .line { margin-top: 14px; }
+.line-who { font: var(--type-note); color: var(--color-ink-2); font-weight: var(--strong-note); }
+.line[aria-current] .line-who { color: var(--color-accent-ink); }
+.line-gloss { margin-top: 4px !important; font: var(--type-note); color: var(--color-ink-3); }
+/* Where words were left out of a recording, and why. */
+.left-out { color: var(--color-ink-3); }
+.left-out-note { margin: 6px 0 0; max-width: 56ch; font: var(--type-note); color: var(--color-ink-3); }
+
+.line-face {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link.line-more { margin-top: 2px; font: var(--type-note); }
+
+.turn { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
+.change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin-top: 5px !important; color: var(--color-ink-3); }
+
+.causes { display: grid; gap: 13px; margin-top: 16px !important; }
+.cause { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 11px; }
+.cause .where { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; }
+
+.cause-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-ink-2);
+}
+
+/* A headline, cut out and pinned up. */
+.clipping {
+  margin: 6px 0 14px !important;
+  padding: 9px 0 11px;
+  border-top: 3px double var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
+  font: var(--type-line);
+  color: var(--color-ink);
+  text-wrap: balance;
+  font-weight: var(--strong-text);
+}
+
+.clipping--small { margin: 0 0 6px !important; padding: 6px 0 8px; border-top-width: 1px; border-top-style: solid; }
+
+.story-when { margin: 10px 0 2px !important; font: var(--type-note); color: var(--color-ink-2); font-weight: var(--strong-note); }
+
+.row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  gap: 11px;
+  align-items: center;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+}
+
+button.row { cursor: pointer; }
+button.row:hover { background: var(--color-surface-2); }
+.rows li + li { position: relative; }
+.rows li + li::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-line); }
+.row-faces { display: flex; }
+.row-faces > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--color-surface-3); }
+.row-faces:has(> :nth-child(3)) > * + * { margin-left: -17px; }
+.row-text { display: grid; gap: 1px; }
+.row-title { font: var(--type-line); color: var(--color-ink); text-wrap: balance; }
+.row .change { margin-top: 1px !important; }
+.row .where { text-wrap: balance; }
+
+.past-day { border-top: 1px solid var(--color-line); }
+.past-day summary, .roster-group summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  align-items: center;
+  padding: 11px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.past-day summary::-webkit-details-marker, .roster-group summary::-webkit-details-marker { display: none; }
+/* The same mark as on a resident's page: there is more here than a line. */
+.page-body summary .fold-mark { grid-area: 1 / 2 / span 2; }
+.page-body details[open] > summary .fold-mark { transform: rotate(180deg); }
+.past-day-name { font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+.past-day summary:hover .past-day-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.past-day .rows { padding-bottom: 12px; }
+
+/* Before anything has happened: whose story it is. */
+.cast { margin-top: 22px; animation: fade-in 420ms ease-out 240ms backwards; }
+.cast .story-when { margin-bottom: 4px !important; }
+.cast .row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+
+/* ── The vote, as people ────────────────────────────────────── */
+
+/* How many, for whom, and there they are: a line of the ledger. */
+.votes { display: grid; margin: 10px 0 0; }
+.votes > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); padding: 9px 0; border-top: 1px solid var(--color-line); }
+.votes > div:first-child { border-top: 0; }
+.votes dt { padding-top: 6px; font: var(--type-note); color: var(--color-ink-2); }
+.votes dt b { display: inline-block; min-width: 2ch; margin-right: 3px; font-weight: var(--strong-note); color: var(--color-ink); text-align: right; }
+.votes dt .stance { color: var(--color-ink); }
+.votes dd { margin: 0; }
+.vote-faces { display: flex; flex-wrap: wrap; gap: 4px; }
+.vote-faces > span { line-height: 0; }
+.votes-apart dd { opacity: 0.72; }
+.where.votes-note { margin: 10px 0 0; max-width: 46ch; text-wrap: balance; }
+
+/* ── The last edition ───────────────────────────────────────── */
+
+.results-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-hud) + 2);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  overflow: auto;
+  pointer-events: none;
+}
+
+.results-card {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  width: min(620px, 100%);
+  max-height: 100%;
+  /* The first rule starts under the button in the corner. */
+  --margin: 36px;
+  padding: 42px var(--margin) 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 3px;
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-float), 0 0 80px 10px var(--color-overlay-ink);
+  pointer-events: auto;
+  text-wrap: pretty;
+  animation: paper-in 520ms var(--ease-out-soft);
+}
+
+.results-card p, .results-card h2, .results-card h3, .results-card ul { margin: 0; padding: 0; }
+.results-card ul { list-style: none; }
+.results-card header { padding-bottom: 20px; border-bottom: 1px solid var(--color-ink); text-align: center; }
+.results-card header::before { content: ""; display: block; margin-bottom: 14px; border-top: 3px double var(--color-ink); }
+.results-kicker { font: var(--type-note); color: var(--color-ink-2); }
+.results-headline { margin-top: 4px !important; letter-spacing: var(--track-display); text-wrap: balance; font: var(--type-display); }
+.results-sub { margin-top: 12px !important; font: var(--type-text); color: var(--color-ink); text-wrap: balance; }
+.results-sub span { display: inline-block; }
+.results-close { position: absolute; top: 4px; right: 4px; z-index: var(--z-raised); }
+
+/* The bars all start and end at the same two places, whatever is beside them. */
+.results-towns { display: grid; grid-template-columns: fit-content(132px) minmax(56px, 1fr) auto; column-gap: 18px; margin-top: 10px !important; }
+.results-towns li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 6px 0; border-top: 1px solid var(--color-line); }
+.results-town-name { font: var(--type-line); color: var(--color-ink); }
+.results-towns li[aria-current] .results-town-name { font-weight: var(--strong-text); }
+.results-towns .where { text-align: right; }
+
+.results-moved { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px 18px; margin-top: 12px !important; }
+.results-moved li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 11px; }
+.results-moved strong { font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+.results-moved .change { margin-top: 1px !important; }
+/* The way out stays in sight, however short the window. */
+.results-card footer { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; margin-inline: calc(-1 * var(--margin)); padding: 0 var(--margin) 22px; background: var(--color-surface-card); }
+.results-card footer::before { content: ""; flex-basis: 100%; margin-bottom: 12px; border-top: 1px solid var(--color-line); }
+.results-card footer .where { flex-basis: 100%; margin-top: 8px; text-wrap: balance; }
+
+/* ── Residents ──────────────────────────────────────────────── */
+
+.resident-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink-3);
+}
+
+.resident-search:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
+.resident-search input { flex: 1; min-width: 0; min-height: 40px; border: 0; outline: 0; background: none; font: var(--type-line); color: var(--color-ink); }
+.resident-search input::placeholder { color: var(--color-ink-3); opacity: 1; }
+.resident-search-empty { display: grid; justify-items: start; gap: 6px; padding: 20px 0; }
+.resident-search-empty p { margin: 0; }
+.resident-search-empty .btn { margin-top: 8px; }
+
+/* A name is not parted to make room for a stance, nor a trade cut short. */
+.residents .resident-top { flex-wrap: wrap; gap: 0 10px; }
+.residents .resident-line { white-space: normal; text-wrap: balance; }
+.residents .resident-cause { margin-top: 2px; }
+
+.roster-group { margin-top: 10px; border-top: 1px solid var(--color-line); }
+.roster-group-title { font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+.roster-group summary .where { text-wrap: balance; }
+.you-here { margin: 4px 0 12px; }
+p.you-here { font: var(--type-text); }
+
+/* ── Today ──────────────────────────────────────────────────── */
+
+.today { display: grid; gap: 26px; }
+
+.programme { margin-top: 12px !important; }
+.programme li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--color-line); }
+.programme-when { font: var(--type-note); color: var(--color-ink-3); }
+.programme-what { font: var(--type-line); color: var(--color-ink-2); text-wrap: balance; }
+.programme li[data-done] .programme-what { color: var(--color-ink-3); }
+.programme li[aria-current] .programme-what { color: var(--color-ink); }
+.programme li[aria-current] .programme-when { color: var(--color-accent-ink); font-weight: var(--strong-note); }
+
+.sides { display: grid; gap: 14px; margin-top: 12px !important; }
+.side-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
+.side-head .stance { color: var(--color-ink); }
+.side-head .num { font: var(--type-note); color: var(--color-ink-2); }
+.faces { display: flex; flex-wrap: wrap; gap: 4px; }
+.faces button { padding: 0; border: 0; border-radius: var(--radius-sm); background: none; line-height: 0; cursor: pointer; }
+.faces button:hover { box-shadow: 0 0 0 2px var(--color-ink); }
+
+/* Who was listened to, and by whom. */
+.listened { display: grid; gap: 10px; margin: 12px 0 14px !important; }
+.listened li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; }
+.listened .prose { color: var(--color-ink-2); }
+.listened strong { font-weight: var(--strong-text); color: var(--color-ink); }
+
+.clippings { display: grid; gap: 14px; margin-top: 10px !important; }
+
+/* ── When it is over ────────────────────────────────────────── */
+
+.ending { padding-bottom: 24px; animation: fade-in 500ms ease-out; }
+.ending > .prose { margin: 6px 0 14px; color: var(--color-ink-2); }
+.ending li + li { margin-top: 8px; }
+.ending button {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  text-align: left;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.ending button:hover { border-color: var(--color-ink); }
+.ending-view { height: 60px; border-radius: 2px; background: var(--color-surface-2) center/cover; image-rendering: pixelated; }
+.ending strong { display: block; font: var(--type-line); text-wrap: balance; }
+.ending button:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ending .where { display: block; margin-top: 2px; text-wrap: balance; }
+
+/* ── The page as a sheet, on a phone ────────────────────────── */
+
+.bottom-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px 14px 0 0;
+  background: var(--color-surface-3);
+  box-shadow: 0 -1px 0 var(--color-line), 0 -14px 34px -18px var(--color-overlay-ink);
+}
+
+.bottom-sheet-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bottom-sheet-grip { width: 38px; height: 4px; border-radius: 2px; background: var(--color-line-strong); }
+/* Clipped, not hidden: what takes the focus must not push the head of the page
+   out of sight. */
+.bottom-sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
+
+@media (width < 768px) {
+  /* The whole name, then the hour and what is left of the campaign on one line
+     under it: neither moves when the clock does. */
+  .mast { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; padding: 0 18px 12px; container: mast / inline-size; }
+  .mast .town-switcher { order: 1; flex: 0 0 100%; margin-top: 10px; }
+  .mast-name, .mast-name[data-long] { flex: 0 0 100%; margin: 0 0 4px; }
+  .mast-when { flex: 0 0 168px; margin-top: 0 !important; }
+  .mast-left { margin-top: 0 !important; }
+  .mast-sky { display: none; }
+  /* The last edition, or a look in at a door, has the whole screen, or its last
+     lines would lie under the page. The page waits below. */
+  .stage:has(> .results-overlay, > .place-card) { z-index: calc(var(--z-panel) + 1); }
+  .stage:has(> .results-overlay, > .place-card) ~ .bottom-sheet { visibility: hidden; }
+  .results-overlay { padding: 12px; }
+  .results-card { --margin: 20px; }
+  .results-towns { column-gap: 12px; }
+  .page-tabs { padding: 0 18px; }
+  .page-body { padding: 14px 18px 40px; }
+}
+
+/* On a phone under 360 px wide, what is left of the campaign always takes a line
+   of its own: the tabs begin where the sheet that only peeks comes to an end. */
+@container mast (width < 324px) {
+  .mast-left { flex: 0 0 100%; }
+  .mast-when:not(:has(+ .mast-left)) { margin-bottom: 18px !important; }
+}

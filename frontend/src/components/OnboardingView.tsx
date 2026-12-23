@@ -1,24 +1,28 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+/**
+ * OnboardingView — arriving in town.
+ *
+ * One page. On one side is you, trying on a face and a set of clothes in
+ * front of the town you picked; on the other is what the residents will be
+ * told about you. Only a name is needed. Nothing here is a poll, and the page
+ * says so.
+ */
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import Phaser from "phaser";
-import {
-  OnboardingScene,
-  type OnboardingStanceInfo,
-  type OnboardingTownInfo,
-} from "../game/OnboardingScene";
-import { GAME_CONFIG } from "../game/config";
-import { installDprScale } from "../game/dprScale";
 import { useUserProfile } from "../context/UserProfileContext";
+import { DEMO_MODE } from "../demo/demoMode";
+import { reducedMotion } from "../lib/motion";
 import { useScenario } from "../hooks/useScenario";
+import { appUrl } from "../lib/assetUrl";
 import type { TownId } from "../types/messages";
+import { ACROSS, settled } from "./dashboard/model/lines";
+import { plainly } from "./atlas/words";
+import Wardrobe, { OUTFITS, PORTRAITS, type OutfitId, type PortraitNumber } from "./person/Wardrobe";
+import "./person/person.css";
+import "./person/arriving.css";
 
-const AVATARS = [1, 2, 3, 4, 5, 6] as const;
-const OUTFITS = [
-  { id: "casual", label: "Everyday" },
-  { id: "business", label: "Professional" },
-  { id: "labor", label: "Workwear" },
-  { id: "parent", label: "Weekend" },
-] as const;
+const TOPICS_MAX = 6;
+/** Long enough to see yourself walk in. */
+const LEAVE_MS = 620;
 
 function initialsFor(name: string): string {
   return name
@@ -40,259 +44,130 @@ function idFor(name: string): string {
   return `player-${slug || "resident"}`;
 }
 
-/**
- * A semantic onboarding form backed by the active scenario package.
- *
- * Phaser remains as atmospheric art, while every required choice lives in
- * native HTML controls so keyboard and assistive-technology users can finish
- * the same flow without interacting with a canvas.
- */
 export default function OnboardingView() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setProfile } = useUserProfile();
+  const { profile, setProfile } = useUserProfile();
   const scen = useScenario();
-  const gameContainerRef = useRef<HTMLDivElement>(null);
-  const gameRef = useRef<Phaser.Game | null>(null);
+  const { towns } = scen.scenario;
 
-  const requestedTown = searchParams.get("town");
-  const initialTown = scen.scenario.towns.some((town) => town.id === requestedTown)
-    ? requestedTown as TownId
-    : scen.scenario.towns[0].id;
+  // Somebody who already lives here finds the page as they left it. The
+  // hosted replay has a guest, not a resident.
+  const [was] = useState(() => (DEMO_MODE ? null : profile));
+  const [name, setName] = useState(was?.name ?? "");
+  const [town, setTown] = useState<TownId>(() => (
+    [searchParams.get("town"), was?.town].find((id) => id && towns.some((t) => t.id === id)) ?? towns[0].id
+  ));
+  const [stance, setStance] = useState(() => (was && scen.stanceIds.includes(was.politicalLeaning) ? was.politicalLeaning : scen.undecidedId));
+  const [concerns, setConcerns] = useState(was?.topConcerns.join(", ") ?? "");
+  const [perspective, setPerspective] = useState(was?.personality ?? "");
+  const [portrait, setPortrait] = useState<PortraitNumber>(() => PORTRAITS.find((n) => was?.spriteKey === `char-player-${n}`) ?? 1);
+  const [outfit, setOutfit] = useState<OutfitId>(() => OUTFITS.find((o) => o.id === was?.outfitKey)?.id ?? "casual");
+  const [state, setState] = useState<"writing" | "leaving" | "refused">("writing");
 
-  const [name, setName] = useState("");
-  const [town, setTown] = useState<TownId>(initialTown);
-  const [stance, setStance] = useState(scen.undecidedId);
-  const [concerns, setConcerns] = useState("");
-  const [perspective, setPerspective] = useState("");
-  const [avatar, setAvatar] = useState<(typeof AVATARS)[number]>(1);
-  const [outfit, setOutfit] = useState<(typeof OUTFITS)[number]["id"]>("casual");
+  const stances = useMemo(() => [
+    { id: scen.undecidedId, label: scen.optionName(scen.undecidedId), color: null },
+    ...scen.scenario.options.map((o) => ({ id: o.id, label: o.name || o.label, color: o.color })),
+  ], [scen]);
 
-  const towns = useMemo<OnboardingTownInfo[]>(() => (
-    scen.scenario.towns.map((item) => {
-      const meta = scen.townMeta(item.id);
-      return {
-        id: item.id,
-        name: meta.name,
-        tagline: meta.tagline,
-        color: meta.color,
-        population: meta.population,
-        mapPath: meta.map?.path,
-      };
-    })
-  ), [scen]);
-
-  const stances = useMemo<OnboardingStanceInfo[]>(() => ([
-    ...scen.scenario.options.map((option) => ({
-      id: option.id,
-      label: option.name || option.label,
-      color: option.color,
-    })),
-    {
-      id: scen.scenario.undecided.id,
-      label: scen.scenario.undecided.label,
-      color: scen.scenario.undecided.color,
-    },
-  ]), [scen]);
-
-  useEffect(() => {
-    if (!gameContainerRef.current || gameRef.current) return;
-
-    const scene = new OnboardingScene();
-    const container = gameContainerRef.current;
-    const game = new Phaser.Game({
-      ...GAME_CONFIG,
-      parent: container,
-      scene,
-    });
-    // Crisp device pixels: backing store = container × RENDER_DPR (config.ts).
-    const disposeDprScale = installDprScale(game, container);
-    game.scene.start("OnboardingScene", {
-      preselectedTown: initialTown,
-      towns,
-      stances,
-      decorative: true,
-    });
-    gameRef.current = game;
-
-    return () => {
-      gameRef.current = null;
-      disposeDprScale();
-      game.destroy(true);
-    };
-  }, [initialTown, stances, towns]);
+  // The town is most of what there is to download. Fetch it while they write.
+  useEffect(() => { void import("./TownView"); }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanName = name.trim();
-    if (!cleanName) return;
-
-    const topConcerns = concerns
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .slice(0, 6);
-    const townMeta = scen.townMeta(town);
-
-    await setProfile({
-      name: cleanName,
-      town,
-      politicalLeaning: stance,
-      topConcerns,
-      personality: perspective.trim(),
-      initials: initialsFor(cleanName),
-      color: townMeta.color,
-      agentId: idFor(cleanName),
-      spriteKey: `char-player-${avatar}`,
-      outfitKey: outfit,
-    });
-    navigate(`/town/${town}`);
+    if (!cleanName || state === "leaving") return;
+    setState("leaving");
+    try {
+      await setProfile({
+        name: cleanName,
+        town,
+        politicalLeaning: stance,
+        topConcerns: concerns.split(",").map((item) => item.trim()).filter(Boolean).slice(0, TOPICS_MAX),
+        personality: perspective.trim(),
+        initials: initialsFor(cleanName),
+        color: scen.townMeta(town).color,
+        agentId: idFor(cleanName),
+        spriteKey: `char-player-${portrait}`,
+        outfitKey: outfit,
+      });
+    } catch {
+      return setState("refused");
+    }
+    window.setTimeout(() => navigate(`/town/${town}`), reducedMotion() ? 0 : LEAVE_MS);
   };
 
   return (
-    <main className="onboarding-layout">
-      <section className="onboarding-art" aria-hidden="true">
-        <div ref={gameContainerRef} className="onboarding-canvas" />
-        <div className="onboarding-art-caption">
-          <span className="onboarding-art-kicker">A living civic simulation</span>
-          <strong>Arrive as yourself. Listen as a neighbor.</strong>
-        </div>
-      </section>
+    <form className="arriving" onSubmit={submit} aria-labelledby="arriving-title">
+      <header className="arriving-head">
+        <h1 id="arriving-title" className="title title--lg">A new neighbor</h1>
+        <p className="prose">{settled("Tell the town who you are. The residents will know it when you talk to them.", ACROSS)}</p>
+      </header>
 
-      <section className="onboarding-form-panel" aria-labelledby="onboarding-title">
-        <form className="onboarding-form" onSubmit={submit}>
-          <div className="onboarding-form-heading">
-            <span className="onboarding-eyebrow">Create a local resident</span>
-            <h1 id="onboarding-title">Join the town square</h1>
-            <p>
-              Choose how you enter this scenario. You can revise your perspective as
-              you hear from residents; no answer is treated as a real-world poll response.
-            </p>
-          </div>
+      <Wardrobe town={town} portrait={portrait} outfit={outfit} onPortrait={setPortrait} onOutfit={setOutfit} leaving={state === "leaving"} />
 
-          <label className="onboarding-field" htmlFor="resident-name">
-            <span>Your name</span>
-            <input
-              id="resident-name"
-              name="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              autoComplete="name"
-              maxLength={80}
-              required
-            />
-          </label>
+      <div className="arriving-words">
+        <label className="field" htmlFor="arrive-name">
+          <span>Your name</span>
+          <input id="arrive-name" className="input input--words" name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} required />
+        </label>
 
-          <fieldset className="onboarding-fieldset">
-            <legend>Choose your town</legend>
-            <div className="onboarding-choice-grid onboarding-choice-grid--towns">
-              {towns.map((item) => (
-                <label className="onboarding-choice" key={item.id}>
-                  <input
-                    type="radio"
-                    name="town"
-                    value={item.id}
-                    checked={town === item.id}
-                    onChange={() => setTown(item.id)}
-                  />
-                  <span className="onboarding-choice-card">
-                    <i style={{ background: item.color }} aria-hidden="true" />
-                    <strong>{item.name}</strong>
-                    {item.tagline && <small>{item.tagline}</small>}
+        <fieldset>
+          <legend>Your town</legend>
+          <div className="arriving-towns">
+            {towns.map(({ id }) => {
+              const meta = scen.townMeta(id);
+              return (
+                <label key={id} className="town-choice">
+                  <input type="radio" name="town" value={id} checked={town === id} onChange={() => setTown(id)} />
+                  <span className="town-choice-picture" style={meta.postcardPath ? { backgroundImage: `url("${appUrl(meta.postcardPath)}")` } : undefined} />
+                  <span className="town-choice-words">
+                    <strong>{meta.name}</strong>
+                    {meta.tagline && <span className="where">{meta.tagline}</span>}
                   </span>
                 </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="onboarding-fieldset">
-            <legend>Where are you starting?</legend>
-            <p className="onboarding-field-hint">
-              This uses the choices defined by “{scen.question}” — it is not party registration.
-            </p>
-            <div className="onboarding-choice-grid">
-              {stances.map((item) => (
-                <label className="onboarding-choice" key={item.id}>
-                  <input
-                    type="radio"
-                    name="stance"
-                    value={item.id}
-                    checked={stance === item.id}
-                    onChange={() => setStance(item.id)}
-                  />
-                  <span className="onboarding-choice-card onboarding-choice-card--compact">
-                    <i style={{ background: item.color }} aria-hidden="true" />
-                    <strong>{item.label}</strong>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="onboarding-personalize-grid">
-            <fieldset className="onboarding-fieldset">
-              <legend>Portrait</legend>
-              <div className="onboarding-avatar-grid">
-                {AVATARS.map((item) => (
-                  <label className="onboarding-avatar-choice" key={item}>
-                    <input
-                      type="radio"
-                      name="avatar"
-                      value={item}
-                      checked={avatar === item}
-                      onChange={() => setAvatar(item)}
-                    />
-                    <span aria-hidden="true">{item}</span>
-                    <b>Portrait {item}</b>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <label className="onboarding-field" htmlFor="resident-outfit">
-              <span>Outfit</span>
-              <select
-                id="resident-outfit"
-                value={outfit}
-                onChange={(event) => setOutfit(event.target.value as typeof outfit)}
-              >
-                {OUTFITS.map((item) => (
-                  <option key={item.id} value={item.id}>{item.label}</option>
-                ))}
-              </select>
-            </label>
+              );
+            })}
           </div>
+        </fieldset>
 
-          <label className="onboarding-field" htmlFor="resident-concerns">
-            <span>What do you care about?</span>
-            <small>Optional · separate up to six topics with commas</small>
-            <input
-              id="resident-concerns"
-              value={concerns}
-              onChange={(event) => setConcerns(event.target.value)}
-              placeholder="Transit, schools, small businesses"
-              maxLength={180}
-            />
-          </label>
+        <fieldset>
+          <legend>Where you stand</legend>
+          <p className="prose arriving-question">{settled(plainly(scen.question), ACROSS)}</p>
+          <div className="arriving-stances">
+            {stances.map((s) => (
+              <label key={s.id}>
+                <input type="radio" name="stance" value={s.id} checked={stance === s.id} onChange={() => setStance(s.id)} />
+                <span className={`stance${s.color ? "" : " stance--undecided"}`} style={s.color ? { "--stance": s.color } as CSSProperties : undefined}>{s.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-          <label className="onboarding-field" htmlFor="resident-perspective">
-            <span>Add a little context</span>
-            <small>Optional · this shapes your local in-app profile only</small>
-            <textarea
-              id="resident-perspective"
-              value={perspective}
-              onChange={(event) => setPerspective(event.target.value)}
-              placeholder="I work nearby and want to understand the tradeoffs…"
-              rows={3}
-              maxLength={240}
-            />
-          </label>
+        <label className="field" htmlFor="arrive-concerns">
+          <span>What do you care about?</span>
+          <input
+            id="arrive-concerns" className="input input--words" value={concerns} onChange={(e) => setConcerns(e.target.value)} maxLength={180}
+            placeholder="The river, school buses, rent" aria-describedby="arrive-concerns-hint"
+          />
+          <small id="arrive-concerns-hint">{settled("If you like: up to six things, with commas between them.")}</small>
+        </label>
 
-          <button className="onboarding-submit onboarding-submit--primary" type="submit">
-            Enter {scen.townMeta(town).name}
-          </button>
-        </form>
-      </section>
-    </main>
+        <label className="field" htmlFor="arrive-context">
+          <span>In your own words</span>
+          <textarea
+            id="arrive-context" className="input input--words" value={perspective} onChange={(e) => setPerspective(e.target.value)} rows={3} maxLength={240}
+            placeholder="I drive across the bridge every morning, and I want to hear both sides." aria-describedby="arrive-context-hint"
+          />
+          <small id="arrive-context-hint">{settled("If you like. Your character goes by it when you let them do the talking.")}</small>
+        </label>
+
+        <footer>
+          <button className="btn btn--primary arriving-enter" type="submit" disabled={state === "leaving"}>Move to {scen.townMeta(town).short}</button>
+          <p className="where">{settled("This is not a poll. What you write is kept in this browser and told to residents when you talk to them.", ACROSS)}</p>
+          {state === "refused" && <p className="arriving-refused" role="alert">This browser would not keep your details, so nobody could remember you. A private window often does that; try an ordinary one.</p>}
+        </footer>
+      </div>
+    </form>
   );
 }

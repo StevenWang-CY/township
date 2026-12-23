@@ -1,5 +1,6 @@
 import { useScenario } from "../hooks/useScenario";
 import { appUrl } from "../lib/assetUrl";
+import { ACROSS, settled } from "./dashboard/model/lines";
 
 /** Split "Lead sentence. Elaboration…" so the always-visible bar stays one
  *  line; the elaboration moves into the adjacent expander verbatim. */
@@ -21,15 +22,15 @@ export default function ResponsibleUseNotice() {
   const [lead, elaboration] = splitLeadSentence(notice.core_notice);
 
   return (
-    <aside className="responsible-use-notice" aria-label="Simulation disclosure">
+    <aside className="responsible-use-notice" aria-label="About this simulation">
       <p className="responsible-use-notice__core">{lead}</p>
       <details className="responsible-use-notice__details">
         <summary>What that means</summary>
         <div className="responsible-use-notice__expanded">
-          {elaboration && <p>{elaboration}</p>}
-          <p>{notice.residents_notice}</p>
-          <p>{notice.subjects_notice}</p>
-          <p>{notice.outputs_notice}</p>
+          {elaboration && <p>{settled(elaboration, ACROSS)}</p>}
+          <p>{settled(notice.residents_notice, ACROSS)}</p>
+          <p>{settled(notice.subjects_notice, ACROSS)}</p>
+          <p>{settled(notice.outputs_notice, ACROSS)}</p>
           <a href={appUrl("legal/RESPONSIBLE_USE.md")} target="_blank" rel="noreferrer">
             Read the responsible-use policy
           </a>

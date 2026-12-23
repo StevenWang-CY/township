@@ -1,7 +1,7 @@
 /* ── useSimulation ───────────────────────────────────────────
  * The REST side of a live run: start it (quick plan or campaign), poll its
  * status, and drive the campaign transport (pause / resume / speed / skip
- * to the next day). Status polling runs every 2 s while `poll` is true and
+ * to the next day / stop). Status polling runs every 2 s while `poll` is true and
  * fetches once whenever that flag flips, so the last status of a finished
  * run (its stopped_reason, its budget) lands without a stray interval.
  * ─────────────────────────────────────────────────────────── */
@@ -38,14 +38,19 @@ async function postJson(url: string, body?: unknown): Promise<Response> {
   });
 }
 
-/** The backend's error envelope ({status:"error", message}) or the HTTP line. */
-async function describeFailure(res: Response): Promise<string> {
-  try {
-    const data = await res.json();
-    if (data && typeof data.message === "string") return data.message;
-  } catch { /* not JSON */ }
-  return `HTTP ${res.status}`;
+/** Why the server would not, for whoever pressed the button. Its own words go
+ *  to the console: they are written for whoever runs it. */
+async function describeFailure(res: Response, busy: string): Promise<string> {
+  const said = await res.json().then((data) => data?.message, () => null);
+  console.warn(`[Township] ${res.url}: HTTP ${res.status}${typeof said === "string" ? `, ${said}` : ""}`);
+  if (res.status === 409) return busy;
+  if (res.status === 404) return "The town’s server no longer has that campaign.";
+  return "The town’s server could not do that. Try again in a moment.";
 }
+
+/** A request that never got an answer throws whatever the browser calls it. */
+const inWords = (err: unknown): string =>
+  (err instanceof Error && !(err instanceof TypeError) ? err.message : "The town’s server is not answering. Check that it is running, then try again.");
 
 export function useSimulation(options: UseSimulationOptions = {}) {
   const { poll = false, pollMs = 2000 } = options;
@@ -66,12 +71,12 @@ export function useSimulation(options: UseSimulationOptions = {}) {
     try {
       const body: StartRequest = typeof request === "number" ? { rounds: request } : (request ?? {});
       const res = await postJson("/api/simulation/start", body);
-      if (!res.ok) throw new Error(await describeFailure(res));
+      if (!res.ok) throw new Error(await describeFailure(res, "The town is busy with something else. Try again when it is done."));
       const data: SimulationStatus = await res.json();
       setStatus((prev) => ({ ...(prev ?? {}), ...data } as SimulationStatus));
       return data;
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err) {
+      setError(inWords(err));
       return null;
     } finally {
       setLoading(false);
@@ -100,8 +105,8 @@ export function useSimulation(options: UseSimulationOptions = {}) {
       const data: DistrictSummary = await res.json();
       setResults(data);
       return data;
-    } catch (e: any) {
-      setError(e.message);
+    } catch {
+      setError("The count could not be fetched. Try again in a moment.");
       return null;
     }
   }, []);
@@ -113,13 +118,13 @@ export function useSimulation(options: UseSimulationOptions = {}) {
     setTransportError(null);
     try {
       const res = await postJson(url, body);
-      if (!res.ok) throw new Error(await describeFailure(res));
+      if (!res.ok) throw new Error(await describeFailure(res, "The campaign is already over."));
       const data = await res.json().catch(() => ({}));
       // Every transport reply carries the orchestrator's status fields.
       setStatus((prev) => (prev ? { ...prev, ...data, status: prev.status } : prev));
       return true;
-    } catch (e: any) {
-      setTransportError(e.message);
+    } catch (err) {
+      setTransportError(inWords(err));
       return false;
     } finally {
       setTransportBusy(false);
@@ -130,6 +135,8 @@ export function useSimulation(options: UseSimulationOptions = {}) {
   const resume = useCallback(() => transport("/api/simulation/resume"), [transport]);
   const setSpeed = useCallback((multiplier: number) => transport("/api/simulation/speed", { multiplier }), [transport]);
   const skipDay = useCallback(() => transport("/api/simulation/skip-day"), [transport]);
+  /** When the hour that is on is over. What was played is kept. */
+  const stop = useCallback(() => transport("/api/simulation/stop"), [transport]);
 
   /* ── Polling ─────────────────────────────────────────────── */
 
@@ -162,5 +169,6 @@ export function useSimulation(options: UseSimulationOptions = {}) {
     resume,
     setSpeed,
     skipDay,
+    stop,
   };
 }

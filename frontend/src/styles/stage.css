@@ -1,0 +1,513 @@
+/* ── The stage: the living picture and every word set over it. ── */
+
+.town {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 396px);
+  height: 100%;
+  min-height: 0;
+}
+
+.town[data-page="shut"] { grid-template-columns: minmax(0, 1fr); }
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-surface-1);
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.stage-cover {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-canvas);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  background: var(--color-surface-1);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+.stage-cover p { margin: 0; font: var(--type-text); }
+.stage-cover p.title { font: var(--type-title); }
+.stage-cover .btn { margin-top: 8px; }
+
+/* ── Speech ─────────────────────────────────────────────────── */
+
+.stage-words {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage-words > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.say {
+  width: max-content;
+  max-width: min(316px, 74%);
+  padding: 9px 15px 11px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-float);
+  animation: say-in 180ms var(--ease-out-soft);
+}
+
+@keyframes say-in { from { opacity: 0; translate: 0 5px; } }
+
+.say.leaving { opacity: 0; transition: opacity 180ms ease-in; }
+.say p { margin: 0; }
+
+.say-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1px !important;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  font-weight: var(--strong-note);
+}
+
+.say-who::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--stance);
+  border-radius: 50%;
+}
+
+.say-who--undecided::before { border: 1.5px dotted var(--color-ink-3); }
+
+.say-text {
+  font-optical-sizing: auto;
+  color: var(--color-ink);
+  text-wrap: balance;
+  font: var(--type-line);
+}
+
+/* A quotation starts at its first letter; the mark stands in the margin. */
+.hung { text-indent: -0.4em; }
+
+/* The line is there from the start, faint; each word takes ink as it is said. */
+.say-text span { opacity: 0.2; transition: opacity 160ms ease-out; }
+.say-text span.on, .stage-words[data-paused] .say-text span { opacity: 1; }
+
+.say-gloss { margin-top: 4px !important; font: var(--type-note); color: var(--color-ink-3); text-wrap: balance; }
+
+.say-tail {
+  position: absolute;
+  bottom: -7px;
+  left: -6px;
+  width: 12px;
+  height: 7px;
+  background: var(--color-surface-card);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 1px 0 var(--color-line-strong));
+}
+
+.say--under .say-tail { top: -7px; bottom: auto; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+.say--thought {
+  max-width: 232px;
+  padding: 6px 13px 7px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-soft);
+}
+
+.say--thought .say-text { color: var(--color-ink-2); }
+.say--thought .say-tail { bottom: -9px; left: -3px; width: 6px; height: 6px; border-radius: 50%; clip-path: none; background: var(--color-surface-glass); filter: none; }
+
+/* ── Names and places ───────────────────────────────────────── */
+
+.name-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-soft);
+  font: var(--type-note);
+  color: var(--color-ink);
+  white-space: nowrap;
+  transition: opacity 160ms;
+  font-weight: var(--strong-note);
+}
+
+.name-tag--hushed { opacity: 0; }
+.name-tag::before { content: ""; width: 7px; height: 7px; border: 2px solid var(--stance); border-radius: 50%; }
+.name-tag--undecided::before { border: 1.5px dotted var(--color-ink-3); }
+
+/* Lettering on a map: no box, an outline in the town's own ink. */
+.place-name {
+  font: var(--type-line);
+  color: var(--color-on-overlay);
+  white-space: nowrap;
+  text-shadow:
+    1px 0 1px var(--color-ink), -1px 0 1px var(--color-ink), 0 1px 1px var(--color-ink), 0 -1px 1px var(--color-ink),
+    0 0 5px var(--color-overlay-ink);
+  opacity: 0;
+  transition: opacity 260ms;
+  font-weight: var(--strong-text);
+}
+
+.place-name[data-up] { opacity: 1; }
+/* It would stick out from behind whatever is open in front of it. */
+.stage:has(.walk-up, .place-card) .place-name { opacity: 0; }
+
+/* ── The narrator ───────────────────────────────────────────── */
+
+.stage-foot {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--z-hud);
+  display: grid;
+  justify-items: center;
+  padding: 0 72px 20px;
+  pointer-events: none;
+}
+
+.narration {
+  max-width: min(600px, 100%);
+  margin: 0;
+  padding: 9px 22px 11px;
+  border-radius: 4px;
+  background: var(--color-surface-3);
+  box-shadow: var(--shadow-float);
+  /* As large as two lines of it can be, in the picture's own width. */
+  font: var(--type-line);
+  color: var(--color-ink);
+  text-align: center;
+  text-wrap: balance;
+  animation: narrate-in 420ms var(--ease-out-soft);
+}
+
+@keyframes narrate-in { from { opacity: 0; translate: 0 8px; } }
+
+.narration.leaving, .day-card.leaving, .front-page.leaving { opacity: 0; transition: opacity 280ms ease-in; }
+
+/* The paper, held up: the headline as it was printed. */
+.front-page {
+  max-width: min(620px, 100%);
+  padding: 10px 28px 4px;
+  border-radius: 2px;
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+  rotate: -0.7deg;
+  animation: paper-in 460ms var(--ease-out-soft);
+}
+
+@keyframes paper-in { from { opacity: 0; translate: 0 18px; rotate: -3deg; } }
+
+.front-page-kicker { margin: 0 0 6px; font: var(--type-note); color: var(--color-ink-2); text-wrap: balance; }
+.front-page .clipping { margin: 0 0 12px !important; font: var(--type-title); letter-spacing: var(--track-title); }
+
+/* A page turns: paper blooms in the middle of the picture, and the date is
+   printed on it. */
+.stage-foot:has(.day-card) { inset: 0; padding: 0; }
+
+.day-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  justify-items: center;
+  padding: 0 24px 4%;
+  background: radial-gradient(
+    ellipse 64% 44% at 50% 48%,
+    color-mix(in srgb, var(--color-surface-3) 97%, transparent) 0 46%,
+    color-mix(in srgb, var(--color-surface-3) 74%, transparent) 70%,
+    transparent
+  );
+  text-align: center;
+  animation: day-in 620ms var(--ease-out-soft);
+}
+
+@keyframes day-in { from { opacity: 0; scale: 0.985; } }
+
+.day-card p { margin: 0; }
+.day-card-date { font: var(--type-poster); letter-spacing: var(--track-poster); color: var(--color-ink); }
+.day-card-line { max-width: 26em; font: var(--type-text); color: var(--color-ink-2); text-wrap: balance; }
+
+/* ── The title page ─────────────────────────────────────────── */
+
+.title-page {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-hud) + 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
+  justify-items: center;
+  gap: clamp(12px, 2.7vh, 34px);
+  padding: 16px 24px;
+  overflow: auto;
+  /* Paper where there is something to read; the town, not yet awake, round it. */
+  --paper: 53% 72%;
+  background: radial-gradient(
+    ellipse var(--paper) at 50% 46%,
+    color-mix(in srgb, var(--color-surface-1) 97%, transparent) 0 62%,
+    color-mix(in srgb, var(--color-surface-1) 78%, transparent) 78%,
+    color-mix(in srgb, var(--color-surface-1) 26%, transparent)
+  );
+  text-align: center;
+  animation: fade-in 420ms ease-out;
+}
+
+.title-page p { margin: 0; }
+.title-page-town { font: var(--type-poster); letter-spacing: var(--track-poster); color: var(--color-ink); text-wrap: balance; }
+.title-page-premise { max-width: 27em; margin: clamp(10px, 1.8vh, 18px) auto 0 !important; font: var(--type-text); color: var(--color-ink); text-wrap: balance; }
+
+.title-page-cast {
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 26px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title-page-cast li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 0 1 136px;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+
+/* Their feet on the page, not floating over it. */
+.title-page-cast .figure { filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--color-ink) 14%, transparent)); }
+.title-page-cast strong { margin-top: 4px; font: var(--type-line); color: var(--color-ink); font-weight: var(--strong-text); }
+.title-page-begin { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.title-page-foot { display: grid; justify-items: center; gap: 12px; text-wrap: balance; }
+.title-page-towns { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; font: var(--type-note); color: var(--color-ink-2); }
+.title-page-towns .town-switcher { container-type: normal; justify-content: center; }
+
+.btn--begin {
+  position: relative;
+  min-width: 148px;
+  min-height: 44px;
+  overflow: hidden;
+}
+
+.btn--begin span { position: relative; }
+
+/* It turns by itself; how soon is written on the button. */
+.btn--begin[data-counting]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-on-overlay) 20%, transparent);
+  transform-origin: left;
+  animation: count-in 9s linear;
+}
+
+@keyframes count-in { from { transform: scaleX(0); } }
+
+/* ── Tools ──────────────────────────────────────────────────── */
+
+.stage-tools {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  z-index: calc(var(--z-hud) + 1);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.stage-zoom {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-soft);
+  opacity: 0.86;
+  transition: opacity var(--duration-base);
+}
+
+.stage:hover .stage-zoom, .stage-zoom:focus-within { opacity: 1; }
+
+.stage-zoom button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.stage-zoom button + button { border-top: 1px solid var(--color-line); }
+.stage-zoom button:hover { background: var(--color-surface-2); color: var(--color-ink); }
+.stage-zoom button:focus-visible { outline-offset: -2px; }
+.stage-zoom button:disabled { opacity: 0.4; }
+.follow-story { box-shadow: var(--shadow-float); animation: say-in 240ms var(--ease-out-soft); }
+
+/* A word with the player: someone is talking, a door is near. */
+.stage-slip {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: calc(var(--z-hud) + 1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 7px 8px 7px 16px;
+  translate: -50% 0;
+  box-shadow: var(--shadow-float);
+  font: var(--type-line);
+  text-wrap: balance;
+}
+
+p.stage-slip { padding: 9px 16px; gap: 6px; }
+.stage-slip.sheet .btn { flex: none; }
+.stage-slip--button { box-shadow: var(--shadow-float); }
+.stage-slip--button .btn { padding-block: 8px; }
+
+.stage-slip kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  font: var(--type-note);
+  font-weight: var(--strong-note);
+}
+
+.walk-up { position: absolute; top: 0; left: 0; z-index: calc(var(--z-hud) + 1); }
+.walk-up .proximity-card { max-width: 264px; }
+.walk-up .proximity-name { text-wrap: balance; }
+/* One thing at a time: beside somebody the key is for them, and an open door
+   covers whoever stands behind it. */
+.stage:has(.proximity-card:enabled) > p.stage-slip,
+.stage:has(.place-card) .walk-up { visibility: hidden; }
+
+/* A couple's names stand on one line, where there is room beside them. */
+@media (width >= 1024px) {
+  .title-page-cast strong { white-space: nowrap; }
+}
+
+@media (width < 1280px) {
+  .title-page { --paper: 62% 70%; }
+}
+
+@media (width < 1024px) {
+  .title-page { --paper: 66% 60%; }
+  .stage-foot { padding: 0 58px 20px; }
+}
+
+@media (width < 768px) {
+  .town, .town[data-page="shut"] { position: relative; grid-template-columns: minmax(0, 1fr); }
+  /* Never so wide that it cannot stand clear of the camera's buttons. */
+  .say { max-width: min(272px, 100% - 78px); padding: 7px 14px 9px; }
+  .stage-foot { padding: 0 14px 12px; }
+  .narration { padding: 7px 16px 9px; }
+  .front-page { padding: 8px 18px 2px; }
+  .day-card { background: radial-gradient(ellipse 120% 40% at 50% 48%, color-mix(in srgb, var(--color-surface-3) 97%, transparent) 0 46%, color-mix(in srgb, var(--color-surface-3) 74%, transparent) 70%, transparent); }
+  .stage-tools { top: 12px; bottom: auto; }
+  .stage-zoom { opacity: 1; }
+  .stage-slip { max-width: calc(100% - 116px); }
+  /* With the page pulled all the way up there is no picture left to write on. */
+  .stage:has(~ .bottom-sheet--snap-2) :is(.stage-words, .stage-foot) { visibility: hidden; }
+  .title-page {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-surface-1) 96%, transparent) 0 76%,
+      color-mix(in srgb, var(--color-surface-1) 88%, transparent) 88%,
+      color-mix(in srgb, var(--color-surface-1) 48%, transparent)
+    );
+  }
+  .title-page-premise { margin-top: 12px !important; }
+  .title-page-cast { gap: 8px; }
+}
+
+/* On a low screen halfway up is as good as all the way. */
+@media (width < 768px) and (height < 560px) {
+  .stage:has(~ .bottom-sheet--snap-1) :is(.stage-words, .stage-foot) { visibility: hidden; }
+}
+
+/* The words of the cover fill a low screen, and so does its paper. */
+@media (height < 560px), (width < 768px) and (height < 700px) {
+  .title-page { background: color-mix(in srgb, var(--color-surface-1) 96%, transparent); }
+}
+
+@media (width < 768px) and (height < 700px) {
+  .title-page-cast li { flex-basis: 84px; }
+  .title-page-cast li span { display: none; }
+}
+
+/* ── For whoever works on the scene (press `) ───────────────── */
+
+.debug-overlay {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  z-index: var(--z-toast);
+  background: rgba(20, 14, 8, 0.85);
+  color: var(--color-debug-ink);
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 11px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--color-debug-line);
+  min-width: 200px;
+  max-width: 320px;
+}
+
+.debug-overlay-row {
+  display: flex;
+  gap: 6px;
+  padding: 1px 0;
+  align-items: baseline;
+}
+
+.debug-overlay-row strong {
+  color: var(--color-debug-accent);
+  font-weight: 600;
+}
+
+.debug-overlay-row--list {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.debug-overlay-row--list ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 0 0 4px;
+  border-left: 1px solid var(--color-debug-line);
+}
+
+.debug-overlay-row--list li {
+  padding: 1px 0 1px 6px;
+}

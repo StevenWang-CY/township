@@ -1,377 +1,111 @@
-/* ── useDemoFeed ─────────────────────────────────────────────
+/**
+ * useDemoFeed — the replay, as React sees it.
  *
- * The zero-backend replay engine behind the GitHub Pages demo.
- *
- * Fetches a staged event feed (/demo/<scenarioId>.json — a recorded
- * simulation cache) and replays it through the SAME pure reducer the live
- * WebSocket uses, so every consumer of the WS context works untouched.
- *
- * Playback model (mirrors backend/simulation/replay.py):
- *   emit events[i]  →  sleep EVENT_DELAYS[type] / speed  →  emit events[i+1]
- * via a setTimeout chain (see src/demo/pacing.ts, the client mirror of
- * EVENT_DELAYS).
- *
- * Seeking is instant: the reducer is pure, so position i is simply
- * reduce(initialState, events[0..i)) computed synchronously.
- * ─────────────────────────────────────────────────────────── */
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { SimulationEvent } from "../types/messages";
-import { replayReducer, initialState } from "./useWebSocket";
-import type { WsState } from "./useWebSocket";
-import { DEFAULT_EVENT_DELAY, EVENT_DELAYS, eventDelayMs } from "../demo/pacing";
-import type { DemoSpeed } from "../demo/pacing";
+ * The recording plays in a ReplayEngine (demo/engine.ts) that knows nothing
+ * of React: it fetches, keeps time and hands events to the stage. This hook
+ * owns one engine per recording and drives it once per animation frame while
+ * the tab is visible. Components read it through DemoPlayerContext, each
+ * subscribing to the part it shows.
+ */
+import { useEffect, useMemo, useRef } from "react";
 import { demoUrl } from "../demo/demoMode";
-import { chaptersByDay, type DayChapter } from "../lib/calendar";
-import { noteCheckpoint, seekState } from "../demo/seek";
+import { ReplayEngine, type EngineView, type PlayMode } from "../demo/engine";
+import { openingDue, townFromLocation } from "../demo/opening";
+import type { DemoSpeed } from "../demo/pacing";
+import { LONGEST_FRAME_MS } from "../game/town/clock";
+import { fetchJson } from "../lib/fetchJson";
 
-/* ── Cold-open curation ──────────────────────────────────────
- * A raw feed opens on round-0 arrivals: 30-60s of walking with no dialogue.
- * Instead, playback begins a few seconds BEFORE the first agent_speech (so
- * visitors still see the town assemble) and runs slightly fast until that
- * first line lands, then settles to 1×. Any user interaction (seek, speed,
- * pause) cancels the boost — it is an opening flourish, not a mode. */
-
-/** Seconds (at 1×) of arrivals kept ahead of the first spoken line. */
-const COLD_OPEN_LEAD_SECONDS = 4;
-/** Speed multiplier applied until the first agent_speech has been emitted. */
-const COLD_OPEN_BOOST = 1.5;
-
-/** Index to start playback from: ~COLD_OPEN_LEAD_SECONDS before the first
- *  agent_speech (0 when the feed has no speech at all). */
-function curatedStartIndex(events: SimulationEvent[], talkIndex: number): number {
-  if (talkIndex <= 0) return 0;
-  let lead = 0;
-  let k = talkIndex;
-  while (k > 0 && lead < COLD_OPEN_LEAD_SECONDS) {
-    k -= 1;
-    lead += EVENT_DELAYS[events[k].type] ?? DEFAULT_EVENT_DELAY;
-  }
-  return k;
-}
-
-/* ── Types ──────────────────────────────────────────────────── */
-
-/** One tick on the timeline scrubber: a campaign day when the recording
- *  carries days, else a round boundary (see lib/calendar chaptersByDay). */
-export type DemoChapter = DayChapter;
-
-export interface DemoPlayer {
-  /** Feed fetched and parsed; playback is possible. */
-  ready: boolean;
-  /** Non-null when the feed could not be loaded. */
-  error: string | null;
-  playing: boolean;
-  /** True once the playhead has reached the end of the feed (replay-again affordance). */
-  ended: boolean;
-  speed: DemoSpeed;
-  /** Number of events applied so far (0..duration). */
-  position: number;
-  /** Total number of events in the feed. */
-  duration: number;
-  chapters: DemoChapter[];
+export interface DemoPlayer extends Omit<EngineView, "ws"> {
   scenarioId: string;
+  engine: ReplayEngine;
   play: () => void;
   pause: () => void;
   toggle: () => void;
   setSpeed: (s: DemoSpeed) => void;
-  /** Jump so that events[0..i) are applied. Instant (pure reduction). */
+  /** Stand where exactly `i` events have happened. */
   seekTo: (i: number) => void;
-  /** Relative seek by a number of events. */
   seekBy: (delta: number) => void;
-  /** Jump to the start of round n (lands just after its round_started). */
+  /** Stand at a moment of playing time (story time when there is a story). */
+  seekToTime: (ms: number) => void;
+  /** Go to a scene and play it. */
+  goToStep: (index: number) => void;
   skipToRound: (round: number) => void;
-  /** Feed index of the first agent_speech event (-1 when the feed has none). */
-  talkIndex: number;
-  /** Jump to the curated opening (a breath of arrivals, then the first
-   *  conversation) and play. The "Skip to the talk" affordance. */
+  /** The first conversation, from a breath before it. */
   skipToTalk: () => void;
+  setTown: (town: string | null) => void;
+  setMode: (mode: PlayMode) => void;
 }
 
-export interface DemoFeed {
-  /** Same surface the live useWebSocket hook exposes — consumers swap transparently. */
-  state: WsState;
-  player: DemoPlayer;
-}
-
-/* ── Helpers ────────────────────────────────────────────────── */
-
-/**
- * Chapters of the feed: one per campaign day when round_started carries a
- * day (a 22-day campaign is 22 ticks, not 66), else one per round — the
- * FIRST occurrence of each, since multi-town runs emit round_started once
- * per town. The fixed replay has no days and keeps its "Round N" chapters.
- */
-export function buildChapters(events: SimulationEvent[]): DemoChapter[] {
-  return chaptersByDay(events);
-}
-
-/* ── Hook ───────────────────────────────────────────────────── */
-
-/**
- * @param scenarioId id of the staged demo scenario (drives the feed URL)
- * @param enabled    hold off fetching until the scenario bootstrap resolved
- */
-export function useDemoFeed(scenarioId: string, enabled: boolean, feedFile?: string | null): DemoFeed {
-  // Mutable engine state — the setTimeout chain reads these, never React state.
-  const eventsRef = useRef<SimulationEvent[]>([]);
-  const stateRef = useRef<WsState>(initialState);
-  const posRef = useRef(0);
-  const speedRef = useRef<DemoSpeed>(1);
-  const playingRef = useRef(false);
-  const timerRef = useRef<number | undefined>(undefined);
-  // Cold-open curation (see module header): where the first line of dialogue
-  // lives, where the curated opening starts, and whether the opening boost
-  // is still active.
-  const talkIndexRef = useRef(-1);
-  const startIndexRef = useRef(0);
-  const boostRef = useRef(false);
-  // Reducer snapshots every CHECKPOINT_EVERY events (demo/seek.ts), filled
-  // lazily by playback and seeks, so a long campaign feed seeks in a blink.
-  const checkpointsRef = useRef<Map<number, WsState>>(new Map());
-
-  // React-visible mirrors.
-  const [view, setView] = useState<WsState>(initialState);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [ended, setEnded] = useState(false);
-  const [speed, setSpeedState] = useState<DemoSpeed>(1);
-  const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [chapters, setChapters] = useState<DemoChapter[]>([]);
-  const [talkIndex, setTalkIndex] = useState(-1);
-  const [agentRoster, setAgentRoster] = useState<WsState["agentRoster"]>({});
-
-  const stopPlayback = useCallback(() => {
-    window.clearTimeout(timerRef.current);
-    playingRef.current = false;
-    setPlaying(false);
-  }, []);
-
-  /** Apply the next event, then schedule the one after (paced × speed). */
-  const tick = useCallback(() => {
-    const events = eventsRef.current;
-    const i = posRef.current;
-    if (!playingRef.current) return;
-    if (i >= events.length) {
-      stopPlayback();
-      setEnded(true);
-      return;
-    }
-    const evt = events[i];
-    stateRef.current = replayReducer(stateRef.current, { type: "EVENT", payload: evt });
-    posRef.current = i + 1;
-    noteCheckpoint(checkpointsRef.current, posRef.current, stateRef.current);
-    setView(stateRef.current);
-    setPosition(posRef.current);
-    if (posRef.current >= events.length) {
-      stopPlayback();
-      setEnded(true);
-      return;
-    }
-    // The cold-open boost ends the moment the first line of dialogue lands,
-    // so that line paces (and reads) at the user's chosen speed.
-    if (evt.type === "agent_speech") boostRef.current = false;
-    const paceSpeed = boostRef.current
-      ? speedRef.current * COLD_OPEN_BOOST
-      : speedRef.current;
-    timerRef.current = window.setTimeout(tick, eventDelayMs(evt.type, paceSpeed));
-  }, [stopPlayback]);
-
-  const seekTo = useCallback(
-    (i: number) => {
-      const events = eventsRef.current;
-      const target = Math.max(0, Math.min(events.length, Math.floor(i)));
-      window.clearTimeout(timerRef.current);
-      boostRef.current = false; // seeking is user intent — drop the opening boost
-      // Pure reducer ⇒ position = prefix reduction from the nearest snapshot.
-      const s = seekState(events, target, checkpointsRef.current);
-      stateRef.current = s;
-      posRef.current = target;
-      setView(s);
-      setPosition(target);
-      const atEnd = events.length > 0 && target >= events.length;
-      setEnded(atEnd);
-      if (playingRef.current) {
-        if (atEnd) {
-          stopPlayback();
-        } else {
-          // Resume the chain after a short beat so rapid scrubs stay smooth.
-          timerRef.current = window.setTimeout(tick, 150);
-        }
-      }
+/** Everything a component can ask of a replay, over one view of it. */
+export function playerOf(engine: ReplayEngine, view: EngineView, scenarioId: string): DemoPlayer {
+  const { ws: _ws, ...rest } = view;
+  return {
+    ...rest,
+    scenarioId,
+    engine,
+    play: () => engine.play(),
+    pause: () => engine.pause(),
+    toggle: () => (engine.view.playing ? engine.pause() : engine.play()),
+    setSpeed: (s) => engine.setSpeed(s),
+    seekTo: (i) => engine.seekTo(i),
+    seekBy: (d) => engine.seekTo(engine.view.position + d),
+    seekToTime: (ms) => engine.seekToTime(ms),
+    goToStep: (i) => { engine.seekToStep(i); engine.play(); },
+    skipToRound: (round) => {
+      const c = engine.view.chapters.find((x) => x.round === round);
+      if (c) engine.seekTo(c.index + 1);
     },
-    [tick, stopPlayback],
-  );
-
-  const seekBy = useCallback((delta: number) => seekTo(posRef.current + delta), [seekTo]);
-
-  const play = useCallback(() => {
-    if (eventsRef.current.length === 0) return;
-    if (posRef.current >= eventsRef.current.length) {
-      // "Replay again" — restart from the top.
-      seekTo(0);
-    }
-    setEnded(false);
-    playingRef.current = true;
-    setPlaying(true);
-    window.clearTimeout(timerRef.current);
-    tick();
-  }, [seekTo, tick]);
-
-  const pause = useCallback(() => {
-    boostRef.current = false;
-    stopPlayback();
-  }, [stopPlayback]);
-
-  const toggle = useCallback(() => {
-    if (playingRef.current) pause();
-    else play();
-  }, [play, pause]);
-
-  const setSpeed = useCallback((s: DemoSpeed) => {
-    boostRef.current = false; // an explicit speed choice overrides the boost
-    speedRef.current = s;
-    setSpeedState(s);
-    if (playingRef.current) {
-      // Re-arm the chain so the new pace applies immediately.
-      window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(tick, 80);
-    }
-  }, [tick]);
-
-  const skipToRound = useCallback(
-    (round: number) => {
-      const ch = chapters.find((c) => c.round === round);
-      if (ch) seekTo(ch.index + 1); // land just past round_started
+    skipToTalk: () => {
+      const talk = engine.timing?.placed.find((p) => p.step.kind === "talk");
+      if (talk) engine.seekToStep(talk.index);
+      else if (engine.view.talkIndex >= 0) engine.seekToTime(Math.max(0, (engine.timing?.timeAt(engine.view.talkIndex) ?? 0) - 4000));
+      engine.play();
     },
-    [chapters, seekTo],
-  );
+    setTown: (town) => { if (town !== engine.view.town) void engine.setTown(town); },
+    setMode: (mode) => { void engine.setMode(mode); },
+  };
+}
 
-  const skipToTalk = useCallback(() => {
-    if (talkIndexRef.current < 0) return;
-    seekTo(startIndexRef.current);
-    // Re-arm the opening flourish and play: brisk arrivals, then the line.
-    boostRef.current = talkIndexRef.current > startIndexRef.current;
-    setEnded(false);
-    playingRef.current = true;
-    setPlaying(true);
-    window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(tick, 120);
-  }, [seekTo, tick]);
+export function useReplayEngine(scenarioId: string, enabled: boolean, feedFile?: string | null, firstTown?: string | null): ReplayEngine {
+  const base = (feedFile || `${scenarioId}.json`).replace(/\.json$/, "");
+  const engine = useMemo(() => new ReplayEngine({
+    json: (file) => fetchJson(demoUrl(file)),
+  }, base), [base]);
 
-  /* ── Feed loading ─────────────────────────────────────────── */
+  // One engine per recording: the last one closes when the next one opens
+  // (and not on unmount, which development runs twice).
+  const current = useRef<ReplayEngine | null>(null);
+  useEffect(() => {
+    if (!enabled || !scenarioId || current.current === engine) return;
+    current.current?.close();
+    current.current = engine;
+    // The title page starts it, when there is one; otherwise it just begins.
+    void engine.open(townFromLocation() ?? firstTown ?? null, !openingDue(scenarioId));
+  }, [engine, enabled, scenarioId, firstTown]);
 
   useEffect(() => {
-    if (!enabled || !scenarioId) return;
-    let cancelled = false;
-    const ctrl = new AbortController();
-
-    stopPlayback();
-    setReady(false);
-    setError(null);
-    setAgentRoster({});
-    talkIndexRef.current = -1;
-    startIndexRef.current = 0;
-    boostRef.current = false;
-    setTalkIndex(-1);
-
-    checkpointsRef.current = new Map();
-    fetch(demoUrl(feedFile || `${scenarioId}.json`), { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((d) => {
-        if (cancelled) return;
-        const events: SimulationEvent[] = Array.isArray(d?.events) ? d.events : [];
-        if (events.length === 0) throw new Error("feed has no events");
-        const started = events.find((event) => event.type === "simulation_started");
-        const roster: WsState["agentRoster"] = {};
-        if (started?.type === "simulation_started") {
-          for (const agent of started.agents) roster[agent.id] = agent;
-        }
-        eventsRef.current = events;
-        // Curated cold open: start a breath before the first conversation
-        // instead of at raw round-0 walking, and pace slightly fast until
-        // the first line lands. Visitors see dialogue within seconds.
-        const talkIdx = events.findIndex((event) => event.type === "agent_speech");
-        const startIdx = curatedStartIndex(events, talkIdx);
-        let startState = initialState;
-        for (let k = 0; k < startIdx; k++) {
-          startState = replayReducer(startState, { type: "EVENT", payload: events[k] });
-        }
-        talkIndexRef.current = talkIdx;
-        startIndexRef.current = startIdx;
-        setTalkIndex(talkIdx);
-        stateRef.current = startState;
-        posRef.current = startIdx;
-        setView(startState);
-        setPosition(startIdx);
-        setDuration(events.length);
-        setChapters(buildChapters(events));
-        setAgentRoster(roster);
-        setEnded(false);
-        setReady(true);
-        // Auto-play: the demo should feel alive the moment it loads.
-        boostRef.current = talkIdx > startIdx;
-        playingRef.current = true;
-        setPlaying(true);
-        window.clearTimeout(timerRef.current);
-        timerRef.current = window.setTimeout(tick, 400);
-      })
-      .catch((e: unknown) => {
-        if (cancelled) return;
-        const msg = e instanceof Error ? e.message : String(e);
-        if (msg.includes("abort")) return;
-        setError(msg);
-        setReady(false);
-      });
-
-    return () => {
-      cancelled = true;
-      ctrl.abort();
-      window.clearTimeout(timerRef.current);
-      playingRef.current = false;
+    let raf = 0;
+    let then = performance.now();
+    const loop = (now: number) => {
+      // A slow device shows fewer frames of the same story, at the same
+      // speed. A long gap is a sleeping laptop, not elapsed story.
+      engine.advance(Math.min(LONGEST_FRAME_MS, now - then));
+      then = now;
+      raf = requestAnimationFrame(loop);
     };
-  }, [scenarioId, feedFile, enabled, tick, stopPlayback]);
+    const wake = () => {
+      cancelAnimationFrame(raf);
+      if (document.hidden) return;
+      then = performance.now();
+      raf = requestAnimationFrame(loop);
+    };
+    wake();
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", wake);
+    };
+  }, [engine]);
 
-  // Safety net: never leak the timer on unmount.
-  useEffect(() => () => window.clearTimeout(timerRef.current), []);
-
-  /* ── Assemble ─────────────────────────────────────────────── */
-
-  const state = useMemo<WsState>(
-    // The feed IS the connection: report connected once the replay is ready.
-    // The roster is transport metadata, not applied state: publishing it now
-    // keeps every scenario's map and town sidebar authoritative at position 0
-    // without pretending simulation_started has crossed the playhead.
-    () => ({ ...view, connected: ready, agentRoster }),
-    [view, ready, agentRoster],
-  );
-
-  const player = useMemo<DemoPlayer>(
-    () => ({
-      ready,
-      error,
-      playing,
-      ended,
-      speed,
-      position,
-      duration,
-      chapters,
-      scenarioId,
-      play,
-      pause,
-      toggle,
-      setSpeed,
-      seekTo,
-      seekBy,
-      skipToRound,
-      talkIndex,
-      skipToTalk,
-    }),
-    [ready, error, playing, ended, speed, position, duration, chapters, scenarioId,
-     play, pause, toggle, setSpeed, seekTo, seekBy, skipToRound, talkIndex, skipToTalk],
-  );
-
-  return { state, player };
+  return engine;
 }

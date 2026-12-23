@@ -1,0 +1,381 @@
+/* ── A page about a person ─────────────────────────────────────
+   One column, 360 px beside the town or the width of a phone. Set like a
+   page: the picture, the name, then things to read. Italics are thoughts,
+   quotation marks are speech, and nothing else is either. */
+
+.person-page {
+  /* In line with the town's name above it. */
+  --edge: 24px;
+  position: relative;
+  padding-bottom: 40px;
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+.person-page:focus-visible { outline: none; }
+
+/* The picture runs to the edges of whatever holds the page. */
+.page-body:has(> .person-page) { padding: 0; }
+
+.person-plate .person-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: inherit;
+}
+
+.person-plate .person-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ── The picture ────────────────────────────────────────────── */
+
+.plate {
+  --plate-ink: var(--color-ink);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--plate-ink);
+  background: linear-gradient(var(--color-parchment), var(--color-parchment-2));
+}
+
+.plate[data-light="morning"] {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-accent-light) 34%, var(--color-parchment)),
+    color-mix(in srgb, var(--color-accent-light) 16%, var(--color-parchment-2))
+  );
+}
+
+.plate[data-light="evening"] {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-civic-light) 18%, var(--color-parchment-2)),
+    color-mix(in srgb, var(--color-accent) 30%, var(--color-parchment-2))
+  );
+}
+
+/* After dark the plate is a lit doorway: the only glow on the page. */
+.plate[data-light="night"] {
+  --plate-ink: var(--color-on-overlay);
+  background:
+    radial-gradient(150px 120px at var(--plate-lamp, 50%) 82%, color-mix(in srgb, var(--color-accent) 42%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--color-civic) 46%, var(--color-ink)), color-mix(in srgb, var(--color-civic) 22%, var(--color-ink)));
+}
+
+.person-plate {
+  --plate-lamp: 84px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 0 var(--edge) 0 10px;
+}
+
+/* Measured in texels, so it holds at any size they are drawn. */
+.person-set {
+  position: relative;
+  align-self: end;
+  width: calc(var(--texel) * 26 + 2px);
+  height: calc(var(--texel) * 40 + 14px);
+}
+
+.person-set--two { width: calc(var(--texel) * 39 + 4px); }
+
+/* Feet on the middle of the ring, as in the street. */
+.person-ground {
+  position: absolute;
+  bottom: 8px;
+  left: 1px;
+  color: var(--plate-ink);
+}
+
+.person-body {
+  position: absolute;
+  bottom: calc(var(--texel) * 4 + 8px);
+  left: calc(var(--texel) + 1px);
+}
+
+.person-body--mate { left: calc(var(--texel) * 14 + 1px); }
+
+.person-thought {
+  margin: 0;
+  padding: 24px 0;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+}
+
+/* The first line stops short of the button in the corner. */
+.person-thought::before { content: ""; float: right; width: 14px; height: 20px; }
+
+/* ── Who they are ───────────────────────────────────────────── */
+
+.person-head {
+  display: grid;
+  gap: 4px;
+  padding: 20px var(--edge) 0;
+}
+
+.person-head > p { margin: 0; }
+
+.person-work {
+  font: var(--type-line);
+  color: var(--color-ink-2);
+}
+
+.person-head > .stance { margin-top: 8px; color: var(--color-ink); }
+
+.person-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.person-head > .person-note {
+  margin-top: 10px;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+.person-section { padding: 32px var(--edge) 0; }
+.person-section > .title { margin-bottom: 14px; }
+
+.person-quiet {
+  margin: 0;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+}
+
+.person-next {
+  margin: 18px 0 0;
+  font: var(--type-text);
+  color: var(--color-ink-2);
+}
+
+/* The day and the comma after it. */
+.person-next-when { white-space: nowrap; }
+
+/* A word that goes somewhere. */
+.person-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-forest) 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.person-link:hover { text-decoration-color: currentColor; }
+
+/* ── The path ───────────────────────────────────────────────── */
+
+.person-path { margin: 0; padding: 0; list-style: none; }
+
+.path-step {
+  position: relative;
+  padding: 0 0 26px 28px;
+}
+
+/* The thread runs on in the colour of whatever they held from here. */
+.path-step::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: -6px;
+  left: 6px;
+  width: 2px;
+  background: var(--stance);
+}
+
+.path-step--undecided::before {
+  background: none;
+  border-left: 2px dotted var(--color-ink-3);
+}
+
+.path-step::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--stance);
+  border-radius: 50%;
+  background: var(--color-surface-3);
+}
+
+.path-step--undecided::after { border: 2px dotted var(--color-ink-3); }
+
+/* The thread ends at them. */
+.path-step:last-child::before,
+.path-step--now::before,
+.path-step--now::after { content: none; }
+.path-step:last-child { padding-bottom: 0; }
+
+.path-step--now { min-height: 34px; }
+
+.path-step .path-face {
+  position: absolute;
+  top: 0;
+  left: -8px;
+}
+
+.path-when { display: flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; margin: 0; }
+.path-when span { white-space: nowrap; }
+.path-when .person-link { display: inline-flex; gap: 5px; align-items: baseline; }
+.path-when .person-link svg { flex: none; align-self: center; }
+
+.path-title {
+  margin: 3px 0 8px;
+  font: var(--type-line);
+  text-wrap: balance;
+  font-weight: var(--strong-text);
+}
+
+.path-heard,
+.path-thought,
+.path-since {
+  margin: 0 0 8px;
+  font: var(--type-text);
+}
+
+/* What they thought is quieter than what was said. */
+.path-thought { color: var(--color-ink-2); }
+.path-since { padding-top: 1px; font-weight: var(--strong-text); }
+.path-what { margin: 12px 0 3px; }
+
+.path-thought .path-more { font: var(--type-note); }
+
+/* ── Worries ────────────────────────────────────────────────── */
+
+.person-worries {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-line);
+}
+
+.worry-why {
+  display: block;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+/* ── The day ────────────────────────────────────────────────── */
+
+.person-day { margin: 0; padding: 0; list-style: none; }
+
+.day-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 0 12px;
+  font: var(--type-line);
+}
+
+.day-time {
+  padding-top: 2px;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.day-where {
+  display: block;
+  font: var(--type-note);
+  color: var(--color-ink-2);
+}
+
+.day-stop--past { color: var(--color-ink-3); }
+
+.day-stop--now { font-weight: var(--strong-text); }
+.day-stop--now .day-time { font-weight: var(--strong-note); color: var(--color-accent-ink); }
+
+/* Lamplight: this is where they are. */
+.day-stop--now::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -13px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* ── People ─────────────────────────────────────────────────── */
+
+.person-people { display: grid; gap: 2px; margin: 0 -8px; padding: 0; list-style: none; }
+
+.people-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+button.people-row { cursor: pointer; transition: background var(--duration-fast); }
+button.people-row:hover { background: var(--color-surface-2); }
+
+.people-words { display: grid; min-width: 0; }
+.people-name { font: var(--type-line); font-weight: var(--strong-text); }
+.people-moved { font: var(--type-note); color: var(--color-ink-2); }
+
+/* ── Conversations ──────────────────────────────────────────── */
+
+.fold-mark {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-ink-3);
+  transition: transform var(--duration-base) var(--ease-out-soft);
+}
+
+.talk-day { border-top: 1px solid var(--color-line); }
+.talk-day:last-child { border-bottom: 1px solid var(--color-line); }
+.talk-day-head { display: grid; flex: 1; gap: 1px; }
+.talk-day-title { font: var(--type-line); font-weight: var(--strong-text); }
+
+.talk-list { display: grid; gap: 4px; padding-bottom: 14px; }
+.talk-head { display: grid; min-width: 0; }
+.talk-who { font: var(--type-line); font-weight: var(--strong-text); }
+.talk-kept { margin-top: 3px; font: var(--type-note); color: var(--color-ink-2); }
+
+.talk-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-ink-2);
+}
+
+.talk-body {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 2px 0 14px;
+}
+
+.talk-body > p { margin: 0; }
+.talk-body > .person-link { font: var(--type-note); }
+
+.dialogue { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dialogue-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+.dialogue-name { margin: 0; font: var(--type-note); color: var(--color-ink-2); font-weight: var(--strong-note); }
+.dialogue-words { margin: 0; max-width: 54ch; font: var(--type-text); }
+
+/* Seen, not said. */
+.said-gesture { color: var(--color-ink-3); }
+.said-gesture::before { content: "("; }
+.said-gesture::after { content: ")"; }
+
+@media (width < 768px) {
+  .person-page { --edge: 18px; }
+}

@@ -7,6 +7,7 @@ import type {
 } from "../types/messages";
 import { DEMO_MODE, demoUrl, resolveDemoScenarioId } from "../demo/demoMode";
 import type { DemoManifest } from "../demo/demoMode";
+import { fetchJson } from "../lib/fetchJson";
 
 /* ── Scenario-neutral fallback ──────────────────────────────── */
 //
@@ -40,23 +41,15 @@ export function useTownData() {
 
   useEffect(() => {
     let cancelled = false;
+    const ctrl = new AbortController();
+    const { signal } = ctrl;
     const source = DEMO_MODE
-      ? fetch(demoUrl("manifest.json"))
-          .then((r) => {
-            if (!r.ok) throw new Error(`Demo manifest returned HTTP ${r.status}`);
-            return r.json() as Promise<DemoManifest>;
-          })
-          .then((manifest) => fetch(demoUrl(`${resolveDemoScenarioId(manifest)}-towns.json`)))
-      : fetch("/api/towns");
+      ? fetchJson<DemoManifest>(demoUrl("manifest.json"), { signal })
+          .then((manifest) => fetchJson<TownDataResponse>(demoUrl(`${resolveDemoScenarioId(manifest)}-towns.json`), { signal }))
+      : fetchJson<TownDataResponse>("/api/towns", { signal });
 
     source
-      .then((r) => (r.ok ? (r.json() as Promise<TownDataResponse>) : null))
-      .then((d) => {
-        if (cancelled) return;
-        if (d?.towns) {
-          setData(d.towns);
-        }
-      })
+      .then((d) => { if (!cancelled && d?.towns) setData(d.towns); })
       .catch(() => {
         /* swallow — the generic scene bootstrap remains available */
       })
@@ -66,6 +59,7 @@ export function useTownData() {
 
     return () => {
       cancelled = true;
+      ctrl.abort();
     };
   }, []);
 

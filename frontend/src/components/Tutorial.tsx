@@ -1,153 +1,141 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useLayerStack } from "../hooks/useLayerStack";
+/**
+ * Tutorial — learning to walk by walking.
+ *
+ * Three words at your own feet, and nothing else: over people's heads is who
+ * they are and what they say. The first lesson ends when you have taken a few
+ * steps, the second when somebody is in reach; from there their card says the
+ * rest. It never stops the town, covers it or asks to be dismissed, and it is
+ * shown to a visitor once.
+ */
+import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "../lib/breakpoints";
 
 const STORAGE_KEY = "township-tutorial-seen";
+/** World pixels: about six paces. */
+const WALKED = 90;
+/** Somebody who would rather look around is left alone. */
+const PATIENCE_MS = 25_000;
+/** Phaser.Scenes.Events.POST_UPDATE, without loading Phaser for a word. */
+const EACH_FRAME = "postupdate";
 
-interface TutorialProps {
-  /** Force-show (testing); ignores localStorage. */
-  forceShow?: boolean;
-  onDismiss?: () => void;
+/** The part of the town scene a lesson needs. */
+export interface LessonStage {
+  events: {
+    on(event: string, fn: (arg: never) => void): unknown;
+    off(event: string, fn: (arg: never) => void): unknown;
+  };
+  getPlayerSprite(): { x: number; y: number } | null | undefined;
+  screenFromWorld(x: number, y: number): { x: number; y: number };
 }
 
-/* ── Inline SVG icons (no emojis) ─────────────────────────── */
+type Lesson = "walk" | "meet";
 
-function IconKeyboard(): ReactNode {
+const KEYS = [["W", "w", "ArrowUp"], ["A", "a", "ArrowLeft"], ["S", "s", "ArrowDown"], ["D", "d", "ArrowRight"]] as const;
+
+/** The four keys as they lie under the hand. Each goes down with yours. */
+function Keys() {
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const press = (down: boolean) => (e: KeyboardEvent) => {
+      const cap = KEYS.find(([, letter, arrow]) => e.key.toLowerCase() === letter || e.key === arrow)?.[0];
+      if (!cap) return;
+      setHeld((now) => {
+        if (now.has(cap) === down) return now;
+        const next = new Set(now);
+        if (down) next.add(cap);
+        else next.delete(cap);
+        return next;
+      });
+    };
+    const down = press(true);
+    const up = press(false);
+    const none = () => setHeld(new Set());
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", none);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", none);
+    };
+  }, []);
   return (
-    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="9" width="26" height="16" rx="2.5" />
-      <line x1="9" y1="14" x2="9.01" y2="14" />
-      <line x1="13" y1="14" x2="13.01" y2="14" />
-      <line x1="17" y1="14" x2="17.01" y2="14" />
-      <line x1="21" y1="14" x2="21.01" y2="14" />
-      <line x1="25" y1="14" x2="25.01" y2="14" />
-      <line x1="9" y1="20" x2="25" y2="20" />
-    </svg>
+    <span className="lesson-keys">
+      {KEYS.map(([cap]) => <kbd key={cap} className="key" data-key={cap} data-down={held.has(cap) || undefined}>{cap}</kbd>)}
+    </span>
   );
 }
 
-function IconChat(): ReactNode {
-  return (
-    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M28 19.5a2.5 2.5 0 0 1-2.5 2.5H12l-5 5V8.5A2.5 2.5 0 0 1 9.5 6h16A2.5 2.5 0 0 1 28 8.5v11z" />
-    </svg>
-  );
+function due(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== "1";
+  } catch {
+    return true;
+  }
 }
 
-function IconPalette(): ReactNode {
-  return (
-    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="17" cy="17" r="13" />
-      <circle cx="11" cy="14" r="1.6" fill="currentColor" />
-      <circle cx="17" cy="11" r="1.6" fill="currentColor" />
-      <circle cx="23" cy="14" r="1.6" fill="currentColor" />
-      <circle cx="22" cy="20" r="1.6" fill="currentColor" />
-      <path d="M17 28c-2 0-3-1.5-2-3 1.2-1.8 0-3 1.5-3 2.5 0 3-2 3.5-2" />
-    </svg>
-  );
-}
-
-const STEPS: Array<{ title: string; body: string; icon: ReactNode }> = [
-  {
-    title: "Move with WASD",
-    body: "Use W A S D or the arrow keys to walk around the town.",
-    icon: <IconKeyboard />,
-  },
-  {
-    title: "Talk to neighbors",
-    body: "Press E or click any NPC to start a conversation.",
-    icon: <IconChat />,
-  },
-  {
-    title: "Read the opinion ring",
-    body: "The colored ring around each resident shows their current position. The sidebar key uses this scenario's own palette.",
-    icon: <IconPalette />,
-  },
-];
-
-export default function Tutorial({ forceShow = false, onDismiss }: TutorialProps) {
-  const [open, setOpen] = useState<boolean>(() => {
-    if (forceShow) return true;
-    try {
-      return localStorage.getItem(STORAGE_KEY) !== "1";
-    } catch {
-      return true;
-    }
-  });
-  const [step, setStep] = useState(0);
-  const modalRef = useRef<HTMLDivElement>(null);
-  const nextButtonRef = useRef<HTMLButtonElement>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
-
-  const dismiss = useCallback(() => {
-    try { localStorage.setItem(STORAGE_KEY, "1"); } catch { /* ignore */ }
-    setOpen(false);
-    onDismiss?.();
-  }, [onDismiss]);
-
-  // Escape dismisses via the universal layer stack (top-most layer only).
-  useLayerStack(open, dismiss);
+export default function Tutorial({ scene }: { scene: LessonStage }) {
+  const [lesson, setLesson] = useState<Lesson | null>(() => (due() ? "walk" : null));
+  const touch = useMediaQuery("(pointer: coarse)");
+  const holder = useRef<HTMLDivElement>(null);
+  const near = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    requestAnimationFrame(() => nextButtonRef.current?.focus());
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Tab" || !modalRef.current) return;
-      const focusable = Array.from(
-        modalRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        ),
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    if (lesson !== null) return;
+    try { localStorage.setItem(STORAGE_KEY, "1"); } catch { /* taught again next time */ }
+  }, [lesson]);
+
+  // At your feet, and counting your steps.
+  useEffect(() => {
+    if (!lesson) return;
+    let from: { x: number; y: number } | null = null;
+    let walked = 0;
+    const follow = () => {
+      const you = scene.getPlayerSprite();
+      const el = holder.current;
+      if (!you || !el) return;
+      const at = scene.screenFromWorld(you.x, you.y);
+      el.style.transform = `translate3d(${Math.round(at.x)}px, ${Math.round(at.y)}px, 0)`;
+      el.hidden = false;
+      if (from) walked += Math.hypot(you.x - from.x, you.y - from.y);
+      from = { x: you.x, y: you.y };
+      if (lesson === "walk" && walked > WALKED) setLesson("meet");
     };
-    document.addEventListener("keydown", onKeyDown);
+    scene.events.on(EACH_FRAME, follow);
+    return () => { scene.events.off(EACH_FRAME, follow); };
+  }, [scene, lesson]);
+
+  // Someone in reach ends it: they have a card of their own. So does talking
+  // to somebody before taking a step.
+  useEffect(() => {
+    if (!lesson) return;
+    const end = () => setLesson(null);
+    if (lesson === "meet" && near.current) return end();
+    const reach = (id: string | null) => {
+      near.current = id !== null;
+      if (id && lesson === "meet") end();
+    };
+    scene.events.on("proximity-agent", reach);
+    scene.events.on("player-interact", end);
+    const timer = lesson === "meet" ? window.setTimeout(end, PATIENCE_MS) : 0;
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      requestAnimationFrame(() => restoreFocusRef.current?.focus());
+      scene.events.off("proximity-agent", reach);
+      scene.events.off("player-interact", end);
+      window.clearTimeout(timer);
     };
-  }, [dismiss, open]);
+  }, [scene, lesson]);
 
-  if (!open) return null;
-
-  const next = () => {
-    if (step >= STEPS.length - 1) dismiss();
-    else setStep((s) => s + 1);
-  };
-
-  const current = STEPS[step];
-
+  if (!lesson) return null;
   return (
-    <div className="tutorial-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
-      <div ref={modalRef} className="tutorial-modal">
-        <div className="tutorial-modal-icon">{current.icon}</div>
-        <h3 id="tutorial-title" className="tutorial-modal-title">{current.title}</h3>
-        <p className="tutorial-modal-body">{current.body}</p>
-
-        <div className="tutorial-modal-dots">
-          {STEPS.map((_, i) => (
-            <span
-              key={i}
-              className={`tutorial-dot ${i === step ? "tutorial-dot--active" : ""}`}
-            />
-          ))}
-        </div>
-
-        <div className="tutorial-modal-actions">
-          <button onClick={dismiss} className="tutorial-skip">Skip</button>
-          <button ref={nextButtonRef} onClick={next} className="tutorial-next">
-            {step >= STEPS.length - 1 ? "Got it" : "Next"}
-          </button>
-        </div>
-      </div>
+    <div ref={holder} className="lesson" role="status" hidden>
+      <p key={lesson} className="lesson-words">
+        {lesson === "meet" ? "Find a neighbor" : touch ? "Hold to walk" : (
+          <>
+            Walk with these
+            <Keys />
+          </>
+        )}
+      </p>
     </div>
   );
 }

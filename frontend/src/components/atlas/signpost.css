@@ -1,0 +1,100 @@
+/* ── The signpost ─────────────────────────────────────────────
+   One board for each of the other towns, pointing the way it lies. */
+
+.town-switcher {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+.signpost {
+  --tip: 9px;
+  --board: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 16px 0 11px;
+  font: var(--type-ui);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform var(--duration-base) var(--ease-out-soft);
+}
+
+.signpost--left {
+  --board: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%);
+  padding: 0 11px 0 16px;
+}
+
+/* The post stands where the boards begin to point the other way. */
+.signpost--left + .signpost--right { margin-left: 8px; }
+
+/* The board: its outline, and its face laid inside it. */
+.signpost::before,
+.signpost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--board);
+  background: var(--color-line-strong);
+}
+
+.signpost::after { inset: 1px; background: var(--color-surface-card); }
+.signpost:hover::after { background: var(--color-surface-3); }
+.signpost > * { position: relative; z-index: var(--z-raised); }
+
+/* The lamp hangs at the corner by the post, away from the point. The board is
+   as wide with it as without, so nothing moves when it comes on. */
+.signpost .signpost-lamp {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-light);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 0 7px 2px var(--color-accent-light);
+}
+
+.signpost--left .signpost-lamp { right: -3px; left: auto; }
+
+.signpost:hover { transform: translateX(3px); }
+.signpost--left:hover { transform: translateX(-3px); }
+
+/* What the board says when you lean in: it lies over whatever is below. */
+.signpost-note {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  max-width: 100%;
+  padding: 5px 10px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-hover);
+  font: var(--type-note);
+  color: var(--color-ink);
+  pointer-events: none;
+  /* For someone who stops to read, not for someone passing. */
+  animation: signpost-note 160ms 240ms ease-out backwards;
+}
+
+@keyframes signpost-note { from { opacity: 0; } }
+
+@media (pointer: coarse) {
+  .signpost { min-height: 36px; }
+}
+
+/* Three boards on one post, however narrow the page beside the town gets. */
+@container (width < 292px) {
+  .signpost { padding: 0 13px 0 8px; }
+  .signpost--left { padding: 0 8px 0 13px; }
+}

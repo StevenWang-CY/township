@@ -1,79 +1,90 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
-import { useWebSocket as useWebSocketRaw } from "../hooks/useWebSocket";
-import type { WsState } from "../hooks/useWebSocket";
-import { useDemoFeed, type DemoPlayer } from "../hooks/useDemoFeed";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { LiveFeed, type WsState } from "../hooks/useWebSocket";
+import { playerOf, useReplayEngine } from "../hooks/useDemoFeed";
 import { DemoPlayerContext } from "../demo/DemoPlayerContext";
 import { DEMO_MODE } from "../demo/demoMode";
 import { useScenarioContext } from "./ScenarioContext";
-import { registerRosterArt } from "../game/spriteCustomization";
+import type { Cast } from "../game/people/cast";
+import type { TownFeed } from "../game/StageDriver";
+import { useSelected, type Same, type Store } from "../lib/store";
 
 /**
- * Give every resident of a non-NJ scenario a distinct body before anything
- * draws them: the canvas and the sidebar portraits both resolve art through
- * the same registry, so registering here (above both) keeps them in step.
+ * The run, however it reaches us.
+ *
+ * Live, that is one WebSocket for the whole app; in the hosted replay it is a
+ * recording played through the identical reducer with no backend at all.
+ * Both are a `RunFeed`: the exact state, each event as it happens, and a
+ * slower beat for rendering. Everything downstream reads the same thing.
+ *
+ *   useWs(select)          one part of the state; renders when it changes
+ *   useWebSocketContext()  all of it, up to ten times a second
+ *   useFeed()              the feed itself, for the stage and the sound
  */
-function useRosterArt(scenarioId: string, state: WsState) {
-  const rosterKey = Object.keys(state.agentRoster).sort().join("|");
-  useMemo(() => {
-    if (rosterKey) registerRosterArt(scenarioId, rosterKey.split("|"));
-  }, [scenarioId, rosterKey]);
+export type RunFeed = TownFeed & Store<WsState>;
+
+const FeedContext = createContext<RunFeed | null>(null);
+
+const rosterOf = (s: WsState) => s.agentRoster;
+
+/** Brief the wardrobe on who everyone is before the street or any portrait
+ *  draws them, so a resident without an authored look dresses the same in both. */
+function useCastBriefing(cast: Cast, feed: RunFeed) {
+  const roster = useSelected(feed, rosterOf);
+  useMemo(() => cast.brief(Object.values(roster)), [cast, roster]);
 }
 
-/**
- * Provider for a single, app-wide WebSocket connection.
- *
- * `useWebSocket` opens its own WebSocket each time it's called. Calling it
- * from `App`, `DistrictMap`, and `ChatPanel` therefore creates three parallel
- * connections with three independent state stores — fragmented agent state,
- * triple the bandwidth, and the appearance of out-of-order events.
- *
- * Lift the hook once into a Provider; everywhere else consumes via
- * `useWebSocketContext()`. This guarantees exactly one WebSocket per session.
- *
- * DEMO MODE (VITE_DEMO_MODE=1): the same context is filled by the recorded
- * demo feed instead — a paced client-side replay through the identical
- * reducer — so every consumer works untouched with zero backend. The replay
- * transport controls are published separately via DemoPlayerContext.
- */
-
-const WebSocketContext = createContext<WsState | null>(null);
-
-function LiveWebSocketProvider({ children }: { children: ReactNode }) {
-  const ws = useWebSocketRaw();
+function LiveFeedProvider({ children }: { children: ReactNode }) {
   const scen = useScenarioContext();
-  useRosterArt(scen.scenario.id, ws);
-  return <WebSocketContext.Provider value={ws}>{children}</WebSocketContext.Provider>;
-}
-
-function DemoFeedProvider({ children }: { children: ReactNode }) {
-  const scen = useScenarioContext();
-  // Wait for the scenario bootstrap so the feed matches the active scenario id.
-  const { state, player } = useDemoFeed(scen.scenario.id, !scen.loading, scen.demoFeed?.file ?? null);
-  useRosterArt(scen.scenario.id, state);
-  // Debug/capture handle: scripts (scripts/capture) seek the replay precisely
-  // through the player instead of the 15-event keyboard steps.
+  const [feed] = useState(() => new LiveFeed());
   useEffect(() => {
-    (window as typeof window & { __demoPlayer?: DemoPlayer }).__demoPlayer = player;
-  }, [player]);
+    feed.open();
+    return feed.close;
+  }, [feed]);
+  useCastBriefing(scen.cast, feed);
+  return <FeedContext.Provider value={feed}>{children}</FeedContext.Provider>;
+}
+
+function ReplayFeedProvider({ children }: { children: ReactNode }) {
+  const scen = useScenarioContext();
+  const scenarioId = scen.scenario.id;
+  // Wait for the scenario bootstrap so the feed matches the active scenario.
+  const engine = useReplayEngine(scenarioId, !scen.loading, scen.demoFeed?.file ?? null, scen.scenario.towns[0]?.id ?? null);
+  const feed = useMemo<RunFeed>(() => ({
+    get state() { return engine.state; },
+    get: () => engine.view.ws,
+    subscribe: engine.subscribe,
+    onEvent: (fn) => engine.onEvent(fn),
+    onJump: (fn) => engine.onJump(fn),
+  }), [engine]);
+  const replay = useMemo(() => ({ engine, scenarioId }), [engine, scenarioId]);
+  useCastBriefing(scen.cast, feed);
+  // Captures and tests drive the replay precisely through this handle.
+  useEffect(() => {
+    Object.defineProperty(window, "__demoPlayer", { configurable: true, get: () => playerOf(engine, engine.view, scenarioId) });
+  }, [engine, scenarioId]);
   return (
-    <WebSocketContext.Provider value={state}>
-      <DemoPlayerContext.Provider value={player}>{children}</DemoPlayerContext.Provider>
-    </WebSocketContext.Provider>
+    <FeedContext.Provider value={feed}>
+      <DemoPlayerContext.Provider value={replay}>{children}</DemoPlayerContext.Provider>
+    </FeedContext.Provider>
   );
 }
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
-  if (DEMO_MODE) return <DemoFeedProvider>{children}</DemoFeedProvider>;
-  return <LiveWebSocketProvider>{children}</LiveWebSocketProvider>;
+  return DEMO_MODE ? <ReplayFeedProvider>{children}</ReplayFeedProvider> : <LiveFeedProvider>{children}</LiveFeedProvider>;
+}
+
+export function useFeed(): RunFeed {
+  const feed = useContext(FeedContext);
+  if (!feed) throw new Error("useFeed must be used inside <WebSocketProvider>.");
+  return feed;
+}
+
+/** One part of the run's state. Pass a stable `select`. */
+export function useWs<T>(select: (state: WsState) => T, same?: Same<T>): T {
+  return useSelected(useFeed(), select, same);
 }
 
 export function useWebSocketContext(): WsState {
-  const ctx = useContext(WebSocketContext);
-  if (!ctx) {
-    throw new Error(
-      "useWebSocketContext must be used inside <WebSocketProvider>. " +
-        "Wrap your tree in WebSocketProvider (typically inside UserProfileProvider).",
-    );
-  }
-  return ctx;
+  const feed = useFeed();
+  return useSyncExternalStore(feed.subscribe, feed.get, feed.get);
 }

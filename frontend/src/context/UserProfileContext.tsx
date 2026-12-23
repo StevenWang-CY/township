@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
 import type { TownId, PoliticalRegistration } from "../types/messages";
 import { DEMO_MODE } from "../demo/demoMode";
 import { useScenarioContext } from "./ScenarioContext";
-import { preparePlayerCapability } from "../lib/playerCapability";
+import { forgetPlayer, preparePlayerCapability } from "../lib/playerCapability";
 
 /* ── User Profile Types ───────────────────────────────────────── */
 
@@ -15,24 +15,21 @@ export interface UserProfile {
   initials: string;
   color: string;
   agentId: string;
-  // ── New optional fields ─────────────────────────────────────
+  /** How they look: one of the portraits, and an outfit. */
   spriteKey?: string;
   outfitKey?: string;
-  accessoryKey?: string;
-  voicePreference?: string;
-  audioEnabled?: boolean;
-  audioAutoplay?: boolean;
+  /** Replies are read out as they come. */
+  readAloud?: boolean;
   reducedMotion?: boolean;
   highContrast?: boolean;
+  /** Residents this visitor has exchanged words with. */
   metAgents?: string[];
-  persuadedAgents?: string[];
   playerId?: string;
 }
 
-/** Display/audio preferences that must work before onboarding too. */
+/** Preferences that must work before onboarding too. */
 export interface DisplayPreferences {
-  audioEnabled: boolean;
-  audioAutoplay: boolean;
+  readAloud: boolean;
   reducedMotion: boolean;
   highContrast: boolean;
 }
@@ -40,16 +37,15 @@ export interface DisplayPreferences {
 interface UserProfileContextValue {
   profile: UserProfile | null;
   isOnboarded: boolean;
-  /** Effective display/audio preferences: the profile's when onboarded,
-   *  otherwise the pre-onboarding guest preferences. Always usable. */
+  /** Effective preferences: the profile's when onboarded, otherwise the
+   *  pre-onboarding guest preferences. Always usable. */
   preferences: DisplayPreferences;
   setProfile: (p: UserProfile) => Promise<void>;
   clearProfile: () => void;
   chatMode: "manual" | "auto";
   setChatMode: (m: "manual" | "auto") => void;
   markAgentMet: (agentId: string) => void;
-  markAgentPersuaded: (agentId: string) => void;
-  setAudioPreferences: (opts: { enabled?: boolean; autoplay?: boolean }) => void;
+  setReadAloud: (b: boolean) => void;
   setReducedMotion: (b: boolean) => void;
   setHighContrast: (b: boolean) => void;
 }
@@ -58,11 +54,15 @@ const STORAGE_KEY = "township-user-profile";
 const GUEST_PREFS_KEY = "township-guest-prefs";
 
 const DEFAULT_PREFS: DisplayPreferences = {
-  audioEnabled: true,
-  audioAutoplay: false,
+  readAloud: false,
   reducedMotion: false,
   highContrast: false,
 };
+
+/** It was two switches once: sound allowed, and replies read at once. */
+function readsAloud(p: { readAloud?: unknown; audioEnabled?: unknown; audioAutoplay?: unknown }): boolean {
+  return typeof p.readAloud === "boolean" ? p.readAloud : p.audioEnabled !== false && p.audioAutoplay === true;
+}
 
 function readGuestPrefs(): DisplayPreferences {
   try {
@@ -71,8 +71,7 @@ function readGuestPrefs(): DisplayPreferences {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return DEFAULT_PREFS;
     return {
-      audioEnabled: parsed.audioEnabled !== false,
-      audioAutoplay: parsed.audioAutoplay === true,
+      readAloud: readsAloud(parsed),
       reducedMotion: parsed.reducedMotion === true,
       highContrast: parsed.highContrast === true,
     };
@@ -86,22 +85,20 @@ function readGuestPrefs(): DisplayPreferences {
 // open the journal explainer without onboarding. It is never spawned on the
 // map or listed as a resident (TownView gates all of that behind !DEMO_MODE).
 const DEMO_GUEST_PROFILE: UserProfile = {
-  name: "Demo Visitor",
+  name: "Visitor",
   town: "demo-town",
   politicalLeaning: "unaffiliated",
   topConcerns: [],
-  personality: "Exploring a recorded civic deliberation.",
+  personality: "Watching a recording.",
   initials: "DV",
   color: "var(--color-civic)",
   agentId: "player-demo-visitor",
   playerId: "demo-visitor",
   spriteKey: "char-player",
-  audioEnabled: true,
-  audioAutoplay: false,
+  readAloud: false,
   reducedMotion: false,
   highContrast: false,
   metAgents: [],
-  persuadedAgents: [],
 };
 
 function freshDemoGuest(town: TownId): UserProfile {
@@ -110,7 +107,6 @@ function freshDemoGuest(town: TownId): UserProfile {
     town,
     topConcerns: [],
     metAgents: [],
-    persuadedAgents: [],
   };
 }
 
@@ -135,7 +131,7 @@ function migrateProfile(raw: unknown): UserProfile | null {
   const p = raw as Partial<UserProfile>;
   if (!p.name || !p.town) return null;
 
-  // Ensure new optional fields exist (default-safe)
+  // Older profiles lack some of these.
   const migrated: UserProfile = {
     name: p.name,
     town: p.town as TownId,
@@ -147,14 +143,10 @@ function migrateProfile(raw: unknown): UserProfile | null {
     agentId: p.agentId ?? "",
     spriteKey: p.spriteKey,
     outfitKey: p.outfitKey,
-    accessoryKey: p.accessoryKey,
-    voicePreference: p.voicePreference,
-    audioEnabled: p.audioEnabled ?? true,
-    audioAutoplay: p.audioAutoplay ?? false,
+    readAloud: readsAloud(p),
     reducedMotion: p.reducedMotion ?? false,
     highContrast: p.highContrast ?? false,
     metAgents: Array.isArray(p.metAgents) ? p.metAgents : [],
-    persuadedAgents: Array.isArray(p.persuadedAgents) ? p.persuadedAgents : [],
     playerId: p.playerId ?? `player-${safeUUID()}`,
   };
   return migrated;
@@ -187,7 +179,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
   const [chatMode, setChatMode] = useState<"manual" | "auto">("manual");
 
   // Pre-onboarding guest preferences: the settings gear must work for a
-  // first-time visitor, so accessibility/audio toggles fall back to this
+  // first-time visitor, so its toggles fall back to this
   // small persisted store until a profile exists (then the profile wins).
   const [guestPrefs, setGuestPrefs] = useState<DisplayPreferences>(readGuestPrefs);
 
@@ -201,17 +193,22 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
 
   // The staged scenario can change via ?scenario=. Keep the in-memory guest
   // rooted in that package rather than leaking the flagship's first town.
-  useEffect(() => {
-    if (!DEMO_MODE) return;
+  const [rootedIn, setRootedIn] = useState(demoTown);
+  if (DEMO_MODE && rootedIn !== demoTown) {
+    setRootedIn(demoTown);
     setProfileState((prev) => prev ? { ...prev, town: demoTown } : freshDemoGuest(demoTown));
-  }, [demoTown]);
+  }
 
-  const persist = (p: UserProfile | null) => {
-    if (DEMO_MODE) return;
-    if (p) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
+  /** False when the browser would not keep it. The page goes on without:
+   *  this also runs while rendering, where an error would take the page down. */
+  const persist = (p: UserProfile | null): boolean => {
+    if (DEMO_MODE) return true;
+    try {
+      if (p) localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      else localStorage.removeItem(STORAGE_KEY);
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -221,20 +218,19 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
       ...p,
       playerId: p.playerId ?? profile?.playerId ?? `player-${safeUUID()}`,
       metAgents: p.metAgents ?? profile?.metAgents ?? [],
-      persuadedAgents: p.persuadedAgents ?? profile?.persuadedAgents ?? [],
-      audioEnabled: p.audioEnabled ?? profile?.audioEnabled ?? guestPrefs.audioEnabled,
-      audioAutoplay: p.audioAutoplay ?? profile?.audioAutoplay ?? guestPrefs.audioAutoplay,
+      readAloud: p.readAloud ?? profile?.readAloud ?? guestPrefs.readAloud,
       reducedMotion: p.reducedMotion ?? profile?.reducedMotion ?? guestPrefs.reducedMotion,
       highContrast: p.highContrast ?? profile?.highContrast ?? guestPrefs.highContrast,
     };
     if (!DEMO_MODE && !await preparePlayerCapability()) {
       throw new Error("Private browser storage is unavailable.");
     }
-    persist(withId);
+    if (!persist(withId)) throw new Error("Private browser storage is unavailable.");
     setProfileState(withId);
   };
 
   const clearProfile = () => {
+    if (!DEMO_MODE && profile?.playerId) forgetPlayer(profile.playerId);
     setProfileState(DEMO_MODE ? freshDemoGuest(demoTown) : null);
     persist(null);
   };
@@ -259,32 +255,8 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const markAgentPersuaded = (agentId: string) => {
-    setProfileState((prev) => {
-      if (!prev) return prev;
-      const persuaded = prev.persuadedAgents ?? [];
-      if (persuaded.includes(agentId)) return prev;
-      const next = { ...prev, persuadedAgents: [...persuaded, agentId] };
-      persist(next);
-      return next;
-    });
-  };
-
-  const setAudioPreferences = ({ enabled, autoplay }: { enabled?: boolean; autoplay?: boolean }) => {
-    if (profile) {
-      updateProfile({
-        ...(enabled !== undefined ? { audioEnabled: enabled } : {}),
-        ...(autoplay !== undefined ? { audioAutoplay: autoplay } : {}),
-      });
-    } else {
-      persistGuestPrefs({
-        ...guestPrefs,
-        ...(enabled !== undefined ? { audioEnabled: enabled } : {}),
-        ...(autoplay !== undefined ? { audioAutoplay: autoplay } : {}),
-      });
-    }
-  };
-
+  const setReadAloud = (b: boolean) =>
+    profile ? updateProfile({ readAloud: b }) : persistGuestPrefs({ ...guestPrefs, readAloud: b });
   const setReducedMotion = (b: boolean) =>
     profile ? updateProfile({ reducedMotion: b }) : persistGuestPrefs({ ...guestPrefs, reducedMotion: b });
   const setHighContrast = (b: boolean) =>
@@ -292,8 +264,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
 
   const preferences: DisplayPreferences = profile
     ? {
-        audioEnabled: profile.audioEnabled !== false,
-        audioAutoplay: profile.audioAutoplay === true,
+        readAloud: profile.readAloud === true,
         reducedMotion: profile.reducedMotion === true,
         highContrast: profile.highContrast === true,
       }
@@ -326,8 +297,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
         chatMode,
         setChatMode,
         markAgentMet,
-        markAgentPersuaded,
-        setAudioPreferences,
+        setReadAloud,
         setReducedMotion,
         setHighContrast,
       }}
