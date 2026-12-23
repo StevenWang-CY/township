@@ -117,10 +117,12 @@ These are decisions built into the project, not aspirations:
    forecast. We don't, and we ask you not to.
 8. **A recording is read before it is published.** Residents are played by a
    language model, and a model will hand a real candidate a vote they never
-   cast or a sentence they never said. Every line of the two NJ-11 recordings
-   was read against the public record, and whatever states such a thing as
-   fact is left out. Nothing is reworded: the gap is marked "[…]" and the page
-   says why. About one spoken line in seven of the campaign carries that mark.
+   cast or a sentence they never said. We learned that late: the two NJ-11
+   recordings had been public for months when, in December 2026, every line of
+   them was read against the public record. Whatever states such a thing as
+   fact is now left out, and out of older versions in this repository as well.
+   Nothing is reworded: the gap is marked "[…]" and the page says why. About
+   one spoken line in seven of the campaign carries that mark.
    What is left is the opinion of invented people. Some of it is unfair to
    real ones, and none of it is evidence of anything.
    [`scripts/withhold.py`](scripts/withhold.py) does the leaving out, and the

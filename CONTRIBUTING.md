@@ -15,7 +15,8 @@ are fictional composites, never real private individuals.
 
 You need Python ≥ 3.11 and Node `^20.19.0`, `^22.12.0` or `>=24.0.0`
 (CI runs Python 3.11/3.12 and Node 22). Cutting the story of a recording needs
-Node 22.18 or newer.
+Node 22.18 or newer. A clone made before December 24, 2026 has to be made again: the
+history was rewritten to take false claims about real people out of old recordings.
 
 ```bash
 make install    # the backend with uv (pip without it) + frontend npm ci

@@ -165,21 +165,24 @@ mechanisms, in decreasing order of confidence:
 ## What the residents say about the candidates
 
 A language model in character will say almost anything, and nobody in a street
-checks a neighbor's facts. So before the recordings were published every line in
-them, in this run and in the 21-day campaign, was read against the public record.
-Where a resident hands a real candidate a vote, a letter, a quotation or a silence
-that the record does not show, the sentence is left out and marked "[…]". That
-touches 27 of the 104 opinion updates in this run and about one spoken line in
-seven of the campaign. Not a word was changed. Two names are withheld as well: a
-synagogue's, and that of a nursing home too much like a real one. Headlines that
-had a fact wrong say so.
+checks a neighbor's facts. We were late to check them: this run had been public for
+five months, and the 21-day campaign for three, when every line of both was read
+against the public record in December 2026. Where a resident hands a real candidate
+a vote, a letter, a quotation or a silence that the record does not show, the
+sentence is now left out and marked "[…]". That touches 27 of the 104 opinion
+updates in this run and about one spoken line in seven of the campaign. Not a word
+was changed. Two names are withheld as well: a synagogue's, and that of a nursing
+home too much like a real one. Headlines that had a fact wrong say so. The
+repository's history was cleaned the same way, so a commit from July holds the
+text you read today.
 
 What remains is opinion, and some of it is unfair. One complaint runs through all
 of Dover: that Mejia never says the word DACA. We found no page from that spring
-that settles whether this was so. Mejia's platform asked for a path to
-citizenship, and in June 2026, in Congress, Mejia cosponsored the
+that settles whether this was so. Mejia's platform
+[as it stood on April 1](https://web.archive.org/web/20260401213915/https://www.analiliafornj.com/economy-for-everyone)
+does not mention immigration at all. In June 2026, in Congress, Mejia cosponsored the
 [American Dream and Promise Act](https://yourreprecord.org/bill/h-r-1589-119/),
-which would open one to people who were brought here as children.
+which would open a path to citizenship to people who were brought here as children.
 
 ## What would improve it
 
