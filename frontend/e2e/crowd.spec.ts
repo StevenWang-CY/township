@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { TownScene } from "../src/game/TownScene";
-import { BOOT_MS, openTown } from "./helpers";
+import { BOOT_MS, backToStart, openTown } from "./helpers";
 
 /**
  * Crowd contract on the recorded replay: residents walk axis-aligned routes,
@@ -97,8 +97,8 @@ test("simultaneous arrivals start their routes while fading in", async ({ page }
   // left two visible arrivals idle on the same portal for 200ms.
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openDover(page);
-  const play = page.getByRole("button", { name: /^(?:Play|Pause|Play it again)$/ });
-  if ((await play.getAttribute("aria-label")) === "Pause") await play.click();
+  // Neither of them has come by herself or himself yet.
+  await backToStart(page);
   const before = await page.evaluate(() => {
     const scene = (window as unknown as { __townshipScene: TownScene }).__townshipScene;
     // A paused recording holds the town still. This is about the town.
