@@ -6,6 +6,7 @@
  */
 import type Phaser from "phaser";
 import art from "./propArt.json";
+import { canvasTexture } from "../canvasTexture";
 
 interface Drawing { palette: Record<string, string>; rows: string[]; lit?: Record<string, string> }
 const DRAWINGS = art as unknown as Record<string, Drawing>;
@@ -20,7 +21,7 @@ export function propTexture(scene: Phaser.Scene, name: string, lit = false): str
   const key = `prop-${name}${lit ? "-lit" : ""}`;
   if (scene.textures.exists(key)) return key;
   const d = DRAWINGS[name];
-  const canvas = d && scene.textures.createCanvas(key, d.rows[0].length, d.rows.length);
+  const canvas = d && canvasTexture(scene, key, d.rows[0].length, d.rows.length);
   if (!canvas) return "__MISSING";
   const colors = { ...d.palette, ...(lit ? d.lit : {}) };
   d.rows.forEach((row, y) => [...row].forEach((ch, x) => {

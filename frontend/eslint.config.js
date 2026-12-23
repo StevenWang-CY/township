@@ -37,6 +37,10 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" }],
       "@typescript-eslint/no-non-null-assertion": "off",
       "no-empty": ["error", { allowEmptyCatch: true }],
+      "no-restricted-properties": ["error", {
+        property: "createCanvas",
+        message: "Paint with canvasTexture(). Phaser's canvases live on the graphics card, and Safari stops for each one.",
+      }],
     },
   },
   {

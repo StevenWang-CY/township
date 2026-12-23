@@ -8,6 +8,7 @@
  * context is lost, Phaser uploads the page again from it.
  */
 import Phaser from "phaser";
+import { canvasTexture } from "../canvasTexture";
 
 /** Under every device's limit, and never a power of two: Phaser gives those
  *  REPEAT wrap and a chain of mipmaps nobody asked for. */
@@ -51,7 +52,7 @@ export class PixelAtlas {
         return at;
       }
     }
-    const texture = this.game.textures.createCanvas(`pixels-${this.pages.length}`, PAGE_W, PAGE_H) as Phaser.Textures.CanvasTexture;
+    const texture = canvasTexture(this.game, `pixels-${this.pages.length}`, PAGE_W, PAGE_H) as Phaser.Textures.CanvasTexture;
     this.pages.push({ texture, shelves: [], bottom: 0 });
     return this.place(w, h);
   }

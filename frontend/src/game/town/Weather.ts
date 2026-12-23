@@ -13,6 +13,7 @@ import { mulberry32 } from "../../lib/hash";
 import { WORLD_H, WORLD_W } from "../NavGrid";
 import { reducedMotion } from "../../lib/motion";
 import { EDGE } from "./land";
+import { canvasTexture } from "../canvasTexture";
 
 const SHEET = 128;
 const DEPTH = 5700;
@@ -34,7 +35,7 @@ type Draw = (ctx: CanvasRenderingContext2D, x: number, y: number) => void;
 /** Seamless specks or streaks on a clear sheet. */
 function fallSheet(scene: Phaser.Scene, key: string, count: number, seed: number, draw: Draw): string {
   if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, SHEET, SHEET);
+  const canvas = canvasTexture(scene, key, SHEET, SHEET);
   if (!canvas) return "__WHITE";
   const rng = mulberry32(seed);
   for (let i = 0; i < count; i++) {
@@ -53,7 +54,7 @@ function cloudTexture(scene: Phaser.Scene): string {
   if (scene.textures.exists(key)) return key;
   const w = 210;
   const h = 150;
-  const canvas = scene.textures.createCanvas(key, w, h);
+  const canvas = canvasTexture(scene, key, w, h);
   if (!canvas) return "__WHITE";
   const rng = mulberry32(0xc10d);
   const octave = (nx: number, ny: number) => {

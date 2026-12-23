@@ -10,6 +10,7 @@ import Phaser from "phaser";
 import { WORLD_H, WORLD_W } from "../NavGrid";
 import { mulberry32 } from "../../lib/hash";
 import { EDGE } from "./land";
+import { canvasTexture } from "../canvasTexture";
 
 const KEY = "page-edge";
 const SCALE = 0.25;
@@ -20,7 +21,7 @@ function paint(scene: Phaser.Scene): void {
   if (scene.textures.exists(KEY)) return;
   const w = Math.round((WORLD_W + EDGE * 2) * SCALE);
   const h = Math.round((WORLD_H + EDGE * 2) * SCALE);
-  const canvas = scene.textures.createCanvas(KEY, w, h);
+  const canvas = canvasTexture(scene, KEY, w, h);
   if (!canvas) return;
   const rng = mulberry32(0x9a9e);
   const lattice = (cells: number) => {

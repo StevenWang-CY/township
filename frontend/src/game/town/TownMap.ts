@@ -28,6 +28,7 @@ import { EDGE } from "./land";
 import { drawPlainTown } from "./plainTown";
 import { propMask } from "./propArt";
 import { TILE, TileArt, bareGid, mirrored } from "./tileArt";
+import { canvasTexture } from "../canvasTexture";
 
 /** Tile layers under everyone's feet, in drawing order. */
 const BELOW = ["ground", "ground-detail", "deco-below", "buildings-base"] as const;
@@ -191,9 +192,7 @@ export class TownMap {
 
   private canvas(key: string, w: number, h: number): Phaser.Textures.CanvasTexture | null {
     if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
-    const canvas = this.scene.textures.createCanvas(key, w, h);
-    if (canvas) canvas.context.imageSmoothingEnabled = false;
-    return canvas;
+    return canvasTexture(this.scene, key, w, h);
   }
 
   /**

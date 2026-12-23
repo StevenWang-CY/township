@@ -38,6 +38,7 @@ import {
   ensureRippleTextures,
   ensureSmokePuffTextures,
 } from "./pixelTextures";
+import { canvasTexture } from "./canvasTexture";
 
 // ── Anchor model (parsed from the map's "anchors" object layer) ────────
 
@@ -60,7 +61,7 @@ const LIT = new Map((stampDefs.lit as Array<[string, string]>).map(([from, to]) 
 
 function paintTiles(scene: Phaser.Scene, key: string, gids: number[][], lit = false): string | null {
   if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, gids[0].length * TILE, gids.length * TILE);
+  const canvas = canvasTexture(scene, key, gids[0].length * TILE, gids.length * TILE);
   if (!canvas) return null;
   const art = TileArt.of(scene);
   art.prepare(gids.flat());
@@ -91,7 +92,7 @@ export function ensureLampTexture(scene: Phaser.Scene, name: string): string | n
   if (!dark || !lit || scene.textures.exists(key)) return dark && lit ? key : null;
   const [from, to] = [dark, lit].map((k) => (scene.textures.get(k) as Phaser.Textures.CanvasTexture).context);
   const { width, height } = to.canvas;
-  const canvas = scene.textures.createCanvas(key, width, height);
+  const canvas = canvasTexture(scene, key, width, height);
   if (!canvas) return null;
   const [was, image] = [from, to].map((c) => c.getImageData(0, 0, width, height));
   for (let i = 0; i < was.data.length; i += 4) {
@@ -134,7 +135,7 @@ function ensureSwayFrames(scene: Phaser.Scene, key: string): string {
   const src = scene.textures.get(key).getSourceImage() as HTMLCanvasElement;
   const pad = 2;
   const w = src.width + pad * 2;
-  const canvas = scene.textures.createCanvas(sway, w * 3, src.height);
+  const canvas = canvasTexture(scene, sway, w * 3, src.height);
   if (!canvas) return key;
   for (const lean of [-1, 0, 1]) {
     const x0 = (lean + 1) * w + pad;
