@@ -194,7 +194,7 @@ says whether the news is good or bad.
 - Mostly no contractions in the narrator's voice; residents use them as they like.
 - The narrator says nothing about a real candidate beyond how a resident leaned.
   What a resident says about one stays an opinion.
-- "A simulation, not a poll" stays on screen, whatever else is hidden.
+- The responsible-use notice stays on screen, whatever else is hidden.
 
 ## Before it ships
 

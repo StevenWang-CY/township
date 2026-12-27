@@ -49,7 +49,6 @@ file here from them.
 - Do not put the houses before the name, turn them round, give both the same
   light, or light them in a color that stands for a side.
 - Do not set the mark small enough to lose the lights, about 12 pixels high.
-- Say *a simulation, not a poll* wherever the cover goes without its last line.
 
 ## In a README
 

@@ -22,9 +22,8 @@ url: "https://github.com/StevenWang-CY/township"
 repository-code: "https://github.com/StevenWang-CY/township"
 repository-artifact: "https://github.com/StevenWang-CY/township/releases/tag/v0.1.0"
 abstract: >-
-  AI residents deliberate elections and policy questions in a living pixel
-  town. A simulation, research, and education tool — not a poll and not a
-  forecast.
+  A multi-agent simulation engine for civic deliberation, where the AI
+  residents of a pixel town debate and change their minds.
 keywords:
   - generative agents
   - multi-agent simulation

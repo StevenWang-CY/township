@@ -1,6 +1,6 @@
 <h1 align="center">
   <a href="https://stevenwang-cy.github.io/township/">
-    <img src="docs/media/cover.png" width="100%" alt="Township. Put a question to a small town. The smoke from two chimneys curls up into the evening sky as an opening quotation mark, and two little houses after the name close it. Below, neighbors stand talking under the street lamps. A simulation, not a poll.">
+    <img src="docs/media/cover.png" width="100%" alt="Township. Put a question to a small town. The smoke from two chimneys curls up into the evening sky as an opening quotation mark, and two little houses after the name close it. Below, neighbors stand talking under the street lamps.">
   </a>
 </h1>
 
@@ -37,11 +37,10 @@ a portable event log, and a deterministic mock plays the whole thing with no
 API key.
 
 > [!IMPORTANT]
-> **Township is a simulation, not a poll.** Its output does not measure public
-> opinion and must never be presented as if it did. The residents are fictional
-> composites and their words are written by a language model. Read
-> [Responsible Use](RESPONSIBLE_USE.md) before building or publishing a scenario
-> about real people.
+> The residents are fictional composites and their words are written by a language
+> model. What they say and how they vote does not measure public opinion and must
+> never be presented as if it did. Read [Responsible Use](RESPONSIBLE_USE.md)
+> before building or publishing a scenario about real people.
 
 <p align="center">
   <a href="https://stevenwang-cy.github.io/township/">

@@ -33,7 +33,7 @@ pictures at [`scripts/capture/README.md`](../scripts/capture/README.md).
 
 | Document | One-liner |
 |----------|-----------|
-| [RESPONSIBLE_USE.md](../RESPONSIBLE_USE.md) | What Township is and is not — simulation, not a poll — and the disclaimer that ships with every scenario |
+| [RESPONSIBLE_USE.md](../RESPONSIBLE_USE.md) | What Township is for, what it must not be used for, and the disclaimer that ships with every scenario |
 | [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licenses and provenance for the art, fonts and software that came from somebody else |
 | [SECURITY.md](../SECURITY.md) | How to report vulnerabilities; fixes land on `main` only |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Community standards, including how political topics are handled in this repo |

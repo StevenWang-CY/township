@@ -49,7 +49,6 @@ const falloff = (id, ...stops) => `<radialGradient id="${id}">${stops.map(([o, c
 const TITLE = { x: 582, y: 176, em: 125 };
 const page = `<!doctype html><style>
   @font-face { font-family: Newsreader; src: url(data:font/woff2;base64,${font("newsreader-latin.woff2")}); font-weight: 400 700; }
-  @font-face { font-family: Inter; src: url(data:font/woff2;base64,${font("inter-latin.woff2")}); font-weight: 400 700; }
   body { position: relative; width: 1280px; height: 640px; margin: 0; overflow: hidden; }
   img, svg { position: absolute; inset: 0; display: block; width: 1280px; height: 640px; }
   img { image-rendering: pixelated; }
@@ -71,7 +70,6 @@ const page = `<!doctype html><style>
     ${houses(MARK, PAPER, "#F3A93A", `translate(458.2 -74.6) scale(${50 / MARK.h})`, true)}
   </g>
   <text x="${TITLE.x + 4}" y="${TITLE.y + 55}" fill="#EEDCCB" font-family="Newsreader" font-size="31" letter-spacing="-.2">Put a question to a small town.</text>
-  <text x="1240" y="618" text-anchor="end" fill="#C9B8C2" font-family="Inter" font-weight="500" font-size="15.5">A simulation, not a poll.</text>
 </svg>`;
 
 const b = await browser();
