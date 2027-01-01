@@ -55,7 +55,7 @@ jobs:
       # The page as it was when a test failed, and everything that led there.
       - name: Keep what the failed browser tests saw
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: failed-browser-tests
           path: |
@@ -85,7 +85,7 @@ jobs:
       # somebody has looked at them, these are the next baselines.
       - name: Keep the pictures of a failed comparison
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-differences
           path: /tmp/township-playwright-results
